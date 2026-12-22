@@ -19,6 +19,7 @@ namespace SeventhFloor
 
         public event Action<int> KeyTaken;
         public event Action<int> CoinTaken;
+        public event Action<int> CoinUsed;
         public event Action<int> LifeLost;
         public event Action LiftOpened;
         public event Action Died;
@@ -37,6 +38,15 @@ namespace SeventhFloor
             if (IsOver) return;
             Coins++;
             CoinTaken?.Invoke(Coins);
+        }
+
+        /// <returns>false jika tidak ada koin yang bisa dipakai.</returns>
+        public bool UseCoin()
+        {
+            if (IsOver || Coins <= 0) return false;
+            Coins--;
+            CoinUsed?.Invoke(Coins);
+            return true;
         }
 
         /// <returns>false jika pemain masih kebal atau putaran sudah berakhir.</returns>
