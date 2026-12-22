@@ -157,10 +157,15 @@ public static partial class Floor7Setup
         DoorFrame(root, DoorWidth, DoorHeight);
         var hinge = Group(root, "Engsel", new Vector3(-DoorWidth / 2, 0, 0));
         IgnoreNavMesh(hinge.gameObject);
-        Box(hinge, "Daun Pintu", new Vector3(DoorWidth / 2, DoorHeight / 2, 0),
+        var leaf = Box(hinge, "Daun Pintu", new Vector3(DoorWidth / 2, DoorHeight / 2, 0),
             new Vector3(DoorWidth - 0.04f, DoorHeight - 0.04f, 0.06f), Wood);
-        Box(hinge, "Gagang", new Vector3(DoorWidth - 0.15f, 1f, 0), new Vector3(0.12f, 0.05f, 0.2f), Metal);
-        root.gameObject.AddComponent<Door>();
+        var handle = Box(hinge, "Gagang", new Vector3(DoorWidth - 0.15f, 1f, 0), new Vector3(0.12f, 0.05f, 0.2f), Metal);
+        UnityEngine.Object.DestroyImmediate(handle.GetComponent<Collider>());
+        var door = root.gameObject.AddComponent<Door>();
+        door.hinge = hinge;
+        door.leafColliders = new[] { leaf.GetComponent<Collider>() };
+        door.audioSource = Speaker(root, 12f);
+        door.openClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/Door Opening Sound Effect.mp3");
     }
 
     static void BuildLift(Transform root)
@@ -173,9 +178,48 @@ public static partial class Floor7Setup
         Box(root, "Samping Kiri", new Vector3(-width / 2 - 0.15f, WallHeight / 2, middle), new Vector3(0.1f, WallHeight, depth), Metal);
         Box(root, "Samping Kanan", new Vector3(width / 2 + 0.15f, WallHeight / 2, middle), new Vector3(0.1f, WallHeight, depth), Metal);
         Box(root, "Langit Kabin", new Vector3(0, DoorHeight + 0.15f, middle), new Vector3(width + 0.4f, 0.1f, depth), Metal);
-        IgnoreNavMesh(Box(root, "Pintu Kiri", new Vector3(-width / 4, DoorHeight / 2, 0), new Vector3(width / 2, DoorHeight, 0.08f), Metal));
-        IgnoreNavMesh(Box(root, "Pintu Kanan", new Vector3(width / 4, DoorHeight / 2, 0), new Vector3(width / 2, DoorHeight, 0.08f), Metal));
-        root.gameObject.AddComponent<LiftExit>();
+        var left = Box(root, "Pintu Kiri", new Vector3(-width / 4, DoorHeight / 2, 0), new Vector3(width / 2 - 0.01f, DoorHeight, 0.08f), Metal);
+        var right = Box(root, "Pintu Kanan", new Vector3(width / 4, DoorHeight / 2, 0), new Vector3(width / 2 - 0.01f, DoorHeight, 0.08f), Metal);
+        IgnoreNavMesh(left);
+        IgnoreNavMesh(right);
+
+        var area = Group(root, "Area Tombol", new Vector3(0, DoorHeight / 2, 0)).gameObject;
+        IgnoreNavMesh(area);
+        var trigger = area.AddComponent<BoxCollider>();
+        trigger.size = new Vector3(width, DoorHeight, 0.3f);
+        trigger.isTrigger = true;
+
+        var locked = Mat("LampuTerkunci", 0xD02010, 0, 0.3f, 3f);
+        var lift = root.gameObject.AddComponent<LiftExit>();
+        lift.leftDoor = left.transform;
+        lift.rightDoor = right.transform;
+        lift.lockedMaterial = locked;
+        lift.unlockedMaterial = Mat("LampuTerbuka", 0x20C040, 0, 0.3f, 3f);
+        lift.lockLamps = new Renderer[3];
+        for (int i = 0; i < 3; i++)
+        {
+            var bulb = Box(root, $"Lampu Kunci {i + 1}", new Vector3((i - 1) * 0.3f, DoorHeight + 0.25f, -0.12f), new Vector3(0.14f, 0.14f, 0.06f), locked);
+            UnityEngine.Object.DestroyImmediate(bulb.GetComponent<Collider>());
+            lift.lockLamps[i] = bulb.GetComponent<Renderer>();
+        }
+        lift.cabinLight = Group(root, "Cahaya Kabin", new Vector3(0, 1.9f, 0.9f)).gameObject.AddComponent<Light>();
+        lift.cabinLight.type = LightType.Point;
+        lift.cabinLight.range = 9f;
+        lift.cabinLight.intensity = 5f;
+        lift.cabinLight.color = new Color(0.8f, 1f, 0.9f);
+        lift.cabinLight.shadows = LightShadows.Hard;
+        lift.cabinLight.enabled = false;
+    }
+
+    static AudioSource Speaker(Transform root, float maxDistance)
+    {
+        var a = root.gameObject.AddComponent<AudioSource>();
+        a.playOnAwake = false;
+        a.spatialBlend = 1f;
+        a.rolloffMode = AudioRolloffMode.Linear;
+        a.minDistance = 1f;
+        a.maxDistance = maxDistance;
+        return a;
     }
 
     /// <summary>Memasang model yang sudah ada, dengan ukuran dan titik tengah yang pasti.</summary>
@@ -203,7 +247,13 @@ public static partial class Floor7Setup
         var box = root.gameObject.AddComponent<BoxCollider>();
         box.size = Vector3.one * 0.45f;
         box.isTrigger = true;
-        root.gameObject.AddComponent<KeyItem>();
+        root.gameObject.AddComponent<KeyItem>().model = root.GetChild(0);
+        // Kilau kecil supaya kunci bisa ditemukan di ruangan gelap.
+        var glow = Group(root, "Kilau", Vector3.up * 0.2f).gameObject.AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.range = 1.6f;
+        glow.intensity = 1.2f;
+        glow.color = new Color(1f, 0.8f, 0.35f);
     }
 
     static void BuildCoin(Transform root)
@@ -213,6 +263,6 @@ public static partial class Floor7Setup
         ball.center = new Vector3(0, 0.9f, 0);
         ball.radius = 0.6f;
         ball.isTrigger = true;
-        root.gameObject.AddComponent<CoinItem>();
+        root.gameObject.AddComponent<CoinItem>().model = root.GetChild(0);
     }
 }

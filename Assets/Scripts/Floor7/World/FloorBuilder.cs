@@ -37,7 +37,9 @@ namespace SeventhFloor
 
         Transform content;
         NavMeshSurface surface;
+        readonly List<Light> lamps = new List<Light>();
 
+        public IReadOnlyList<Light> Lamps => lamps;
         public FloorLayout Layout { get; private set; }
         public bool IsReady { get; private set; }
         public Vector3 PlayerSpawn { get; private set; }
@@ -71,7 +73,7 @@ namespace SeventhFloor
             ChooseSpawns(liftEdge);
             PlaceKeys(rooms, keySeed);
             PlaceCoins(rooms, new Random(unchecked(keySeed + 17)));
-            GetComponent<LightDistanceCuller>().SetLights(content.GetComponentsInChildren<Light>());
+            GetComponent<LightDistanceCuller>().SetLights(lamps);
             IsReady = true;
         }
 
@@ -160,12 +162,15 @@ namespace SeventhFloor
 
         void BuildLamps()
         {
-            foreach (var room in Layout.Rooms)
-                Spawn(lampPrefab, Layout.AreaCenter(room.Area), Quaternion.identity);
+            lamps.Clear();
+            foreach (var room in Layout.Rooms) AddLamp(Layout.AreaCenter(room.Area));
             foreach (var cell in AllCells())
                 if (Layout.RoomAt(cell) == null && (cell.x + cell.y * 2) % Mathf.Max(1, corridorLampEvery) == 0)
-                    Spawn(lampPrefab, Layout.CellCenter(cell), Quaternion.identity);
+                    AddLamp(Layout.CellCenter(cell));
         }
+
+        void AddLamp(Vector3 position) =>
+            lamps.Add(Spawn(lampPrefab, position, Quaternion.identity).GetComponentInChildren<Light>());
 
         void BakeNavMesh()
         {
