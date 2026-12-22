@@ -24,6 +24,13 @@ namespace SeventhFloor
         public GameObject lampPrefab;
         public RoomContent[] roomPrefabs;
 
+        [Header("Peta HP")]
+        public GameObject mapCellPrefab;
+        public GameObject mapWallPrefab;
+        public Material mapRoomMaterial;
+        public Material mapLobbyMaterial;
+        public Material mapDoorMaterial;
+
         [Header("Benda")]
         public GameObject keyPrefab;
         public GameObject coinPrefab;
@@ -107,7 +114,10 @@ namespace SeventhFloor
                 var floor = Spawn(floorPrefab, pos, Quaternion.identity);
                 Spawn(ceilingPrefab, pos, Quaternion.identity);
                 var room = Layout.RoomAt(cell);
+                var mapCell = Spawn(mapCellPrefab, pos, Quaternion.identity);
                 if (room == null) continue;
+                mapCell.GetComponentInChildren<Renderer>().sharedMaterial =
+                    room.Value.Type == RoomType.Lobi ? mapLobbyMaterial : mapRoomMaterial;
                 var material = PrefabFor(room.Value.Type).floorMaterial;
                 if (material != null) floor.GetComponentInChildren<Renderer>().sharedMaterial = material;
             }
@@ -142,7 +152,10 @@ namespace SeventhFloor
                     var prefab = type == EdgeType.Door ? doorwayPrefab
                         : cell == lift.cell && dir == lift.dir ? liftPrefab : wallPrefab;
                     var outward = new Vector3(dir.x, 0, dir.y);
-                    Spawn(prefab, Layout.CellCenter(cell) + outward * (FloorLayout.CellSize * 0.5f), Quaternion.LookRotation(outward));
+                    var position = Layout.CellCenter(cell) + outward * (FloorLayout.CellSize * 0.5f);
+                    Spawn(prefab, position, Quaternion.LookRotation(outward));
+                    var mapWall = Spawn(mapWallPrefab, position, Quaternion.LookRotation(outward));
+                    if (prefab != wallPrefab) mapWall.GetComponentInChildren<Renderer>().sharedMaterial = mapDoorMaterial;
                     AddPosts(posts, cell, dir);
                 }
 

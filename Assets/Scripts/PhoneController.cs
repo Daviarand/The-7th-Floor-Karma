@@ -25,7 +25,7 @@ public class PhoneController : MonoBehaviour
     void Update()
     {
         // Input Tombol 'M' untuk buka/tutup HP
-        if (Input.GetKeyDown(KeyCode.M))
+        if (Time.timeScale > 0f && Input.GetKeyDown(KeyCode.M))
         {
             TogglePhone();
         }

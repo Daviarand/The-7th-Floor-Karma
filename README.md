@@ -1,120 +1,56 @@
-👻 The 7th Floor Karma
+# The 7th Floor Karma
 
-The 7th Floor Karma adalah game survival horror sudut pandang orang pertama (First-Person) yang dibuat dengan Unity. Pemain terjebak di dalam labirin prosedural dan harus mengumpulkan koin "Karma" untuk melarikan diri, sambil menghindari entitas mengerikan yang hanya bergerak ketika tidak terlihat.
+Game survival horror sudut pandang orang pertama yang dibuat dengan Unity. Seorang anak yang baru saja menyakiti ibunya masuk ke lift untuk pergi, tetapi lift itu berhenti di Lantai 7: tiruan rumahnya yang terdistorsi oleh rasa bersalah. Sesosok patung malaikat yang menangis memburunya setiap kali ia memalingkan muka.
 
-🌟 Fitur Utama
+## Cara bermain
 
-1. 🧠 Intelligent Enemy AI (Weeping Angel Mechanic)
+1. Kamu mulai di lobi. Lift terkunci dengan tiga lubang kunci.
+2. Cari 3 kunci di dalam ruangan. Letaknya berbeda setiap permainan.
+3. Angel membeku selama kamu menatapnya, dan bergerak saat kamu berpaling.
+4. Setiap kunci membuat Angel semakin cepat.
+5. Setelah kunci ketiga, HP mati dan lift terbuka. Lari!
 
-Musuh dalam game ini menggunakan mekanik "Don't Blink":
+Kamu punya 3 nyawa. Jika habis, lantai yang sama diulang dengan letak kunci baru.
 
-Patung: Saat masuk dalam pandangan kamera pemain, musuh akan mematung (diam).
+## Kontrol
 
-Pengejar: Saat pemain membuang muka atau terhalang tembok, musuh akan mengejar dengan kecepatan tinggi.
+| Tombol | Fungsi |
+|---|---|
+| WASD / Mouse | Bergerak / melihat |
+| Shift | Lari (memakai stamina) |
+| E | Ambil kunci, buka pintu, masuk lift |
+| M | Buka atau tutup peta HP |
+| Esc | Pause |
 
-Jumpscare: Jika musuh berhasil menyentuh pemain, game berakhir seketika.
+## Menjalankan project
 
-2. 📱 Diegetic UI (Sistem HP & Minimap)
+1. Pasang Unity **6000.2.7f2** dan Git LFS.
+2. Clone repositori ini, lalu tambahkan foldernya di Unity Hub.
+3. Buka `Assets/Scenes/MainMenuScene.unity`, lalu tekan Play.
 
-Alih-alih UI konvensional di layar, navigasi dilakukan melalui smartphone 3D yang dipegang karakter:
+Menu **Floor7** di editor:
 
-Realtime Minimap: Menggunakan Render Texture untuk menampilkan denah labirin di layar HP.
+| Menu | Fungsi |
+|---|---|
+| 1. Buat Prefab | Membuat ulang ruangan, dinding, pintu, dan benda di `Assets/Prefabs/Floor7` |
+| 2. Siapkan MainScene | Memasang lantai, UI, dan referensi di `MainScene` |
+| 3. Foto Lantai | Memotret denah dan ruangan ke `Library/Floor7Preview` |
+| 4. Build Windows | Membuat file `.exe` |
 
-Player Tracking: Kamera minimap secara dinamis mengikuti pergerakan dan rotasi pemain.
+Menu 1 dan 2 menimpa perubahan manual pada prefab dan UI yang dibuatnya.
 
-Fitur Buka/Tutup: Pemain dapat menekan tombol untuk melihat atau menyembunyikan HP.
+## Struktur script
 
-3. 🗺️ Procedural Maze Generation
+| Lokasi | Isi |
+|---|---|
+| `Assets/Scripts/Floor7/Layout` | Denah acak, pemeriksa jalur, dan pemilihan ruangan kunci |
+| `Assets/Scripts/Floor7/Run` | Status putaran: kunci, nyawa, koin |
+| `Assets/Scripts/Floor7/World` | Membangun lantai, lampu, dan efek |
+| `Assets/Scripts/Floor7/Interaction` | Pintu, kunci, koin, lift, tombol E |
+| `Assets/Scripts/GameManager.cs` | Alur permainan dan pemberitahuan ke pemain |
+| `Assets/Editor/Floor7Setup*.cs` | Pembuat prefab dan scene |
+| `Assets/Tests` | Tes otomatis (Window > General > Test Runner) |
 
-Setiap kali permainan dimulai, tata letak labirin dibuat secara acak (Procedural Generation), sehingga pengalaman bermain selalu unik dan tidak repetitif.
+## Teknologi dan aset
 
-4. ⚡ Fase Klimaks (Sinyal Hilang)
-
-Saat pemain hampir menyelesaikan level (mengumpulkan 99 koin):
-
-Sinyal HP akan hilang (Minimap mati/layar statis).
-
-Musuh menjadi lebih agresif (kecepatan bertambah).
-
-Kunci pintu keluar akan muncul di lokasi acak.
-
-🎮 Kontrol Permainan
-
-Tombol
-
-Fungsi
-
-W, A, S, D
-
-Bergerak (Jalan)
-
-Mouse
-
-Mengarahkan Kamera (Look)
-
-M
-
-Buka / Tutup HP (Cek Peta)
-
-Shift
-
-Lari (Sprint)
-
-🛠️ Teknologi & Aset
-
-Engine: Unity 6 / 2022+ (Universal Render Pipeline - URP)
-
-Scripting: C#
-
-Aset 3D:
-
-Stylized Hand Painted Dungeon (Environment)
-
-Weeping Angel Model (Character)
-
-Mobile Phone Model (Props)
-
-Sistem Input: Unity New Input System
-
-📂 Struktur Script Penting
-
-GameManager.cs: Mengatur state permainan (Koin, Fase Klimaks, Game Over, Win Condition).
-
-EnemyAI.cs: Logika kecerdasan buatan musuh, deteksi visibilitas kamera (Frustum Culling & Raycast).
-
-MinimapCamera.cs: Mengontrol kamera kedua yang merender peta ke tekstur layar HP.
-
-PhoneController.cs: Mengatur animasi dan logika interaksi HP (buka/tutup/sinyal hilang).
-
-MazeGenerator.cs: Algoritma pembuatan labirin otomatis.
-
-PlayerMovement.cs: Kontrol pergerakan karakter utama.
-
-🚀 Cara Menjalankan Project (Installation)
-
-Pastikan kamu memiliki Unity Hub dan versi Editor yang sesuai (Unity 6 atau 2022 LTS disarankan).
-
-Clone repositori ini:
-
-git clone [https://github.com/username/The-7th-Floor-Karma.git](https://github.com/username/The-7th-Floor-Karma.git)
-
-
-Buka Unity Hub, klik Add, dan pilih folder project ini.
-
-Tunggu proses Import Assets selesai.
-
-Buka Scene utama di Assets/Scenes/SampleScene.unity.
-
-Tekan tombol ▶️ Play di editor.
-
-📝 Catatan Pengembang
-
-Game ini masih dalam tahap pengembangan aktif. Fitur yang akan datang meliputi:
-
-[ ] Penambahan efek suara (Audio SFX) untuk atmosfer yang lebih mencekam.
-
-[ ] Level bertingkat (Lantai 7, 6, dst).
-
-[ ] Variasi musuh dan jebakan.
-
-
+Unity 6 (URP), AI Navigation, TextMeshPro. Model: Weeping Angel, Mobile Phone, Stylized Hand Painted Dungeon.

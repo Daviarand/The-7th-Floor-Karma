@@ -1,263 +1,100 @@
-// using UnityEngine;
-// using UnityEngine.AI;
-
-// public class EnemyAI : MonoBehaviour
-// {
-//     public Transform player;
-//     public Transform playerCamera;
-    
-//     [Header("Pengaturan Angel")]
-//     public float normalSpeed = 3.5f;
-//     public float weepingSpeed = 10f; 
-//     public bool isWeepingMode = false; 
-
-//     [Header("Pengaturan Jarak Animasi")]
-//     public float jarakPoint = 8.0f;   
-//     public float jarakAttack = 2.5f;  
-    
-//     // --- TAMBAHAN COOLDOWN DAMAGE ---
-//     private float nextDamageTime = 0f;
-//     public float damageCooldown = 2.0f;
-
-//     [Header("Komponen Visual")]
-//     public DoctorVisual visualController; 
-
-//     private NavMeshAgent agent;
-
-//     void Start()
-//     {
-//         agent = GetComponent<NavMeshAgent>();
-//         if (player == null) 
-//         {
-//             GameObject p = GameObject.FindGameObjectWithTag("Player");
-//             if (p != null) player = p.transform;
-//         }
-//         if (playerCamera == null) playerCamera = Camera.main.transform;
-//         if (visualController == null) visualController = GetComponentInChildren<DoctorVisual>();
-
-//         agent.autoBraking = false; 
-//         agent.stoppingDistance = 0f; 
-//         agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
-//     }
-
-//     void Update()
-//     {
-//         if (player == null) return;
-//         if (!agent.isOnNavMesh) return;
-
-//         AturAnimasiJarak();
-
-//         if (!isWeepingMode)
-//         {
-//             agent.speed = normalSpeed;
-//             agent.isStopped = false;
-//             agent.SetDestination(player.position);
-//         }
-//         else
-//         {
-//             bool terlihat = IsVisibleToPlayer();
-//             if (terlihat)
-//             {
-//                 agent.isStopped = true;       
-//                 agent.velocity = Vector3.zero; 
-//             }
-//             else
-//             {
-//                 agent.isStopped = false;
-//                 agent.speed = weepingSpeed;
-//                 agent.SetDestination(player.position);
-//             }
-//         }
-//     }
-
-//     void AturAnimasiJarak()
-//     {
-//         if (visualController == null) return;
-//         float jarak = Vector3.Distance(transform.position, player.position);
-
-//         if (jarak <= 1.5f) 
-//         {
-//             visualController.GantiPose("attack");
-//             // --- SISTEM NYAWA DENGAN COOLDOWN ---
-//             if (Time.time >= nextDamageTime)
-//             {
-//                 if (GameManager.instance != null)
-//                 {
-//                     GameManager.instance.KurangiNyawa();
-//                     nextDamageTime = Time.time + damageCooldown;
-//                 }
-//             }
-//         }
-//         else if (jarak <= jarakAttack)
-//         {
-//             visualController.GantiPose("attack");
-//         }
-//         else if (jarak <= jarakPoint)
-//         {
-//             visualController.GantiPose("point");
-//         }
-//         else
-//         {
-//             visualController.GantiPose("idle");
-//         }
-//     }
-
-//     bool IsVisibleToPlayer()
-//     {
-//         if (playerCamera == null) return false;
-//         Vector3 targetPosition = transform.position + (Vector3.up * 1.5f); 
-//         Vector3 viewPos = playerCamera.GetComponent<Camera>().WorldToViewportPoint(targetPosition);
-//         bool onScreen = viewPos.x > 0 && viewPos.x < 1 && viewPos.y > 0 && viewPos.y < 1 && viewPos.z > 0;
-
-//         if (onScreen)
-//         {
-//             RaycastHit hit;
-//             if (Physics.Linecast(playerCamera.position, targetPosition, out hit))
-//             {
-//                 if (hit.transform == transform) return true;
-//                 if (hit.transform.IsChildOf(transform)) return true;
-//             }
-//         }
-//         return false;
-//     }
-
-//     public void ActivateWeepingMode()
-//     {
-//         isWeepingMode = true;
-//     }
-// }
-
-
-
-
-
-
-
-
-
+using SeventhFloor;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>Angel sementara: membeku saat dilihat dan mengejar saat pemain berpaling.</summary>
 public class EnemyAI : MonoBehaviour
 {
     public Transform player;
     public Transform playerCamera;
-    
-    [Header("Pengaturan Angel")]
-    public float normalSpeed = 3.5f;
-    public float weepingSpeed = 10f; 
-    public bool isWeepingMode = false; 
+    public DoctorVisual visualController;
 
-    [Header("Pengaturan Jarak Animasi")]
-    public float jarakPoint = 8.0f;   
-    public float jarakAttack = 2.5f;  
-    
-    private float nextDamageTime = 0f;
-    public float damageCooldown = 2.0f;
+    [Header("Kecepatan untuk 0, 1, 2, dan 3 kunci")]
+    public float[] speedByKeys = { 4.5f, 5f, 5.5f, 6.5f };
 
-    [Header("Komponen Visual")]
-    public DoctorVisual visualController; 
+    [Header("Jarak")]
+    public float jarakPoint = 8f;
+    public float jarakAttack = 2.5f;
+    public float jarakKena = 1.5f;
+    public float jarakTerlihat = 20f;
 
-    private NavMeshAgent agent;
+    static readonly float[] BodyHeights = { 0.3f, 1.1f, 1.8f };
+
+    NavMeshAgent agent;
+    Camera cam;
+    bool hunting;
 
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
-        if (player == null) 
-        {
-            GameObject p = GameObject.FindGameObjectWithTag("Player");
-            if (p != null) player = p.transform;
-        }
+        if (player == null) player = GameObject.FindGameObjectWithTag("Player").transform;
         if (playerCamera == null) playerCamera = Camera.main.transform;
+        cam = playerCamera.GetComponent<Camera>();
         if (visualController == null) visualController = GetComponentInChildren<DoctorVisual>();
 
-        agent.autoBraking = false; 
-        agent.stoppingDistance = 0f; 
-        agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+        // Agen baru boleh aktif setelah lantai dan jalurnya selesai dibangun.
+        transform.position = FloorBuilder.Instance.AngelSpawn;
+        agent.enabled = true;
+        agent.autoBraking = false;
+        agent.stoppingDistance = 0f;
+        agent.angularSpeed = 720f;
+        agent.acceleration = 40f;
+        SetKeys(0);
+    }
+
+    public void BeginHunt() => hunting = true;
+
+    public void StopHunt()
+    {
+        hunting = false;
+        Freeze();
+    }
+
+    public void SetKeys(int keys) => agent.speed = speedByKeys[Mathf.Clamp(keys, 0, speedByKeys.Length - 1)];
+
+    public void Relocate(Vector3 position)
+    {
+        agent.Warp(position);
+        agent.ResetPath();
     }
 
     void Update()
     {
-        if (player == null) return;
-        if (!agent.isOnNavMesh) return;
+        if (!hunting || RunSession.Current.IsOver || !agent.isOnNavMesh) return;
+        // Pose tidak boleh berubah saat ditatap: ia patung.
+        if (IsVisibleToPlayer()) { Freeze(); return; }
 
-        AturAnimasiJarak();
+        agent.isStopped = false;
+        agent.SetDestination(player.position);
 
-        if (!isWeepingMode)
-        {
-            agent.speed = normalSpeed;
-            agent.isStopped = false;
-            agent.SetDestination(player.position);
-        }
-        else
-        {
-            bool terlihat = IsVisibleToPlayer();
-            if (terlihat)
-            {
-                agent.isStopped = true;       
-                agent.velocity = Vector3.zero; 
-            }
-            else
-            {
-                agent.isStopped = false;
-                agent.speed = weepingSpeed;
-                agent.SetDestination(player.position);
-            }
-        }
+        float distance = Vector3.Distance(transform.position, new Vector3(player.position.x, transform.position.y, player.position.z));
+        visualController.GantiPose(distance <= jarakAttack ? "attack" : distance <= jarakPoint ? "point" : "idle");
+        if (distance <= jarakKena && CanTouchPlayer())
+            RunSession.Current.LoseLife(Time.time);
     }
 
-    void AturAnimasiJarak()
-    {
-        if (visualController == null) return;
-        float jarak = Vector3.Distance(transform.position, player.position);
+    bool CanTouchPlayer() =>
+        !Physics.Linecast(transform.position + Vector3.up, player.position, out var hit, ~0, QueryTriggerInteraction.Ignore)
+        || hit.transform.IsChildOf(player) || hit.transform.IsChildOf(transform);
 
-        if (jarak <= 1.5f) 
-        {
-            visualController.GantiPose("attack");
-            if (Time.time >= nextDamageTime)
-            {
-                if (GameManager.instance != null)
-                {
-                    GameManager.instance.KurangiNyawa();
-                    nextDamageTime = Time.time + damageCooldown;
-                }
-            }
-        }
-        else if (jarak <= jarakAttack)
-        {
-            visualController.GantiPose("attack");
-        }
-        else if (jarak <= jarakPoint)
-        {
-            visualController.GantiPose("point");
-        }
-        else
-        {
-            visualController.GantiPose("idle");
-        }
+    void Freeze()
+    {
+        if (!agent.isOnNavMesh) return;
+        agent.isStopped = true;
+        agent.velocity = Vector3.zero;
     }
 
     bool IsVisibleToPlayer()
     {
-        if (playerCamera == null) return false;
-        Vector3 targetPosition = transform.position + (Vector3.up * 1.5f); 
-        Vector3 viewPos = playerCamera.GetComponent<Camera>().WorldToViewportPoint(targetPosition);
-        bool onScreen = viewPos.x > 0 && viewPos.x < 1 && viewPos.y > 0 && viewPos.y < 1 && viewPos.z > 0;
-
-        if (onScreen)
+        if ((transform.position - playerCamera.position).sqrMagnitude > jarakTerlihat * jarakTerlihat) return false;
+        foreach (float h in BodyHeights)
         {
-            RaycastHit hit;
-            if (Physics.Linecast(playerCamera.position, targetPosition, out hit))
-            {
-                if (hit.transform == transform) return true;
-                if (hit.transform.IsChildOf(transform)) return true;
-            }
+            var point = transform.position + Vector3.up * h;
+            var view = cam.WorldToViewportPoint(point);
+            if (view.z <= 0 || view.x < 0 || view.x > 1 || view.y < 0 || view.y > 1) continue;
+            if (!Physics.Linecast(playerCamera.position, point, out var hit, ~0, QueryTriggerInteraction.Ignore)
+                || hit.transform.IsChildOf(transform)) return true;
         }
         return false;
-    }
-
-    public void ActivateWeepingMode()
-    {
-        isWeepingMode = true;
     }
 }

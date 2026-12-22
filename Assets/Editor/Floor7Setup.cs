@@ -27,6 +27,7 @@ public static partial class Floor7Setup
         Directory.CreateDirectory(PrefabDir);
         Directory.CreateDirectory(MaterialDir);
         AssetDatabase.Refresh();
+        EnsureMapLayer();
 
         var wall = SavePart("Dinding", root =>
             Box(root, "Dinding", new Vector3(0, WallHeight / 2, 0), new Vector3(WallLength, WallHeight, WallThickness), WallMat));
@@ -42,6 +43,11 @@ public static partial class Floor7Setup
         var coin = SavePart("Koin", BuildCoin);
         var rooms = CreateRooms();
 
+        var mapCell = SavePart("Peta Sel", root =>
+            MapPiece(root, -2f, new Vector2(Cell, Cell), Unlit("PetaLorong", 0x2C3A44)));
+        var mapWall = SavePart("Peta Dinding", root =>
+            MapPiece(root, -1.9f, new Vector2(Cell + 0.3f, 0.3f), Unlit("PetaDinding", 0xB8C8D0)));
+
         SavePart("Lantai7", root =>
         {
             var surface = root.gameObject.AddComponent<NavMeshSurface>();
@@ -49,12 +55,58 @@ public static partial class Floor7Setup
             surface.voxelSize = 0.1f;
             root.gameObject.AddComponent<LightDistanceCuller>();
             var b = root.gameObject.AddComponent<FloorBuilder>();
+            root.gameObject.AddComponent<LampEffects>();
+            b.mapCellPrefab = mapCell; b.mapWallPrefab = mapWall;
+            b.mapRoomMaterial = Unlit("PetaRuangan", 0x4E6A7A);
+            b.mapLobbyMaterial = Unlit("PetaLobi", 0x7A3A3A);
+            b.mapDoorMaterial = Unlit("PetaPintu", 0xD8A040);
             b.wallPrefab = wall; b.postPrefab = post; b.floorPrefab = floor; b.ceilingPrefab = ceiling;
             b.lampPrefab = lamp; b.doorwayPrefab = doorway; b.liftPrefab = lift;
             b.keyPrefab = key; b.coinPrefab = coin; b.roomPrefabs = rooms;
         });
         AssetDatabase.SaveAssets();
         Debug.Log("Floor7: prefab selesai dibuat.");
+    }
+
+    public const string MapLayer = "Peta";
+
+    /// <summary>Peta HP punya layer sendiri supaya letak kunci tidak ikut terlihat.</summary>
+    static void EnsureMapLayer()
+    {
+        if (LayerMask.NameToLayer(MapLayer) >= 0) return;
+        var tags = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+        var layers = tags.FindProperty("layers");
+        for (int i = 7; i < layers.arraySize; i++)
+        {
+            var slot = layers.GetArrayElementAtIndex(i);
+            if (!string.IsNullOrEmpty(slot.stringValue)) continue;
+            slot.stringValue = MapLayer;
+            tags.ApplyModifiedPropertiesWithoutUndo();
+            return;
+        }
+    }
+
+    static Material Unlit(string name, int rgb)
+    {
+        var mat = Mat(name, rgb);
+        mat.shader = Shader.Find("Universal Render Pipeline/Unlit");
+        return mat;
+    }
+
+    static void MapPiece(Transform root, float y, Vector2 size, Material material)
+    {
+        var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        quad.name = "Peta";
+        quad.layer = LayerMask.NameToLayer(MapLayer);
+        quad.transform.SetParent(root, false);
+        quad.transform.localPosition = new Vector3(0, y, 0);
+        quad.transform.localRotation = Quaternion.Euler(90, 0, 0);
+        quad.transform.localScale = new Vector3(size.x, size.y, 1);
+        UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
+        var r = quad.GetComponent<Renderer>();
+        r.sharedMaterial = material;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
     }
 
     static GameObject SavePart(string name, Action<Transform> build)
@@ -138,7 +190,7 @@ public static partial class Floor7Setup
         light.spotAngle = 155f;
         light.innerSpotAngle = 90f;
         light.range = 7f;
-        light.intensity = 6f;
+        light.intensity = 9f;
         light.color = new Color(1f, 0.82f, 0.6f);
         light.shadows = LightShadows.Hard;
     }
@@ -251,8 +303,8 @@ public static partial class Floor7Setup
         // Kilau kecil supaya kunci bisa ditemukan di ruangan gelap.
         var glow = Group(root, "Kilau", Vector3.up * 0.2f).gameObject.AddComponent<Light>();
         glow.type = LightType.Point;
-        glow.range = 1.6f;
-        glow.intensity = 1.2f;
+        glow.range = 1.3f;
+        glow.intensity = 0.25f;
         glow.color = new Color(1f, 0.8f, 0.35f);
     }
 

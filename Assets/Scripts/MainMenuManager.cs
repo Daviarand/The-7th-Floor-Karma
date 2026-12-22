@@ -1,38 +1,4 @@
-// using UnityEngine;
-// using UnityEngine.SceneManagement;
-
-// #if UNITY_EDITOR
-// using UnityEditor; // Tambahan library khusus Editor
-// #endif
-
-// public class MainMenuManager : MonoBehaviour
-// {
-//     public void MainkanGame()
-//     {
-//         SceneManager.LoadScene("IntroCutscene");
-//     }
-
-//     public void KeluarGame()
-//     {
-//         Debug.Log("Game Ditutup!");
-
-//         // Logika: Jika di Editor, stop playing. Jika di Game asli, tutup aplikasi.
-//         #if UNITY_EDITOR
-//             EditorApplication.isPlaying = false;
-//         #else
-//             Application.Quit();
-//         #endif
-//     }
-
-//     public void BukaSettings()
-//     {
-//         Debug.Log("Fitur Settings belum aktif.");
-//     }
-// }
-
-
-
-
+using SeventhFloor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections; // Wajib ada untuk fitur 'Tunggu Sebentar'
@@ -46,6 +12,10 @@ public class MainMenuManager : MonoBehaviour
     // Fungsi tombol PLAY (Sekarang memanggil Coroutine)
     public void MainkanGame()
     {
+        // Permainan baru: denah baru dan cerita kembali ke putaran pertama.
+        RunSession.NewGame(Random.Range(1, int.MaxValue));
+        PlayerPrefs.SetInt("LoopCount", 0);
+        PlayerPrefs.Save();
         StartCoroutine(JedaPindahScene());
     }
 

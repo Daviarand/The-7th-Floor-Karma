@@ -1,901 +1,233 @@
-// using UnityEngine;
-// using TMPro;
-// using UnityEngine.SceneManagement;
-// using System.Collections;
-
-// public class GameManager : MonoBehaviour
-// {
-//     public static GameManager instance;
-
-//     [Header("UI Story")]
-//     public TMP_Text textUI;
-//     public GameObject panelCerita;
-
-//     [Header("UI Gameplay")]
-//     public TMP_Text textKarma; 
-//     public TMP_Text textHealth; 
-
-//     [Header("UI Jumpscare")]
-//     public GameObject jumpscarePanel;
-
-//     [Header("Data Game")]
-//     public int koinTerkumpul = 0;
-//     public int targetTrigger = 99;
-//     public int koinTengahJalan = 50;
-//     [Tooltip("Koordinat dimana Kunci akan muncul")]
-//     public Vector3 posisiMunculKunci = new Vector3(-6, 1, 0);
-
-//     [Header("Referenced Objects")]
-//     public GameObject prefabKunci;
-//     public PhoneController phoneScript;
-//     public EnemyAI enemyScript;
-//     public GameObject pintuExitObject;
-
-//     [Header("Audio System")]
-//     public AudioSource sfxSource;
-//     public AudioSource bgmSource;
-
-//     public AudioClip sfxKoin;
-//     public AudioClip bgmNormal;
-//     public AudioClip sfxStory;
-//     public AudioClip jumpscareSound;
-
-//     // --- TAMBAHAN AUDIO TRANSISI ---
-//     public AudioClip sfxElevatorDown; 
-//     public AudioClip sfxElevatorBell; 
-
-//     [Header("Pengaturan Volume")]
-//     [Range(0f, 5f)]
-//     public float volumeJumpscare = 1.0f;
-
-//     [Header("Health Settings")]
-//     public int playerHealth = 3; 
-
-//     private float typingSpeed = 0.05f;
-//     private float bacaDelay = 3f;
-
-//     private bool isClimax = false;
-//     private bool isGameOver = false;
-//     private Coroutine currentStoryRoutine;
-
-//     [Header("Variasi Teks Intro")]
-//     [TextArea(2,5)]
-//     public string[] introLoop0 = {
-//         "Kepalaku sakit sekali... Di mana aku sekarang?",
-//         "Lantai 7... Konon tempat ini terkutuk. Aku harus segera mencari jalan keluar.",
-//         "Sinyal di sini buruk. Untung peta di HP masih berfungsi."
-//     };
-
-//     [TextArea(2,5)]
-//     public string[] introLoop1 = {
-//         "Hah?! K-Kenapa aku kembali ke pintu depan?!",
-//         "Pintunya terkunci lagi... Tidak mungkin!",
-//         "Aku baru saja keluar kan? Kenapa aku ditarik kembali ke sini?!"
-//     };
-
-//     [TextArea(2,5)]
-//     public string[] introLoop2 = {
-//         "TIDAK! JANGAN DI SINI LAGI! KUMOHON!",
-//         "Aku minta maaf Bu... Aku minta maaf Yah...",
-//         "Tolong biarkan aku pergi... Aku tidak mau terjebak selamanya..."
-//     };
-
-//     void Awake() { if (instance == null) instance = this; }
-
-//     void Start()
-//     {
-//         if (enemyScript == null) enemyScript = FindAnyObjectByType<EnemyAI>();
-//         if (phoneScript == null) phoneScript = FindAnyObjectByType<PhoneController>();
-
-//         if (bgmSource != null && bgmNormal != null)
-//         {
-//             bgmSource.clip = bgmNormal;
-//             bgmSource.loop = true;
-//             bgmSource.Play();
-//         }
-
-//         if (pintuExitObject != null) pintuExitObject.SetActive(false);
-//         if (panelCerita != null) panelCerita.SetActive(false);
-//         if (jumpscarePanel != null) jumpscarePanel.SetActive(false);
-
-//         UpdateKarmaUI();
-//         UpdateHealthUI(); 
-//         Time.timeScale = 1;
-
-//         // --- MERUBAH PEMANGGILAN AWAL KE SEQUENCE ELEVATOR ---
-//         StartCoroutine(SequenceElevatorMasuk());
-//     }
-
-//     // --- FUNGSI BARU UNTUK TRANSISI SUARA ELEVATOR ---
-//     IEnumerator SequenceElevatorMasuk()
-//     {
-//         // 1. Suara elevator turun
-//         if (sfxSource != null && sfxElevatorDown != null)
-//         {
-//             sfxSource.PlayOneShot(sfxElevatorDown);
-//             yield return new WaitForSeconds(4f); // Tunggu elevator turun (sesuaikan durasi audio)
-//         }
-
-//         // 2. Suara Bell Ting!
-//         if (sfxSource != null && sfxElevatorBell != null)
-//         {
-//             sfxSource.PlayOneShot(sfxElevatorBell);
-//             yield return new WaitForSeconds(1.5f); // Jeda singkat setelah bel
-//         }
-
-//         // 3. Lanjut ke Intro Cerita (Fungsi Asli Anda)
-//         StartCoroutine(StartIntroWithDelay());
-//     }
-
-//     IEnumerator StartIntroWithDelay()
-//     {
-//         // Delay 3 detik bawaan kodingan asli Anda
-//         yield return new WaitForSeconds(3f);
-//         int loopCount = PlayerPrefs.GetInt("LoopCount", 0);
-//         string[] selectedIntro;
-
-//         if (loopCount == 0) selectedIntro = introLoop0; 
-//         else if (loopCount == 1) selectedIntro = introLoop1; 
-//         else selectedIntro = introLoop2; 
-
-//         PlaySequence(selectedIntro);
-//     }
-
-//     public void KurangiNyawa()
-//     {
-//         if (isGameOver) return;
-//         playerHealth--;
-//         UpdateHealthUI(); 
-
-//         if (playerHealth <= 0)
-//         {
-//             TriggerJumpscare();
-//         }
-//     }
-
-//     void UpdateHealthUI()
-//     {
-//         if (textHealth != null)
-//         {
-//             textHealth.text = "NYAWA: " + playerHealth;
-//         }
-//     }
-
-//     public void TambahKoin()
-//     {
-//         koinTerkumpul++;
-//         UpdateKarmaUI();
-//         if (sfxSource != null && sfxKoin != null) sfxSource.PlayOneShot(sfxKoin);
-
-//         int loopCount = PlayerPrefs.GetInt("LoopCount", 0);
-//         if (koinTerkumpul == 1)
-//         {
-//             if (loopCount == 0)
-//             {
-//                 string[] koinPertamaTeks = {
-//                     "Koin emas? Kenapa ada banyak koin berserakan di tempat seram ini?",
-//                     "Mungkin jika aku mengumpulkannya, sesuatu akan terjadi..."
-//                 };
-//                 PlaySequence(koinPertamaTeks);
-//             }
-//         }
-//         else if (koinTerkumpul == koinTengahJalan)
-//         {
-//             if (loopCount == 0) PlaySequence(new string[] { "Jangan lengah. Aku harus terus bergerak." });
-//         }
-//         else if (koinTerkumpul == targetTrigger && !isClimax)
-//         {
-//             TriggerClimaxMode();
-//         }
-//         else if (koinTerkumpul >= 100)
-//         {
-//             PlaySequence(new string[] { "KUNCI DITEMUKAN! Pintu Keluar Terbuka! AKU HARUS LARI!" });
-//         }
-//     }
-
-//     void TriggerClimaxMode()
-//     {
-//         isClimax = true;
-//         if (phoneScript != null) phoneScript.ForceClosePhoneAndDisable();
-//         if (prefabKunci != null) Instantiate(prefabKunci, posisiMunculKunci, Quaternion.identity);
-//         if (enemyScript != null) enemyScript.ActivateWeepingMode();
-//         if (pintuExitObject != null) pintuExitObject.SetActive(true);
-
-//         int loopCount = PlayerPrefs.GetInt("LoopCount", 0);
-//         if (loopCount == 0)
-//         {
-//             string[] climaxTeks = {
-//                 "Sial! HP-ku mati! Sinyalnya hilang total!",
-//                 "Aku harus mencari kunci dan lari ke pintu keluar SEKARANG!"
-//             };
-//             PlaySequence(climaxTeks);
-//         }
-//     }
-
-//     void UpdateKarmaUI()
-//     {
-//         if (textKarma != null) textKarma.text = "KOIN: " + koinTerkumpul;
-//     }
-
-//     public void TriggerJumpscare()
-//     {
-//         if (isGameOver) return;
-//         isGameOver = true;
-//         if (jumpscarePanel != null) jumpscarePanel.SetActive(true);
-//         if (sfxSource != null && jumpscareSound != null)
-//             sfxSource.PlayOneShot(jumpscareSound, volumeJumpscare);
-//         if (bgmSource != null) bgmSource.Stop();
-        
-//         StartCoroutine(AutoResetGame(5f));
-//     }
-
-//     IEnumerator AutoResetGame(float delay)
-//     {
-//         yield return new WaitForSecondsRealtime(delay);
-//         RestartGame();
-//     }
-
-//     public void RestartGame()
-//     {
-//         Time.timeScale = 1f;
-//         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-//     }
-
-//     public void PlaySequence(string[] daftarKalimat)
-//     {
-//         if (currentStoryRoutine != null) StopCoroutine(currentStoryRoutine);
-//         currentStoryRoutine = StartCoroutine(SequenceProcess(daftarKalimat));
-//     }
-
-//     IEnumerator SequenceProcess(string[] lines)
-//     {
-//         if (panelCerita != null) panelCerita.SetActive(true);
-//         foreach (string kalimat in lines)
-//         {
-//             if (textUI != null) textUI.text = "";
-//             if (sfxSource != null && sfxStory != null)
-//             {
-//                 sfxSource.clip = sfxStory;
-//                 sfxSource.loop = true;
-//                 sfxSource.Play();
-//             }
-//             foreach (char huruf in kalimat.ToCharArray())
-//             {
-//                 if (textUI != null) textUI.text += huruf;
-//                 yield return new WaitForSeconds(typingSpeed);
-//             }
-//             if (sfxSource != null) { sfxSource.Stop(); sfxSource.loop = false; }
-//             yield return new WaitForSeconds(bacaDelay);
-//         }
-//         if (textUI != null) textUI.text = "";
-//         if (panelCerita != null) panelCerita.SetActive(false);
-//         currentStoryRoutine = null;
-//     }
-// }
-
-
-
-
-
-
-
-
-
-
-
-// using UnityEngine;
-// using TMPro;
-// using UnityEngine.SceneManagement;
-// using System.Collections;
-
-// public class GameManager : MonoBehaviour
-// {
-//     public static GameManager instance;
-
-//     [Header("UI Story")]
-//     public TMP_Text textUI;
-//     public GameObject panelCerita;
-
-//     [Header("UI Gameplay")]
-//     public TMP_Text textKarma; 
-//     public TMP_Text textHealth; 
-
-//     [Header("UI Jumpscare")]
-//     public GameObject jumpscarePanel;
-
-//     // --- TAMBAHAN UNTUK KONTROL LAYAR HITAM ---
-//     [Header("Transition Settings")]
-//     public CanvasGroup canvasTransition; // Tarik Panel Hitam (CanvasGroup) ke sini
-
-//     [Header("Data Game")]
-//     public int koinTerkumpul = 0;
-//     public int targetTrigger = 99;
-//     public int koinTengahJalan = 50;
-//     [Tooltip("Koordinat dimana Kunci akan muncul")]
-//     public Vector3 posisiMunculKunci = new Vector3(-6, 1, 0);
-
-//     [Header("Referenced Objects")]
-//     public GameObject prefabKunci;
-//     public PhoneController phoneScript;
-//     public EnemyAI enemyScript;
-//     public GameObject pintuExitObject;
-
-//     [Header("Audio System")]
-//     public AudioSource sfxSource;
-//     public AudioSource bgmSource;
-
-//     public AudioClip sfxKoin;
-//     public AudioClip bgmNormal;
-//     public AudioClip sfxStory;
-//     public AudioClip jumpscareSound;
-
-//     public AudioClip sfxElevatorDown; 
-//     public AudioClip sfxElevatorBell; 
-
-//     [Header("Pengaturan Volume")]
-//     [Range(0f, 5f)]
-//     public float volumeJumpscare = 1.0f;
-
-//     [Header("Health Settings")]
-//     public int playerHealth = 3; 
-
-//     private float typingSpeed = 0.05f;
-//     private float bacaDelay = 3f;
-
-//     private bool isClimax = false;
-//     private bool isGameOver = false;
-//     private Coroutine currentStoryRoutine;
-
-//     [Header("Variasi Teks Intro")]
-//     [TextArea(2,5)]
-//     public string[] introLoop0 = {
-//         "Kepalaku sakit sekali... Di mana aku sekarang?",
-//         "Lantai 7... Konon tempat ini terkutuk. Aku harus segera mencari jalan keluar.",
-//         "Sinyal di sini buruk. Untung peta di HP masih berfungsi."
-//     };
-
-//     [TextArea(2,5)]
-//     public string[] introLoop1 = {
-//         "Hah?! K-Kenapa aku kembali ke pintu depan?!",
-//         "Pintunya terkunci lagi... Tidak mungkin!",
-//         "Aku baru saja keluar kan? Kenapa aku ditarik kembali ke sini?!"
-//     };
-
-//     [TextArea(2,5)]
-//     public string[] introLoop2 = {
-//         "TIDAK! JANGAN DI SINI LAGI! KUMOHON!",
-//         "Aku minta maaf Bu... Aku minta maaf Yah...",
-//         "Tolong biarkan aku pergi... Aku tidak mau terjebak selamanya..."
-//     };
-
-//     void Awake() { if (instance == null) instance = this; }
-
-//     void Start()
-//     {
-//         if (enemyScript == null) enemyScript = FindAnyObjectByType<EnemyAI>();
-//         if (phoneScript == null) phoneScript = FindAnyObjectByType<PhoneController>();
-
-//         if (bgmSource != null && bgmNormal != null)
-//         {
-//             bgmSource.clip = bgmNormal;
-//             bgmSource.loop = true;
-//             bgmSource.Play();
-//         }
-
-//         if (pintuExitObject != null) pintuExitObject.SetActive(false);
-//         if (panelCerita != null) panelCerita.SetActive(false);
-//         if (jumpscarePanel != null) jumpscarePanel.SetActive(false);
-
-//         // --- TAMBAHAN: PAKSA LAYAR TETAP HITAM PEKAT DI DETIK PERTAMA ---
-//         if (canvasTransition != null) 
-//         {
-//             canvasTransition.alpha = 1f;
-//             canvasTransition.gameObject.SetActive(true);
-//         }
-
-//         UpdateKarmaUI();
-//         UpdateHealthUI(); 
-//         Time.timeScale = 1;
-
-//         StartCoroutine(SequenceElevatorMasuk());
-//     }
-
-//     IEnumerator SequenceElevatorMasuk()
-// {
-//     // Memastikan layar tetap HITAM PEKAT saat mulai
-//     if (canvasTransition != null) canvasTransition.alpha = 1f;
-
-//     // 1. Suara elevator turun (Layar Masih Hitam)
-//     if (sfxSource != null && sfxElevatorDown != null)
-//     {
-//         sfxSource.PlayOneShot(sfxElevatorDown);
-//         yield return new WaitForSeconds(4f); // Sesuaikan dengan durasi suara turun
-//     }
-
-//     // 2. Suara Bell Ting! (Layar MASIH HITAM di sini)
-//     if (sfxSource != null && sfxElevatorBell != null)
-//     {
-//         sfxSource.PlayOneShot(sfxElevatorBell);
-        
-//         // --- KUNCINYA DI SINI ---
-//         // Tunggu sampai suara bel selesai sebelum lanjut ke kode memudar.
-//         // Jika suara bel Anda durasinya 2 detik, masukkan 2f.
-//         yield return new WaitForSeconds(2.5f); 
-//     }
-
-//     // 3. SEKARANG BARU BUKA LAYAR HITAM (Setelah bel selesai)
-//     if (canvasTransition != null)
-//     {
-//         float duration = 2f; // Durasi memudar
-//         float currentTime = 0f;
-//         while (currentTime < duration)
-//         {
-//             currentTime += Time.deltaTime;
-//             canvasTransition.alpha = Mathf.Lerp(1f, 0f, currentTime / duration);
-//             yield return null;
-//         }
-//         canvasTransition.alpha = 0f;
-//         canvasTransition.blocksRaycasts = false;
-//     }
-
-//     // 4. Lanjut ke Intro Cerita
-//     StartCoroutine(StartIntroWithDelay());
-// }
-
-//     IEnumerator StartIntroWithDelay()
-//     {
-//         yield return new WaitForSeconds(1f); // Jeda singkat setelah layar terbuka
-//         int loopCount = PlayerPrefs.GetInt("LoopCount", 0);
-//         string[] selectedIntro;
-
-//         if (loopCount == 0) selectedIntro = introLoop0; 
-//         else if (loopCount == 1) selectedIntro = introLoop1; 
-//         else selectedIntro = introLoop2; 
-
-//         PlaySequence(selectedIntro);
-//     }
-
-//     public void KurangiNyawa()
-//     {
-//         if (isGameOver) return;
-//         playerHealth--;
-//         UpdateHealthUI(); 
-
-//         if (playerHealth <= 0)
-//         {
-//             TriggerJumpscare();
-//         }
-//     }
-
-//     void UpdateHealthUI()
-//     {
-//         if (textHealth != null)
-//         {
-//             textHealth.text = "NYAWA: " + playerHealth;
-//         }
-//     }
-
-//     public void TambahKoin()
-//     {
-//         koinTerkumpul++;
-//         UpdateKarmaUI();
-//         if (sfxSource != null && sfxKoin != null) sfxSource.PlayOneShot(sfxKoin);
-
-//         int loopCount = PlayerPrefs.GetInt("LoopCount", 0);
-//         if (koinTerkumpul == 1)
-//         {
-//             if (loopCount == 0)
-//             {
-//                 string[] koinPertamaTeks = {
-//                     "Koin emas? Kenapa ada banyak koin berserakan di tempat seram ini?",
-//                     "Mungkin jika aku mengumpulkannya, sesuatu akan terjadi..."
-//                 };
-//                 PlaySequence(koinPertamaTeks);
-//             }
-//         }
-//         else if (koinTerkumpul == koinTengahJalan)
-//         {
-//             if (loopCount == 0) PlaySequence(new string[] { "Jangan lengah. Aku harus terus bergerak." });
-//         }
-//         else if (koinTerkumpul == targetTrigger && !isClimax)
-//         {
-//             TriggerClimaxMode();
-//         }
-//         else if (koinTerkumpul >= 100)
-//         {
-//             PlaySequence(new string[] { "KUNCI DITEMUKAN! Pintu Keluar Terbuka! AKU HARUS LARI!" });
-//         }
-//     }
-
-//     void TriggerClimaxMode()
-//     {
-//         isClimax = true;
-//         if (phoneScript != null) phoneScript.ForceClosePhoneAndDisable();
-//         if (prefabKunci != null) Instantiate(prefabKunci, posisiMunculKunci, Quaternion.identity);
-//         if (enemyScript != null) enemyScript.ActivateWeepingMode();
-//         if (pintuExitObject != null) pintuExitObject.SetActive(true);
-
-//         int loopCount = PlayerPrefs.GetInt("LoopCount", 0);
-//         if (loopCount == 0)
-//         {
-//             string[] climaxTeks = {
-//                 "Sial! HP-ku mati! Sinyalnya hilang total!",
-//                 "Aku harus mencari kunci dan lari ke pintu keluar SEKARANG!"
-//             };
-//             PlaySequence(climaxTeks);
-//         }
-//     }
-
-//     void UpdateKarmaUI()
-//     {
-//         if (textKarma != null) textKarma.text = "KOIN: " + koinTerkumpul;
-//     }
-
-//     public void TriggerJumpscare()
-//     {
-//         if (isGameOver) return;
-//         isGameOver = true;
-//         if (jumpscarePanel != null) jumpscarePanel.SetActive(true);
-//         if (sfxSource != null && jumpscareSound != null)
-//             sfxSource.PlayOneShot(jumpscareSound, volumeJumpscare);
-//         if (bgmSource != null) bgmSource.Stop();
-        
-//         StartCoroutine(AutoResetGame(5f));
-//     }
-
-//     IEnumerator AutoResetGame(float delay)
-//     {
-//         yield return new WaitForSecondsRealtime(delay);
-//         RestartGame();
-//     }
-
-//     public void RestartGame()
-//     {
-//         Time.timeScale = 1f;
-//         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-//     }
-
-//     public void PlaySequence(string[] daftarKalimat)
-//     {
-//         if (currentStoryRoutine != null) StopCoroutine(currentStoryRoutine);
-//         currentStoryRoutine = StartCoroutine(SequenceProcess(daftarKalimat));
-//     }
-
-//     IEnumerator SequenceProcess(string[] lines)
-//     {
-//         if (panelCerita != null) panelCerita.SetActive(true);
-//         foreach (string kalimat in lines)
-//         {
-//             if (textUI != null) textUI.text = "";
-//             if (sfxSource != null && sfxStory != null)
-//             {
-//                 sfxSource.clip = sfxStory;
-//                 sfxSource.loop = true;
-//                 sfxSource.Play();
-//             }
-//             foreach (char huruf in kalimat.ToCharArray())
-//             {
-//                 if (textUI != null) textUI.text += huruf;
-//                 yield return new WaitForSeconds(typingSpeed);
-//             }
-//             if (sfxSource != null) { sfxSource.Stop(); sfxSource.loop = false; }
-//             yield return new WaitForSeconds(bacaDelay);
-//         }
-//         if (textUI != null) textUI.text = "";
-//         if (panelCerita != null) panelCerita.SetActive(false);
-//         currentStoryRoutine = null;
-//     }
-// }
-
-
-
-
-
-
-
-
-
-
-using UnityEngine;
-using TMPro;
-using UnityEngine.SceneManagement;
 using System.Collections;
+using SeventhFloor;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
+/// <summary>Mengatur jalannya satu putaran dan memberi tahu pemain setiap ada perubahan.</summary>
+[DefaultExecutionOrder(-200)]
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
-    [Header("UI Story")]
-    public TMP_Text textUI;
-    public GameObject panelCerita;
-
-    [Header("UI Gameplay")]
-    public TMP_Text textKarma; 
-    public TMP_Text textHealth; 
-
-    // --- TAMBAHAN UNTUK HUD KONTROL ---
-    public GameObject controlsHUD; // Tarik objek Teks Instruksi Anda ke sini
-
-    [Header("UI Jumpscare")]
+    [Header("UI")]
+    public StoryPanel storyPanel;
+    public TMP_Text textKarma;
+    public TMP_Text textHealth;
+    public GameObject controlsHUD;
     public GameObject jumpscarePanel;
+    public CanvasGroup canvasTransition;
+    public ScreenFlash hurtFlash;
 
-    [Header("Transition Settings")]
-    public CanvasGroup canvasTransition; 
-
-    [Header("Data Game")]
-    public int koinTerkumpul = 0;
-    public int targetTrigger = 99;
-    public int koinTengahJalan = 50;
-    [Tooltip("Koordinat dimana Kunci akan muncul")]
-    public Vector3 posisiMunculKunci = new Vector3(-6, 1, 0);
-
-    [Header("Referenced Objects")]
-    public GameObject prefabKunci;
+    [Header("Objek Terkait")]
     public PhoneController phoneScript;
     public EnemyAI enemyScript;
-    public GameObject pintuExitObject;
+    public PlayerMovement playerScript;
+    public CameraShake cameraShake;
 
-    [Header("Audio System")]
+    [Header("Suara")]
     public AudioSource sfxSource;
     public AudioSource bgmSource;
-
-    public AudioClip sfxKoin;
     public AudioClip bgmNormal;
-    public AudioClip sfxStory;
+    public AudioClip sfxKoin;
+    public AudioClip sfxKunci;
+    public AudioClip sfxGempa;
+    public AudioClip sfxTerluka;
     public AudioClip jumpscareSound;
+    public AudioClip sfxElevatorDown;
+    public AudioClip sfxElevatorBell;
+    [Range(0f, 5f)] public float volumeJumpscare = 1f;
 
-    public AudioClip sfxElevatorDown; 
-    public AudioClip sfxElevatorBell; 
+    [Header("Waktu")]
+    public float elevatorDuration = 4f;
+    public float bellDuration = 1.5f;
+    public float fadeDuration = 2f;
+    public float controlsDuration = 10f;
+    public float jumpscareDuration = 5f;
+    public string outroScene = "OutroCutscene";
 
-    [Header("Pengaturan Volume")]
-    [Range(0f, 5f)]
-    public float volumeJumpscare = 1.0f;
-
-    [Header("Health Settings")]
-    public int playerHealth = 3; 
-
-    private float typingSpeed = 0.05f;
-    private float bacaDelay = 3f;
-
-    private bool isClimax = false;
-    private bool isGameOver = false;
-    private Coroutine currentStoryRoutine;
-
-    [Header("Variasi Teks Intro")]
-    [TextArea(2,5)]
-    public string[] introLoop0 = {
+    [Header("Cerita")]
+    [TextArea(2, 5)] public string[] introLoop0 =
+    {
         "Kepalaku sakit sekali... Di mana aku sekarang?",
-        "Lantai 7... Konon tempat ini terkutuk. Aku harus segera mencari jalan keluar.",
-        "Sinyal di sini buruk. Untung peta di HP masih berfungsi."
+        "Aku menekan lantai dasar... kenapa liftnya berhenti di lantai 7?",
+        "Pintu lift ini terkunci. Ada tiga lubang kunci. Pasti ada di sekitar sini."
     };
-
-    [TextArea(2,5)]
-    public string[] introLoop1 = {
-        "Hah?! K-Kenapa aku kembali ke pintu depan?!",
+    [TextArea(2, 5)] public string[] introLoop1 =
+    {
+        "Hah?! K-Kenapa aku kembali ke sini?!",
         "Pintunya terkunci lagi... Tidak mungkin!",
-        "Aku baru saja keluar kan? Kenapa aku ditarik kembali ke sini?!"
+        "Lorongnya sama. Tapi kuncinya... tidak ada di tempat yang tadi."
     };
-
-    [TextArea(2,5)]
-    public string[] introLoop2 = {
+    [TextArea(2, 5)] public string[] introLoop2 =
+    {
         "TIDAK! JANGAN DI SINI LAGI! KUMOHON!",
-        "Aku minta maaf Bu... Aku minta maaf Yah...",
+        "Aku minta maaf, Bu... Aku minta maaf...",
         "Tolong biarkan aku pergi... Aku tidak mau terjebak selamanya..."
     };
+    [Tooltip("Muncul sesuai urutan kunci yang diambil")]
+    [TextArea(2, 5)] public string[] memories =
+    {
+        "Malam itu aku demam. Ibu tidak tidur sampai pagi, memegang tanganku.",
+        "Cincin Ibu hilang dari jarinya. Besoknya, uang sekolahku lunas. Aku tidak pernah bertanya.",
+        "Tanganku terangkat. Ibu tidak menghindar. Ia hanya menatapku... dan menangis."
+    };
 
-    void Awake() { if (instance == null) instance = this; }
+    RunState run;
+
+    static int LoopCount => PlayerPrefs.GetInt("LoopCount", 0);
+
+    void Awake()
+    {
+        instance = this;
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        // Terjadi saat MainScene dimainkan langsung dari editor, tanpa lewat menu.
+        if (!RunSession.Started) RunSession.NewGame(Random.Range(1, int.MaxValue));
+        RunSession.BeginRun();
+        run = RunSession.Current;
+        run.KeyTaken += OnKeyTaken;
+        run.CoinTaken += OnCoinTaken;
+        run.LifeLost += OnLifeLost;
+        run.Died += OnDied;
+        run.Finished += OnFinished;
+    }
+
+    void OnDestroy()
+    {
+        run.KeyTaken -= OnKeyTaken;
+        run.CoinTaken -= OnCoinTaken;
+        run.LifeLost -= OnLifeLost;
+        run.Died -= OnDied;
+        run.Finished -= OnFinished;
+    }
 
     void Start()
     {
-        if (enemyScript == null) enemyScript = FindAnyObjectByType<EnemyAI>();
-        if (phoneScript == null) phoneScript = FindAnyObjectByType<PhoneController>();
-
         if (bgmSource != null && bgmNormal != null)
         {
             bgmSource.clip = bgmNormal;
             bgmSource.loop = true;
             bgmSource.Play();
         }
+        jumpscarePanel.SetActive(false);
+        textKarma.text = "KOIN KARMA: 0";
+        textHealth.text = $"NYAWA: {run.Lives}";
+        NotificationUI.Instance.SetObjective("Cari 3 kunci untuk membuka lift");
 
-        if (pintuExitObject != null) pintuExitObject.SetActive(false);
-        if (panelCerita != null) panelCerita.SetActive(false);
-        if (jumpscarePanel != null) jumpscarePanel.SetActive(false);
-
-        // Pastikan HUD Kontrol menyala di awal
-        if (controlsHUD != null) controlsHUD.SetActive(true);
-
-        if (canvasTransition != null) canvasTransition.alpha = 1f;
-
-        UpdateKarmaUI();
-        UpdateHealthUI(); 
-        Time.timeScale = 1;
-
-        StartCoroutine(SequenceElevatorMasuk());
+        var floor = FloorBuilder.Instance;
+        playerScript.Teleport(floor.PlayerSpawn, floor.PlayerSpawnRotation);
+        StartCoroutine(ArriveSequence());
     }
 
-    IEnumerator SequenceElevatorMasuk()
+    IEnumerator ArriveSequence()
     {
-        if (canvasTransition != null) canvasTransition.alpha = 1f;
+        playerScript.Frozen = true;
+        canvasTransition.alpha = 1f;
+        PlaySfx(sfxElevatorDown);
+        yield return new WaitForSeconds(elevatorDuration);
+        PlaySfx(sfxElevatorBell);
+        yield return new WaitForSeconds(bellDuration);
+        yield return Fade(1f, 0f);
+        canvasTransition.blocksRaycasts = false;
 
-        if (sfxSource != null && sfxElevatorDown != null)
-        {
-            sfxSource.PlayOneShot(sfxElevatorDown);
-            yield return new WaitForSeconds(4f); 
-        }
-
-        if (sfxSource != null && sfxElevatorBell != null)
-        {
-            sfxSource.PlayOneShot(sfxElevatorBell);
-            yield return new WaitForSeconds(1.5f); 
-        }
-
-        if (canvasTransition != null)
-        {
-            float duration = 2f; 
-            float currentTime = 0f;
-            while (currentTime < duration)
-            {
-                currentTime += Time.deltaTime;
-                canvasTransition.alpha = Mathf.Lerp(1f, 0f, currentTime / duration);
-                yield return null;
-            }
-            canvasTransition.alpha = 0f;
-            canvasTransition.blocksRaycasts = false;
-        }
-
-        StartCoroutine(HideControlsAfterDelay(7f));
-
-        StartCoroutine(StartIntroWithDelay());
+        playerScript.Frozen = false;
+        enemyScript.BeginHunt();
+        controlsHUD.SetActive(true);
+        NotificationUI.Instance.Show("Cari 3 kunci untuk membuka lift", 5f);
+        storyPanel.Play(LoopCount == 0 ? introLoop0 : LoopCount == 1 ? introLoop1 : introLoop2);
+        yield return new WaitForSeconds(controlsDuration);
+        controlsHUD.SetActive(false);
     }
 
-    // Fungsi Coroutine baru untuk menyembunyikan HUD
-    IEnumerator HideControlsAfterDelay(float delay)
+    IEnumerator Fade(float from, float to)
     {
-        yield return new WaitForSeconds(delay);
-        if (controlsHUD != null) controlsHUD.SetActive(false);
+        for (float t = 0; t < fadeDuration; t += Time.deltaTime)
+        {
+            canvasTransition.alpha = Mathf.Lerp(from, to, t / fadeDuration);
+            yield return null;
+        }
+        canvasTransition.alpha = to;
     }
 
-    IEnumerator StartIntroWithDelay()
+    void OnKeyTaken(int keys)
     {
-        yield return new WaitForSeconds(1f);
-        int loopCount = PlayerPrefs.GetInt("LoopCount", 0);
-        string[] selectedIntro;
+        PlaySfx(sfxKunci);
+        PlaySfx(sfxGempa);
+        cameraShake.Shake(1.2f, 0.06f);
+        FloorBuilder.Instance.GetComponent<LampEffects>().Flicker(1.5f);
+        enemyScript.SetKeys(keys);
+        if (keys <= memories.Length) storyPanel.Play(new[] { memories[keys - 1] });
 
-        if (loopCount == 0) selectedIntro = introLoop0; 
-        else if (loopCount == 1) selectedIntro = introLoop1; 
-        else selectedIntro = introLoop2; 
-
-        PlaySequence(selectedIntro);
+        var ui = NotificationUI.Instance;
+        ui.Clear();
+        ui.ShowNow($"Kunci {keys}/{RunState.KeysNeeded}", 2f);
+        if (keys < RunState.KeysNeeded)
+        {
+            ui.Show("Langkahnya semakin cepat...");
+            ui.SetObjective($"Cari {RunState.KeysNeeded - keys} kunci lagi");
+            return;
+        }
+        phoneScript.ForceClosePhoneAndDisable();
+        PlaySfx(sfxElevatorBell);
+        ui.Show("Sinyal hilang");
+        ui.Show("Lift terbuka. LARI!", 5f);
+        ui.SetObjective("Lari ke lift!");
     }
 
-    public void KurangiNyawa()
+    void OnCoinTaken(int coins)
     {
-        if (isGameOver) return;
-        playerHealth--;
-        UpdateHealthUI(); 
-
-        if (playerHealth <= 0)
-        {
-            TriggerJumpscare();
-        }
+        PlaySfx(sfxKoin);
+        textKarma.text = $"KOIN KARMA: {coins}";
+        if (coins == 1 && LoopCount == 0)
+            storyPanel.Play(new[] { "Koin emas? Rasanya hangat... seperti genggaman tangan Ibu." });
     }
 
-    void UpdateHealthUI()
+    void OnLifeLost(int lives)
     {
-        if (textHealth != null)
-        {
-            textHealth.text = "NYAWA: " + playerHealth;
-        }
+        textHealth.text = $"NYAWA: {lives}";
+        hurtFlash.Flash();
+        if (lives <= 0) return;
+        PlaySfx(sfxTerluka);
+        cameraShake.Shake(0.5f, 0.12f);
+        NotificationUI.Instance.ShowNow($"Nyawa tersisa: {lives}");
+        enemyScript.Relocate(FloorBuilder.Instance.FarPointFrom(playerScript.transform.position));
     }
 
-    public void TambahKoin()
+    void OnDied()
     {
-        koinTerkumpul++;
-        UpdateKarmaUI();
-        if (sfxSource != null && sfxKoin != null) sfxSource.PlayOneShot(sfxKoin);
-
-        int loopCount = PlayerPrefs.GetInt("LoopCount", 0);
-        if (koinTerkumpul == 1)
-        {
-            if (loopCount == 0)
-            {
-                string[] koinPertamaTeks = {
-                    "Koin emas? Kenapa ada banyak koin berserakan di tempat seram ini?",
-                    "Mungkin jika aku mengumpulkannya, sesuatu akan terjadi..."
-                };
-                PlaySequence(koinPertamaTeks);
-            }
-        }
-        else if (koinTerkumpul == koinTengahJalan)
-        {
-            if (loopCount == 0) PlaySequence(new string[] { "Jangan lengah. Aku harus terus bergerak." });
-        }
-        else if (koinTerkumpul == targetTrigger && !isClimax)
-        {
-            TriggerClimaxMode();
-        }
-        else if (koinTerkumpul >= 100)
-        {
-            PlaySequence(new string[] { "KUNCI DITEMUKAN! Pintu Keluar Terbuka! AKU HARUS LARI!" });
-        }
-    }
-
-    void TriggerClimaxMode()
-    {
-        isClimax = true;
-        if (phoneScript != null) phoneScript.ForceClosePhoneAndDisable();
-        if (prefabKunci != null) Instantiate(prefabKunci, posisiMunculKunci, Quaternion.identity);
-        if (enemyScript != null) enemyScript.ActivateWeepingMode();
-        if (pintuExitObject != null) pintuExitObject.SetActive(true);
-
-        int loopCount = PlayerPrefs.GetInt("LoopCount", 0);
-        if (loopCount == 0)
-        {
-            string[] climaxTeks = {
-                "Sial! HP-ku mati! Sinyalnya hilang total!",
-                "Aku harus mencari kunci dan lari ke pintu keluar SEKARANG!"
-            };
-            PlaySequence(climaxTeks);
-        }
-    }
-
-    void UpdateKarmaUI()
-    {
-        if (textKarma != null) textKarma.text = "KOIN: " + koinTerkumpul;
-    }
-
-    public void TriggerJumpscare()
-    {
-        if (isGameOver) return;
-        isGameOver = true;
-        if (jumpscarePanel != null) jumpscarePanel.SetActive(true);
-        if (sfxSource != null && jumpscareSound != null)
-            sfxSource.PlayOneShot(jumpscareSound, volumeJumpscare);
+        playerScript.Frozen = true;
+        jumpscarePanel.SetActive(true);
+        if (sfxSource != null && jumpscareSound != null) sfxSource.PlayOneShot(jumpscareSound, volumeJumpscare);
         if (bgmSource != null) bgmSource.Stop();
-        
-        StartCoroutine(AutoResetGame(5f));
+        StartCoroutine(RetryAfter(jumpscareDuration));
     }
 
-    IEnumerator AutoResetGame(float delay)
+    IEnumerator RetryAfter(float seconds)
     {
-        yield return new WaitForSecondsRealtime(delay);
-        RestartGame();
-    }
-
-    public void RestartGame()
-    {
-        Time.timeScale = 1f;
+        yield return new WaitForSecondsRealtime(seconds);
+        RunSession.Retry();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    public void PlaySequence(string[] daftarKalimat)
+    void OnFinished()
     {
-        if (currentStoryRoutine != null) StopCoroutine(currentStoryRoutine);
-        currentStoryRoutine = StartCoroutine(SequenceProcess(daftarKalimat));
+        playerScript.Frozen = true;
+        enemyScript.StopHunt();
+        StartCoroutine(LeaveByLift());
     }
 
-    IEnumerator SequenceProcess(string[] lines)
+    IEnumerator LeaveByLift()
     {
-        if (panelCerita != null) panelCerita.SetActive(true);
-        foreach (string kalimat in lines)
-        {
-            if (textUI != null) textUI.text = "";
-            if (sfxSource != null && sfxStory != null)
-            {
-                sfxSource.clip = sfxStory;
-                sfxSource.loop = true;
-                sfxSource.Play();
-            }
-            foreach (char huruf in kalimat.ToCharArray())
-            {
-                if (textUI != null) textUI.text += huruf;
-                yield return new WaitForSeconds(typingSpeed);
-            }
-            if (sfxSource != null) { sfxSource.Stop(); sfxSource.loop = false; }
-            yield return new WaitForSeconds(bacaDelay);
-        }
-        if (textUI != null) textUI.text = "";
-        if (panelCerita != null) panelCerita.SetActive(false);
-        currentStoryRoutine = null;
+        PlaySfx(sfxElevatorDown);
+        yield return Fade(0f, 1f);
+        // Setelah outro, pemain kembali ke denah yang sama dengan letak kunci baru.
+        RunSession.Retry();
+        SceneManager.LoadScene(outroScene);
+    }
+
+    void PlaySfx(AudioClip clip)
+    {
+        if (sfxSource != null && clip != null) sfxSource.PlayOneShot(clip);
     }
 }

@@ -55,6 +55,22 @@ namespace SeventhFloor
             queue.Enqueue((message, seconds));
         }
 
+        /// <summary>Pesan mendesak: langsung tampil, lalu antrean dilanjutkan.</summary>
+        public void ShowNow(string message, float seconds = 3f)
+        {
+            current = message;
+            hideAt = Time.time + seconds;
+            messageText.text = message;
+        }
+
+        /// <summary>Membuang pesan lama yang sudah tidak berlaku.</summary>
+        public void Clear()
+        {
+            queue.Clear();
+            current = "";
+            messageText.text = "";
+        }
+
         public void SetObjective(string text) => objectiveText.text = text;
 
         public void SetPrompt(string text)

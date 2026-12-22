@@ -131,6 +131,21 @@ public class InteractionTests : FloorTestBase
     }
 
     [UnityTest]
+    public IEnumerator PesanMendesakLangsungTampilLaluAntreanBerlanjut()
+    {
+        yield return SiapkanPemain();
+        ui.Show("Biasa", 5f);
+        ui.Show("Berikutnya", 5f);
+        yield return null;
+        ui.ShowNow("Mendesak", 0.2f);
+        Assert.AreEqual("Mendesak", ui.messageText.text);
+        yield return new WaitForSeconds(0.3f);
+        Assert.AreEqual("Berikutnya", ui.messageText.text);
+        ui.Clear();
+        Assert.AreEqual("", ui.messageText.text);
+    }
+
+    [UnityTest]
     public IEnumerator PintuTidakMenjebakPemain()
     {
         yield return SiapkanPemain();

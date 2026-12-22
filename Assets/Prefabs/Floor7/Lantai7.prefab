@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6034028218221463615}
   - component: {fileID: 1475427087676828087}
   - component: {fileID: 5086000199889679649}
+  - component: {fileID: 6363161057765056662}
   m_Layer: 0
   m_Name: Lantai7
   m_TagString: Untagged
@@ -108,6 +109,11 @@ MonoBehaviour:
   - {fileID: 1728005762012502490, guid: 15422173c2a8c1c4bb974a02bb22d265, type: 3}
   - {fileID: 7599918244698043722, guid: 254e56ea984ee6d47be02021f4f03ce2, type: 3}
   - {fileID: 2216291614348908457, guid: 82d23e1f2e1534e49b682bea6d9e6437, type: 3}
+  mapCellPrefab: {fileID: 7264430458048526253, guid: 4275f517e2ae0ac42bd49239c2c16aaa, type: 3}
+  mapWallPrefab: {fileID: 8628883223438909195, guid: d17e0f4cf62737d4f88783fb6d28151b, type: 3}
+  mapRoomMaterial: {fileID: 2100000, guid: 2a32ef4e33bd6a3409f97932fa7e1259, type: 2}
+  mapLobbyMaterial: {fileID: 2100000, guid: f3cb07ee7c6999f4a964798735445b79, type: 2}
+  mapDoorMaterial: {fileID: 2100000, guid: e82a1800655f7ce49844b52e26f217b1, type: 2}
   keyPrefab: {fileID: 1790478541330686867, guid: 59451e10bd0d70e429c7c4327f4cca84, type: 3}
   coinPrefab: {fileID: 7076354547111301139, guid: e100bc94054b12546870f2dcd18bf457, type: 3}
   buildOnAwake: 0
@@ -115,3 +121,15 @@ MonoBehaviour:
   coinsInRooms: 8
   corridorLampEvery: 3
   minAngelDistance: 15
+--- !u!114 &6363161057765056662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c9fe04675de1d4c9278466ccc9d812, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.LampEffects
