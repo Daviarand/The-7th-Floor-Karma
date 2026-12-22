@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6735694463865116960
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8117591523151132782}
+  - component: {fileID: 6034028218221463615}
+  - component: {fileID: 1475427087676828087}
+  - component: {fileID: 5086000199889679649}
+  m_Layer: 0
+  m_Name: Lantai7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8117591523151132782
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6034028218221463615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 0
+  m_CollectObjects: 0
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_UseGeometry: 0
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 1
+  m_VoxelSize: 0.1
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 0}
+  m_BuildHeightMesh: 0
+--- !u!114 &1475427087676828087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2eb4ac49721078a409f9a8600b55a5de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.LightDistanceCuller
+  maxDistance: 18
+  interval: 0.25
+--- !u!114 &5086000199889679649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ec8c9223a0ad11489cafe318a0ba1ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.FloorBuilder
+  wallPrefab: {fileID: 8151789002324642518, guid: b2abed0db8ee1c1488e3699ec0b9a9f1, type: 3}
+  postPrefab: {fileID: 2506336939363523390, guid: a3af60ae6fef652468df632360dee33a, type: 3}
+  doorwayPrefab: {fileID: 8479627388370627342, guid: 3c01142ea48980c43913fe3339a819f1, type: 3}
+  liftPrefab: {fileID: 6684053235458532194, guid: a75a4c565bc60a74e9252b4978f7a746, type: 3}
+  floorPrefab: {fileID: 7557622148141047954, guid: ff4d841fd76105a49a1eab117fa88025, type: 3}
+  ceilingPrefab: {fileID: 1960106263361992451, guid: 46876bb8c7e06974d952681df420a389, type: 3}
+  lampPrefab: {fileID: 362065606262703159, guid: 2cd8c95e4d0a9c249b8ac60c1a90c9f3, type: 3}
+  roomPrefabs:
+  - {fileID: 7335308752080681180, guid: 5f1473b4f148a6f40af02ba6f4b7368e, type: 3}
+  - {fileID: 3235670543049917101, guid: 0bce6867a44f6fc4487e289253d9dde9, type: 3}
+  - {fileID: 4852160088968564749, guid: c41c02698b0c34744b1510276dc8e00c, type: 3}
+  - {fileID: 7116881544972230424, guid: 38e1619cfb26d3d4b85361e1d39888b0, type: 3}
+  - {fileID: 1944880304993265985, guid: 2a4b2e994ff8171428b10b4e5f8a26d2, type: 3}
+  - {fileID: 1728005762012502490, guid: 15422173c2a8c1c4bb974a02bb22d265, type: 3}
+  - {fileID: 7599918244698043722, guid: 254e56ea984ee6d47be02021f4f03ce2, type: 3}
+  - {fileID: 2216291614348908457, guid: 82d23e1f2e1534e49b682bea6d9e6437, type: 3}
+  keyPrefab: {fileID: 1790478541330686867, guid: 59451e10bd0d70e429c7c4327f4cca84, type: 3}
+  coinPrefab: {fileID: 7076354547111301139, guid: e100bc94054b12546870f2dcd18bf457, type: 3}
+  buildOnAwake: 0
+  coinCount: 20
+  coinsInRooms: 8
+  corridorLampEvery: 3
+  minAngelDistance: 15

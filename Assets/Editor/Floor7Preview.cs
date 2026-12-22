@@ -1,0 +1,84 @@
+using System.IO;
+using SeventhFloor;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+/// <summary>Memotret denah dan tiap ruangan ke folder Library/Floor7Preview untuk diperiksa tanpa bermain.</summary>
+public static class Floor7Preview
+{
+    const string OutputDir = "Library/Floor7Preview";
+
+    [MenuItem("Floor7/3. Foto Lantai")]
+    public static void Capture()
+    {
+        if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        Directory.CreateDirectory(OutputDir);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.05f, 0.055f, 0.06f);
+
+        var cam = new GameObject("Kamera Foto").AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = Color.black;
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Floor7/Lantai7.prefab");
+
+        for (int seed = 1; seed <= 3; seed++)
+        {
+            var builder = Object.Instantiate(prefab).GetComponent<FloorBuilder>();
+            builder.Build(seed, seed);
+
+            RenderSettings.ambientLight = Color.white * 0.7f;
+            cam.orthographic = true;
+            cam.orthographicSize = 27;
+            cam.farClipPlane = 100;
+            cam.transform.SetPositionAndRotation(new Vector3(0, 50, 0), Quaternion.Euler(90, 0, 0));
+            Shoot(cam, $"denah-{seed}", 1000, 1000);
+            RenderSettings.ambientLight = new Color(0.05f, 0.055f, 0.06f);
+
+            if (seed == 1)
+            {
+                cam.orthographic = false;
+                cam.fieldOfView = 75;
+                cam.nearClipPlane = 0.05f;
+                foreach (var room in builder.Layout.Rooms)
+                {
+                    var center = builder.Layout.AreaCenter(room.Area);
+                    var half = new Vector3(room.Area.width, 0, room.Area.height) * (FloorLayout.CellSize * 0.5f) - new Vector3(0.6f, 0, 0.6f);
+                    PlaceAndLook(cam, center + new Vector3(half.x, 1.6f, -half.z), center + Vector3.up * 0.8f);
+                    Shoot(cam, $"ruang-{room.Type}-a", 960, 540);
+                    PlaceAndLook(cam, center + new Vector3(-half.x, 1.6f, half.z * 0.3f), center + new Vector3(half.x, 0.8f, -half.z * 0.3f));
+                    Shoot(cam, $"ruang-{room.Type}-b", 960, 540);
+                }
+                cam.transform.SetPositionAndRotation(builder.PlayerSpawn + Vector3.up * 1.6f, builder.PlayerSpawnRotation);
+                Shoot(cam, "mulai", 960, 540);
+                cam.transform.rotation = builder.PlayerSpawnRotation * Quaternion.Euler(0, 180, 0);
+                cam.transform.position -= cam.transform.forward * 1.2f;
+                Shoot(cam, "lift", 960, 540);
+            }
+            Object.DestroyImmediate(builder.gameObject);
+        }
+        Debug.Log($"Floor7: foto disimpan di {Path.GetFullPath(OutputDir)}");
+    }
+
+    static void PlaceAndLook(Camera cam, Vector3 position, Vector3 target)
+    {
+        cam.transform.position = position;
+        cam.transform.LookAt(target);
+    }
+
+    static void Shoot(Camera cam, string name, int width, int height)
+    {
+        var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+        cam.targetTexture = rt;
+        cam.Render();
+        RenderTexture.active = rt;
+        var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+        File.WriteAllBytes($"{OutputDir}/{name}.png", tex.EncodeToPNG());
+        RenderTexture.active = null;
+        cam.targetTexture = null;
+        Object.DestroyImmediate(rt);
+        Object.DestroyImmediate(tex);
+    }
+}

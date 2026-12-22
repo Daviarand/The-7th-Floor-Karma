@@ -1,0 +1,218 @@
+using System;
+using System.IO;
+using SeventhFloor;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>Membuat prefab sederhana Lantai 7. Aman dijalankan ulang.</summary>
+public static partial class Floor7Setup
+{
+    const string PrefabDir = "Assets/Prefabs/Floor7";
+    const string MaterialDir = "Assets/Materials/Floor7";
+    const float WallHeight = 3f, WallThickness = 0.2f, DoorWidth = 1.2f, DoorHeight = 2.2f;
+    const float Cell = FloorLayout.CellSize;
+    const float WallLength = Cell - WallThickness;
+
+    static Material WallMat => Mat("Dinding", 0x8A8272);
+    static Material Wood => Mat("Kayu", 0x5A3D28);
+    static Material DarkWood => Mat("KayuGelap", 0x36251A);
+    static Material Metal => Mat("Logam", 0x6E7478, 0.6f, 0.4f);
+    static Material Fabric => Mat("Kain", 0x59656F);
+    static Material White => Mat("Putih", 0xC9C6BC);
+
+    [MenuItem("Floor7/1. Buat Prefab")]
+    public static void CreatePrefabs()
+    {
+        Directory.CreateDirectory(PrefabDir);
+        Directory.CreateDirectory(MaterialDir);
+        AssetDatabase.Refresh();
+
+        var wall = SavePart("Dinding", root =>
+            Box(root, "Dinding", new Vector3(0, WallHeight / 2, 0), new Vector3(WallLength, WallHeight, WallThickness), WallMat));
+        var post = SavePart("Tiang", root =>
+            Box(root, "Tiang", new Vector3(0, WallHeight / 2, 0), new Vector3(WallThickness, WallHeight, WallThickness), WallMat));
+        var floor = SavePart("Lantai", root =>
+            Box(root, "Lantai", new Vector3(0, -0.05f, 0), new Vector3(Cell, 0.1f, Cell), Mat("Lorong", 0x4A4440)));
+        var ceiling = SavePart("Plafon", BuildCeiling);
+        var lamp = SavePart("Lampu", BuildLamp);
+        var doorway = SavePart("Pintu", BuildDoorway);
+        var lift = SavePart("Lift", BuildLift);
+        var key = SavePart("Kunci", BuildKey);
+        var coin = SavePart("Koin", BuildCoin);
+        var rooms = CreateRooms();
+
+        SavePart("Lantai7", root =>
+        {
+            var surface = root.gameObject.AddComponent<NavMeshSurface>();
+            surface.overrideVoxelSize = true;
+            surface.voxelSize = 0.1f;
+            root.gameObject.AddComponent<LightDistanceCuller>();
+            var b = root.gameObject.AddComponent<FloorBuilder>();
+            b.wallPrefab = wall; b.postPrefab = post; b.floorPrefab = floor; b.ceilingPrefab = ceiling;
+            b.lampPrefab = lamp; b.doorwayPrefab = doorway; b.liftPrefab = lift;
+            b.keyPrefab = key; b.coinPrefab = coin; b.roomPrefabs = rooms;
+        });
+        AssetDatabase.SaveAssets();
+        Debug.Log("Floor7: prefab selesai dibuat.");
+    }
+
+    static GameObject SavePart(string name, Action<Transform> build)
+    {
+        var root = new GameObject(name);
+        try
+        {
+            build(root.transform);
+            return PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabDir}/{name}.prefab");
+        }
+        finally { UnityEngine.Object.DestroyImmediate(root); }
+    }
+
+    static Material Mat(string name, int rgb, float metallic = 0f, float smoothness = 0.15f, float emission = 0f)
+    {
+        string path = $"{MaterialDir}/{name}.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        Color color = new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+        mat.SetColor("_BaseColor", color);
+        mat.SetFloat("_Metallic", metallic);
+        mat.SetFloat("_Smoothness", smoothness);
+        if (emission > 0f)
+        {
+            mat.EnableKeyword("_EMISSION");
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            mat.SetColor("_EmissionColor", color * emission);
+        }
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    static GameObject Box(Transform parent, string name, Vector3 position, Vector3 size, Material material)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = position;
+        go.transform.localScale = size;
+        go.GetComponent<Renderer>().sharedMaterial = material;
+        return go;
+    }
+
+    static Transform Group(Transform parent, string name, Vector3 position = default)
+    {
+        var t = new GameObject(name).transform;
+        t.SetParent(parent, false);
+        t.localPosition = position;
+        return t;
+    }
+
+    static void IgnoreNavMesh(GameObject go) => go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+
+    static void BuildCeiling(Transform root)
+    {
+        // Quad hanya terlihat dari bawah, jadi kamera peta di atas tetap bisa melihat ke dalam.
+        var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        quad.name = "Plafon";
+        quad.transform.SetParent(root, false);
+        quad.transform.localPosition = new Vector3(0, WallHeight, 0);
+        quad.transform.localRotation = Quaternion.Euler(-90, 0, 0);
+        quad.transform.localScale = new Vector3(Cell, Cell, 1);
+        UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
+        quad.GetComponent<Renderer>().sharedMaterial = Mat("Plafon", 0x6B6862);
+    }
+
+    static void BuildLamp(Transform root)
+    {
+        var shade = Box(root, "Tudung", new Vector3(0, WallHeight - 0.06f, 0), new Vector3(0.7f, 0.08f, 0.25f),
+            Mat("LampuNyala", 0xFFE2B0, 0, 0.2f, 1.5f));
+        UnityEngine.Object.DestroyImmediate(shade.GetComponent<Collider>());
+        shade.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var light = Group(root, "Cahaya", new Vector3(0, WallHeight - 0.15f, 0)).gameObject.AddComponent<Light>();
+        light.transform.localRotation = Quaternion.Euler(90, 0, 0);
+        // Lampu sorot ke bawah: bayangannya jauh lebih murah daripada lampu titik dan tidak menembus dinding.
+        light.type = LightType.Spot;
+        light.spotAngle = 155f;
+        light.innerSpotAngle = 90f;
+        light.range = 7f;
+        light.intensity = 6f;
+        light.color = new Color(1f, 0.82f, 0.6f);
+        light.shadows = LightShadows.Hard;
+    }
+
+    static void DoorFrame(Transform root, float width, float height)
+    {
+        float side = (WallLength - width) / 2;
+        float x = width / 2 + side / 2;
+        Box(root, "Sisi Kiri", new Vector3(-x, WallHeight / 2, 0), new Vector3(side, WallHeight, WallThickness), WallMat);
+        Box(root, "Sisi Kanan", new Vector3(x, WallHeight / 2, 0), new Vector3(side, WallHeight, WallThickness), WallMat);
+        Box(root, "Atas", new Vector3(0, (WallHeight + height) / 2, 0), new Vector3(width, WallHeight - height, WallThickness), WallMat);
+    }
+
+    static void BuildDoorway(Transform root)
+    {
+        DoorFrame(root, DoorWidth, DoorHeight);
+        var hinge = Group(root, "Engsel", new Vector3(-DoorWidth / 2, 0, 0));
+        IgnoreNavMesh(hinge.gameObject);
+        Box(hinge, "Daun Pintu", new Vector3(DoorWidth / 2, DoorHeight / 2, 0),
+            new Vector3(DoorWidth - 0.04f, DoorHeight - 0.04f, 0.06f), Wood);
+        Box(hinge, "Gagang", new Vector3(DoorWidth - 0.15f, 1f, 0), new Vector3(0.12f, 0.05f, 0.2f), Metal);
+        root.gameObject.AddComponent<Door>();
+    }
+
+    static void BuildLift(Transform root)
+    {
+        // Sumbu Z mengarah keluar peta, jadi kabin berada di luar dinding lobi.
+        const float width = 1.6f, depth = 2f, middle = depth / 2 + 0.1f;
+        DoorFrame(root, width, DoorHeight);
+        Box(root, "Lantai Kabin", new Vector3(0, -0.05f, middle), new Vector3(width + 0.4f, 0.1f, depth), Metal);
+        Box(root, "Belakang", new Vector3(0, WallHeight / 2, depth + 0.15f), new Vector3(width + 0.4f, WallHeight, 0.1f), Metal);
+        Box(root, "Samping Kiri", new Vector3(-width / 2 - 0.15f, WallHeight / 2, middle), new Vector3(0.1f, WallHeight, depth), Metal);
+        Box(root, "Samping Kanan", new Vector3(width / 2 + 0.15f, WallHeight / 2, middle), new Vector3(0.1f, WallHeight, depth), Metal);
+        Box(root, "Langit Kabin", new Vector3(0, DoorHeight + 0.15f, middle), new Vector3(width + 0.4f, 0.1f, depth), Metal);
+        IgnoreNavMesh(Box(root, "Pintu Kiri", new Vector3(-width / 4, DoorHeight / 2, 0), new Vector3(width / 2, DoorHeight, 0.08f), Metal));
+        IgnoreNavMesh(Box(root, "Pintu Kanan", new Vector3(width / 4, DoorHeight / 2, 0), new Vector3(width / 2, DoorHeight, 0.08f), Metal));
+        root.gameObject.AddComponent<LiftExit>();
+    }
+
+    /// <summary>Memasang model yang sudah ada, dengan ukuran dan titik tengah yang pasti.</summary>
+    static void Visual(Transform parent, string modelPath, float targetSize)
+    {
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(modelPath), parent);
+        go.name = "Model";
+        foreach (var c in go.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(c);
+        var b = RenderBounds(go);
+        go.transform.localScale *= targetSize / Mathf.Max(b.size.x, b.size.y, b.size.z);
+        go.transform.position += parent.position - RenderBounds(go).center;
+    }
+
+    static Bounds RenderBounds(GameObject go)
+    {
+        var renderers = go.GetComponentsInChildren<Renderer>();
+        var b = renderers[0].bounds;
+        foreach (var r in renderers) b.Encapsulate(r.bounds);
+        return b;
+    }
+
+    static void BuildKey(Transform root)
+    {
+        Visual(root, "Assets/3D Models/ExitKey/ExitKey.fbx", 0.35f);
+        var box = root.gameObject.AddComponent<BoxCollider>();
+        box.size = Vector3.one * 0.45f;
+        box.isTrigger = true;
+        root.gameObject.AddComponent<KeyItem>();
+    }
+
+    static void BuildCoin(Transform root)
+    {
+        Visual(Group(root, "Putar", new Vector3(0, 0.9f, 0)), "Assets/3D Models/Coins/lp.fbx", 0.3f);
+        var ball = root.gameObject.AddComponent<SphereCollider>();
+        ball.center = new Vector3(0, 0.9f, 0);
+        ball.radius = 0.6f;
+        ball.isTrigger = true;
+        root.gameObject.AddComponent<CoinItem>();
+    }
+}

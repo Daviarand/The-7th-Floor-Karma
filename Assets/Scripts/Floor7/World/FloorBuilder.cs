@@ -1,0 +1,228 @@
+using System.Collections.Generic;
+using System.Linq;
+using Unity.AI.Navigation;
+using UnityEngine;
+using UnityEngine.AI;
+using Random = System.Random;
+
+namespace SeventhFloor
+{
+    /// <summary>Membangun Lantai 7 dari denah: dinding, ruangan, lampu, jalur Angel, kunci, dan koin.</summary>
+    [DefaultExecutionOrder(-100)]
+    [RequireComponent(typeof(NavMeshSurface), typeof(LightDistanceCuller))]
+    public class FloorBuilder : MonoBehaviour
+    {
+        public static FloorBuilder Instance { get; private set; }
+
+        [Header("Potongan bangunan")]
+        public GameObject wallPrefab;
+        public GameObject postPrefab;
+        public GameObject doorwayPrefab;
+        public GameObject liftPrefab;
+        public GameObject floorPrefab;
+        public GameObject ceilingPrefab;
+        public GameObject lampPrefab;
+        public RoomContent[] roomPrefabs;
+
+        [Header("Benda")]
+        public GameObject keyPrefab;
+        public GameObject coinPrefab;
+
+        [Header("Penyetelan")]
+        public bool buildOnAwake;
+        public int coinCount = 20;
+        [Tooltip("Jumlah koin yang diletakkan di dalam ruangan")] public int coinsInRooms = 8;
+        [Tooltip("Satu lampu untuk tiap sekian sel lorong")] public int corridorLampEvery = 3;
+        public float minAngelDistance = 15f;
+
+        Transform content;
+        NavMeshSurface surface;
+
+        public FloorLayout Layout { get; private set; }
+        public bool IsReady { get; private set; }
+        public Vector3 PlayerSpawn { get; private set; }
+        public Quaternion PlayerSpawnRotation { get; private set; }
+        public Vector3 AngelSpawn { get; private set; }
+
+        void Awake()
+        {
+            Instance = this;
+            if (buildOnAwake) Build(RunSession.Seed, RunSession.KeySeed);
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        public void Build(int seed, int keySeed)
+        {
+            IsReady = false;
+            Clear();
+            Layout = FloorLayoutGenerator.Generate(seed);
+            content = new GameObject("Isi Lantai").transform;
+            content.SetParent(transform, false);
+
+            BuildFloors();
+            var rooms = BuildRooms();
+            var liftEdge = BuildEdges(new Random(seed));
+            BuildLamps();
+            BakeNavMesh();
+            ChooseSpawns(liftEdge);
+            PlaceKeys(rooms, keySeed);
+            PlaceCoins(rooms, new Random(unchecked(keySeed + 17)));
+            GetComponent<LightDistanceCuller>().SetLights(content.GetComponentsInChildren<Light>());
+            IsReady = true;
+        }
+
+        void Clear()
+        {
+            if (content == null) return;
+            // Dinonaktifkan dulu karena Destroy baru berlaku di akhir frame dan bisa ikut masuk NavMesh.
+            content.gameObject.SetActive(false);
+            content.SetParent(null);
+            Destroy(content.gameObject);
+            content = null;
+        }
+
+        static IEnumerable<Vector2Int> AllCells()
+        {
+            for (int x = 0; x < FloorLayout.Size; x++)
+                for (int y = 0; y < FloorLayout.Size; y++)
+                    yield return new Vector2Int(x, y);
+        }
+
+        GameObject Spawn(GameObject prefab, Vector3 position, Quaternion rotation) =>
+            Instantiate(prefab, transform.TransformPoint(position), transform.rotation * rotation, content);
+
+        RoomContent PrefabFor(RoomType type) => roomPrefabs.First(p => p.type == type);
+
+        void BuildFloors()
+        {
+            foreach (var cell in AllCells())
+            {
+                var pos = Layout.CellCenter(cell);
+                var floor = Spawn(floorPrefab, pos, Quaternion.identity);
+                Spawn(ceilingPrefab, pos, Quaternion.identity);
+                var room = Layout.RoomAt(cell);
+                if (room == null) continue;
+                var material = PrefabFor(room.Value.Type).floorMaterial;
+                if (material != null) floor.GetComponentInChildren<Renderer>().sharedMaterial = material;
+            }
+        }
+
+        Dictionary<RoomType, RoomContent> BuildRooms()
+        {
+            var result = new Dictionary<RoomType, RoomContent>();
+            foreach (var room in Layout.Rooms)
+                result[room.Type] = Spawn(PrefabFor(room.Type).gameObject, Layout.AreaCenter(room.Area), Quaternion.identity)
+                    .GetComponent<RoomContent>();
+            return result;
+        }
+
+        (Vector2Int cell, Vector2Int dir) BuildEdges(Random rng)
+        {
+            var candidates = new List<(Vector2Int cell, Vector2Int dir)>();
+            foreach (var cell in Layout.Room(RoomType.Lobi).Area.allPositionsWithin)
+                foreach (var dir in FloorLayout.Directions)
+                    if (!FloorLayout.InBounds(cell + dir)) candidates.Add((cell, dir));
+            var lift = candidates[rng.Next(candidates.Count)];
+
+            var posts = new HashSet<Vector2Int>();
+            foreach (var cell in AllCells())
+                foreach (var dir in FloorLayout.Directions)
+                {
+                    bool border = !FloorLayout.InBounds(cell + dir);
+                    // Sisi dalam dimiliki dua sel, jadi cukup dibuat dari kanan dan atas.
+                    if (!border && dir != Vector2Int.right && dir != Vector2Int.up) continue;
+                    var type = Layout.GetEdge(cell, dir);
+                    if (type == EdgeType.Open) continue;
+                    var prefab = type == EdgeType.Door ? doorwayPrefab
+                        : cell == lift.cell && dir == lift.dir ? liftPrefab : wallPrefab;
+                    var outward = new Vector3(dir.x, 0, dir.y);
+                    Spawn(prefab, Layout.CellCenter(cell) + outward * (FloorLayout.CellSize * 0.5f), Quaternion.LookRotation(outward));
+                    AddPosts(posts, cell, dir);
+                }
+
+            float half = FloorLayout.CellSize * 0.5f;
+            foreach (var p in posts)
+                Spawn(postPrefab, Layout.CellCenter(p) - new Vector3(half, 0, half), Quaternion.identity);
+            return lift;
+        }
+
+        // Tiang mengisi celah sudut di kedua ujung dinding.
+        static void AddPosts(HashSet<Vector2Int> posts, Vector2Int cell, Vector2Int dir)
+        {
+            var a = new Vector2Int(cell.x + (dir.x > 0 ? 1 : 0), cell.y + (dir.y > 0 ? 1 : 0));
+            posts.Add(a);
+            posts.Add(a + (dir.x != 0 ? Vector2Int.up : Vector2Int.right));
+        }
+
+        void BuildLamps()
+        {
+            foreach (var room in Layout.Rooms)
+                Spawn(lampPrefab, Layout.AreaCenter(room.Area), Quaternion.identity);
+            foreach (var cell in AllCells())
+                if (Layout.RoomAt(cell) == null && (cell.x + cell.y * 2) % Mathf.Max(1, corridorLampEvery) == 0)
+                    Spawn(lampPrefab, Layout.CellCenter(cell), Quaternion.identity);
+        }
+
+        void BakeNavMesh()
+        {
+            Physics.SyncTransforms();
+            if (surface == null) surface = GetComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh();
+        }
+
+        void ChooseSpawns((Vector2Int cell, Vector2Int dir) lift)
+        {
+            var inward = new Vector3(-lift.dir.x, 0, -lift.dir.y);
+            PlayerSpawn = OnNavMesh(Layout.CellCenter(lift.cell));
+            PlayerSpawnRotation = transform.rotation * Quaternion.LookRotation(inward);
+            AngelSpawn = Layout.Rooms.Where(r => r.Type != RoomType.Lobi)
+                .Select(r => OnNavMesh(Layout.CellCenter(r.Area.min)))
+                .OrderByDescending(p => (p - PlayerSpawn).sqrMagnitude).First();
+        }
+
+        Vector3 OnNavMesh(Vector3 localPosition)
+        {
+            var world = transform.TransformPoint(localPosition);
+            return NavMesh.SamplePosition(world, out var hit, 2f, NavMesh.AllAreas) ? hit.position : world;
+        }
+
+        void PlaceKeys(Dictionary<RoomType, RoomContent> rooms, int keySeed)
+        {
+            var rng = new Random(keySeed);
+            foreach (var type in KeyPlanner.Pick(Layout, keySeed))
+            {
+                var spots = rooms[type].keySpots;
+                Instantiate(keyPrefab, spots[rng.Next(spots.Length)].position, Quaternion.identity, content);
+            }
+        }
+
+        void PlaceCoins(Dictionary<RoomType, RoomContent> rooms, Random rng)
+        {
+            var roomSpots = rooms.Values.SelectMany(r => r.coinSpots).Select(t => t.position).ToList();
+            var corridorSpots = AllCells().Where(c => Layout.RoomAt(c) == null)
+                .Select(c => transform.TransformPoint(Layout.CellCenter(c))).ToList();
+            FloorLayoutGenerator.Shuffle(roomSpots, rng);
+            FloorLayoutGenerator.Shuffle(corridorSpots, rng);
+            int inRooms = Mathf.Min(coinsInRooms, roomSpots.Count, coinCount);
+            foreach (var p in roomSpots.Take(inRooms).Concat(corridorSpots.Take(coinCount - inRooms)))
+                Instantiate(coinPrefab, p, Quaternion.identity, content);
+        }
+
+        /// <summary>Titik di lantai yang jauh dan tidak terlihat dari posisi tertentu.</summary>
+        public Vector3 FarPointFrom(Vector3 position)
+        {
+            var eye = position + Vector3.up * 1.5f;
+            var points = AllCells().Select(c => OnNavMesh(Layout.CellCenter(c)))
+                .Where(p => Vector3.Distance(p, position) >= minAngelDistance).ToList();
+            var hidden = points.Where(p => Physics.Linecast(eye, p + Vector3.up * 1.5f)).ToList();
+            if (hidden.Count > 0) return hidden[UnityEngine.Random.Range(0, hidden.Count)];
+            return points.OrderByDescending(p => Vector3.Distance(p, position)).First();
+        }
+    }
+}
