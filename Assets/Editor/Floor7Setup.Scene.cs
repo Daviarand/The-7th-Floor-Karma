@@ -15,6 +15,13 @@ public static partial class Floor7Setup
         { "MazeManager", "Floor", "Floor2", "OuterWall", "Elevator", "exit_door", "Rooftop", "Atap", "Directional Light" };
     static readonly string[] OldPrefixes = { "Tembok", "Coin", "Lamp_02", "Koin", "PintuKeluar" };
 
+    [MenuItem("Floor7/3. Buat Prefab dan Siapkan MainScene")]
+    public static void All()
+    {
+        CreatePrefabs();
+        SetupMainScene();
+    }
+
     [MenuItem("Floor7/2. Siapkan MainScene")]
     public static void SetupMainScene()
     {
@@ -70,21 +77,34 @@ public static partial class Floor7Setup
         move.runSpeed = 6f;
         move.sprintSeconds = 6f;
         move.staminaRegen = 10f;
+
+        var heart = Ensure<Heartbeat>(player);
+        heart.beat = Clip("Jantung.wav");
+        if (heart.source == null)
+        {
+            heart.source = player.AddComponent<AudioSource>();
+            heart.source.playOnAwake = false;
+        }
     }
 
     static void SetupAngel()
     {
-        var enemy = Object.FindFirstObjectByType<EnemyAI>();
-        // Diaktifkan oleh EnemyAI setelah lantai selesai dibangun.
-        enemy.GetComponent<NavMeshAgent>().enabled = false;
-        enemy.transform.position = new Vector3(0, 0, 0);
-        enemy.jarakPoint = 8f;
-        enemy.jarakAttack = 2.5f;
-        Ensure<DoorOpener>(enemy.gameObject);
+        var angel = GameObject.Find("WeepingAngel");
+        GameObjectUtility.RemoveMonoBehavioursWithMissingScript(angel);
+        // Diaktifkan oleh AngelAI setelah lantai selesai dibangun.
+        angel.GetComponent<NavMeshAgent>().enabled = false;
+        angel.transform.position = Vector3.zero;
+        var ai = Ensure<AngelAI>(angel);
+        ai.visual = angel.GetComponentInChildren<DoctorVisual>(true);
+        if (ai.scrapeSource == null) ai.scrapeSource = Speaker(angel.transform, 18f);
+        ai.scrapeSource.clip = Clip("Gesek.wav");
+        ai.scrapeSource.loop = true;
+        ai.scrapeSource.playOnAwake = true;
+        ai.scrapeSource.volume = 0f;
 
         // Pintu setinggi 2,2 m, jadi Angel harus lebih pendek dari itu dalam semua pose.
-        float top = enemy.GetComponentsInChildren<Renderer>(true).Max(r => Top(r));
-        var body = enemy.visualController.transform;
+        float top = angel.GetComponentsInChildren<Renderer>(true).Max(r => Top(r));
+        var body = ai.visual.transform;
         body.localScale *= 2.1f / top;
         body.localPosition *= 2.1f / top;
     }
@@ -211,13 +231,14 @@ public static partial class Floor7Setup
     {
         var canvas = GameObject.Find("Canvas").transform;
         game.playerScript = player.GetComponent<PlayerMovement>();
-        game.enemyScript = Object.FindFirstObjectByType<EnemyAI>();
+        game.angel = Object.FindFirstObjectByType<AngelAI>();
         game.phoneScript = Object.FindFirstObjectByType<PhoneController>();
         game.cameraShake = player.GetComponentInChildren<CameraShake>();
         game.sfxKoin = Clip("Koin.wav");
         game.sfxKunci = Clip("Kunci.wav");
         game.sfxGempa = Clip("Gempa.wav");
         game.sfxTerluka = Clip("Terluka.wav");
+        game.sfxKetahuan = Clip("Ketahuan.wav");
 
         var story = Ensure<StoryPanel>(game.gameObject);
         var panel = Find(canvas, "PanelCerita");
@@ -231,6 +252,15 @@ public static partial class Floor7Setup
             story.typingSource.volume = 0.5f;
         }
         game.storyPanel = story;
+
+        // Teks lama yang tersimpan di scene diganti dengan teks bawaan skrip.
+        var defaults = new GameObject("Sementara").AddComponent<GameManager>();
+        game.introLoop0 = defaults.introLoop0;
+        game.introLoop1 = defaults.introLoop1;
+        game.introLoop2 = defaults.introLoop2;
+        game.retryLines = defaults.retryLines;
+        game.memories = defaults.memories;
+        Object.DestroyImmediate(defaults.gameObject);
         EditorUtility.SetDirty(game);
     }
 }

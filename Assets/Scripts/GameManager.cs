@@ -21,7 +21,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Objek Terkait")]
     public PhoneController phoneScript;
-    public EnemyAI enemyScript;
+    public AngelAI angel;
     public PlayerMovement playerScript;
     public CameraShake cameraShake;
 
@@ -33,6 +33,7 @@ public class GameManager : MonoBehaviour
     public AudioClip sfxKunci;
     public AudioClip sfxGempa;
     public AudioClip sfxTerluka;
+    public AudioClip sfxKetahuan;
     public AudioClip jumpscareSound;
     public AudioClip sfxElevatorDown;
     public AudioClip sfxElevatorBell;
@@ -59,6 +60,12 @@ public class GameManager : MonoBehaviour
         "Pintunya terkunci lagi... Tidak mungkin!",
         "Lorongnya sama. Tapi kuncinya... tidak ada di tempat yang tadi."
     };
+    [Tooltip("Saat mengulang putaran yang gagal")]
+    [TextArea(2, 5)] public string[] retryLines =
+    {
+        "Tangannya dingin sekali... lalu aku terbangun di lift ini lagi.",
+        "Semuanya sama. Hanya kuncinya yang berpindah."
+    };
     [TextArea(2, 5)] public string[] introLoop2 =
     {
         "TIDAK! JANGAN DI SINI LAGI! KUMOHON!",
@@ -74,6 +81,12 @@ public class GameManager : MonoBehaviour
     };
 
     RunState run;
+    BlackoutDirector blackout;
+    bool chaseExplained, blackoutExplained, coinExplained;
+    float nextChaseSting;
+
+    /// <summary>false selama layar tertutup transisi lift.</summary>
+    public bool CanPause { get; private set; }
 
     static int LoopCount => PlayerPrefs.GetInt("LoopCount", 0);
 
@@ -115,6 +128,11 @@ public class GameManager : MonoBehaviour
         textHealth.text = $"NYAWA: {run.Lives}";
         NotificationUI.Instance.SetObjective("Cari 3 kunci untuk membuka lift");
 
+        angel.SpeedBonus = 0.25f * LoopCount;
+        angel.StateChanged += OnAngelState;
+        blackout = FloorBuilder.Instance.GetComponent<BlackoutDirector>();
+        blackout.Warned += OnBlackoutWarning;
+
         var floor = FloorBuilder.Instance;
         playerScript.Teleport(floor.PlayerSpawn, floor.PlayerSpawnRotation);
         StartCoroutine(ArriveSequence());
@@ -131,11 +149,13 @@ public class GameManager : MonoBehaviour
         yield return Fade(1f, 0f);
         canvasTransition.blocksRaycasts = false;
 
+        CanPause = true;
         playerScript.Frozen = false;
-        enemyScript.BeginHunt();
+        angel.BeginHunt();
         controlsHUD.SetActive(true);
         NotificationUI.Instance.Show("Cari 3 kunci untuk membuka lift", 5f);
-        storyPanel.Play(LoopCount == 0 ? introLoop0 : LoopCount == 1 ? introLoop1 : introLoop2);
+        if (RunSession.Attempt > 0) NotificationUI.Instance.Show("Letak kunci berubah", 4f);
+        storyPanel.Play(RunSession.RepeatingLoop ? retryLines : LoopCount == 0 ? introLoop0 : LoopCount == 1 ? introLoop1 : introLoop2);
         yield return new WaitForSeconds(controlsDuration);
         controlsHUD.SetActive(false);
     }
@@ -150,28 +170,47 @@ public class GameManager : MonoBehaviour
         canvasTransition.alpha = to;
     }
 
+    void OnAngelState(AngelState state)
+    {
+        if (state != AngelState.Chase) return;
+        if (Time.time >= nextChaseSting) PlaySfx(sfxKetahuan);
+        nextChaseSting = Time.time + 8f;
+        if (chaseExplained) return;
+        chaseExplained = true;
+        NotificationUI.Instance.ShowNow("Ia melihatmu! Lari, atau tatap dia");
+    }
+
+    void OnBlackoutWarning()
+    {
+        if (blackoutExplained) return;
+        blackoutExplained = true;
+        NotificationUI.Instance.ShowNow("Lampunya akan padam... saat gelap ia bisa bergerak");
+    }
+
     void OnKeyTaken(int keys)
     {
         PlaySfx(sfxKunci);
         PlaySfx(sfxGempa);
         cameraShake.Shake(1.2f, 0.06f);
         FloorBuilder.Instance.GetComponent<LampEffects>().Flicker(1.5f);
-        enemyScript.SetKeys(keys);
+        angel.SetKeys(keys);
         if (keys <= memories.Length) storyPanel.Play(new[] { memories[keys - 1] });
 
         var ui = NotificationUI.Instance;
         ui.Clear();
-        ui.ShowNow($"Kunci {keys}/{RunState.KeysNeeded}", 2f);
         if (keys < RunState.KeysNeeded)
         {
+            ui.ShowNow($"Kunci {keys}/{RunState.KeysNeeded}", 2f);
             ui.Show("Langkahnya semakin cepat...");
             ui.SetObjective($"Cari {RunState.KeysNeeded - keys} kunci lagi");
             return;
         }
         phoneScript.ForceClosePhoneAndDisable();
         PlaySfx(sfxElevatorBell);
-        ui.Show("Sinyal hilang");
-        ui.Show("Lift terbuka. LARI!", 5f);
+        // Angel langsung mengamuk, jadi perintah lari harus tampil paling dulu.
+        ui.ShowNow("Lift terbuka. LARI!", 3f);
+        ui.Show("Ia mengamuk dan tahu di mana kau berada");
+        ui.Show("Sinyal HP hilang");
         ui.SetObjective("Lari ke lift!");
     }
 
@@ -179,8 +218,12 @@ public class GameManager : MonoBehaviour
     {
         PlaySfx(sfxKoin);
         textKarma.text = $"KOIN KARMA: {coins}";
-        if (coins == 1 && LoopCount == 0)
+        // Tidak memotong kenangan atau cerita yang sedang tampil.
+        if (!coinExplained && LoopCount == 0 && !storyPanel.IsPlaying)
+        {
+            coinExplained = true;
             storyPanel.Play(new[] { "Koin emas? Rasanya hangat... seperti genggaman tangan Ibu." });
+        }
     }
 
     void OnLifeLost(int lives)
@@ -191,7 +234,7 @@ public class GameManager : MonoBehaviour
         PlaySfx(sfxTerluka);
         cameraShake.Shake(0.5f, 0.12f);
         NotificationUI.Instance.ShowNow($"Nyawa tersisa: {lives}");
-        enemyScript.Relocate(FloorBuilder.Instance.FarPointFrom(playerScript.transform.position));
+        angel.Relocate(FloorBuilder.Instance.FarPointFrom(cameraShake.transform.position));
     }
 
     void OnDied()
@@ -213,7 +256,8 @@ public class GameManager : MonoBehaviour
     void OnFinished()
     {
         playerScript.Frozen = true;
-        enemyScript.StopHunt();
+        CanPause = false;
+        angel.StopHunt();
         StartCoroutine(LeaveByLift());
     }
 
@@ -222,7 +266,7 @@ public class GameManager : MonoBehaviour
         PlaySfx(sfxElevatorDown);
         yield return Fade(0f, 1f);
         // Setelah outro, pemain kembali ke denah yang sama dengan letak kunci baru.
-        RunSession.Retry();
+        RunSession.Retry(escaped: true);
         SceneManager.LoadScene(outroScene);
     }
 

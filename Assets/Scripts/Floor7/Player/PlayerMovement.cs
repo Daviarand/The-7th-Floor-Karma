@@ -1,3 +1,4 @@
+using SeventhFloor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -26,6 +27,7 @@ public class PlayerMovement : MonoBehaviour
     private float verticalRotation = 0f;
     private Image staminaFillImage; 
     private Vector3 velocity; 
+    private float nextStepNoise;
 
     /// <summary>Pemain tidak bisa bergerak atau menoleh, misalnya saat transisi.</summary>
     public bool Frozen { get; set; }
@@ -109,6 +111,12 @@ public class PlayerMovement : MonoBehaviour
         {
             if (currentStamina < maxStamina) currentStamina += staminaRegen * Time.deltaTime;
             if (isExhausted && currentStamina > (maxStamina * 0.25f)) isExhausted = false;
+        }
+
+        if (isMoving && controller.isGrounded && Time.time >= nextStepNoise)
+        {
+            nextStepNoise = Time.time + 0.35f;
+            Noise.Emit(transform.position, isSprinting ? Noise.Run : Noise.Walk);
         }
 
         if (staminaBar != null)

@@ -14,6 +14,8 @@ public class StoryPanel : MonoBehaviour
 
     Coroutine routine;
 
+    public bool IsPlaying => routine != null;
+
     void Awake() => panel.SetActive(false);
 
     /// <summary>Cerita baru menggantikan yang sedang tampil.</summary>

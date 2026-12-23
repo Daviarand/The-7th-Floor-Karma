@@ -1,0 +1,298 @@
+using System;
+using UnityEngine;
+using UnityEngine.AI;
+using Random = UnityEngine.Random;
+
+namespace SeventhFloor
+{
+    /// <summary>
+    /// Tubuh Angel: melihat, mendengar, berjalan, membuka pintu, dan membeku saat ditatap.
+    /// Keputusan ke mana ia pergi ada di AngelBrain.
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent))]
+    public class AngelAI : MonoBehaviour
+    {
+        public static AngelAI Instance { get; private set; }
+
+        public DoctorVisual visual;
+
+        [Header("Kecepatan (m/detik)")]
+        public float patrolSpeed = 2.5f;
+        public float searchSpeed = 3f;
+        public float investigateSpeed = 3.5f;
+        [Tooltip("Untuk 0, 1, dan 2 kunci")] public float[] chaseSpeeds = { 4.5f, 5f, 5.5f };
+        public float rageSpeed = 6.5f;
+        public float maxSpeed = 7f;
+        [Tooltip("Pengali kecepatan selama lampu padam")] public float darkBoost = 1.4f;
+
+        [Header("Indra dan jarak (m)")]
+        public float sightDistance = 14f;
+        public float sightHalfAngle = 65f;
+        public float freezeDistance = 20f;
+        public float touchDistance = 1.5f;
+        public float darkStopDistance = 1.4f;
+        public float pointPoseDistance = 8f;
+        public float attackPoseDistance = 2.5f;
+
+        [Header("Lampu padam")]
+        public float blackoutDistance = 12f;
+        public Vector2 stareSeconds = new Vector2(4f, 7f);
+
+        [Header("Pintu")]
+        public float doorOpenSeconds = 1.5f;
+
+        [Header("Suara")]
+        public AudioSource scrapeSource;
+
+        static readonly float[] BodyHeights = { 0.3f, 1.1f, 1.8f };
+        const float EyeHeight = 1.7f, ArriveDistance = 0.7f, StuckSeconds = 2f;
+
+        NavMeshAgent agent;
+        AngelBrain brain;
+        Transform player;
+        Camera cam;
+        BlackoutDirector blackout;
+        Door blockedBy;
+        Vector3 goal, stuckAnchor;
+        bool hunting, hasGoal;
+        int keys;
+        float doorTimer, stuckTimer, stareTimer, stareLimit;
+
+        public event Action<AngelState> StateChanged;
+
+        public AngelState State => brain.State;
+        public bool Frozen { get; private set; }
+        public bool OpeningDoor => blockedBy != null;
+        /// <summary>Tambahan kecepatan mengejar pada putaran berikutnya.</summary>
+        public float SpeedBonus { get; set; }
+        public float DistanceToPlayer => player == null ? float.PositiveInfinity : Flat(player.position - transform.position).magnitude;
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
+
+        void Awake()
+        {
+            Instance = this;
+            agent = GetComponent<NavMeshAgent>();
+            brain = new AngelBrain(
+                () => FloorBuilder.Instance.PatrolPoint(player.position),
+                p => FloorBuilder.Instance.RandomPointNear(p, 6f));
+            brain.Changed += s => StateChanged?.Invoke(s);
+            stareLimit = Random.Range(stareSeconds.x, stareSeconds.y);
+        }
+
+        void OnEnable() => Noise.Emitted += OnNoise;
+        void OnDisable() => Noise.Emitted -= OnNoise;
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        void Start()
+        {
+            var body = GameObject.FindGameObjectWithTag("Player");
+            player = body.transform;
+            cam = body.GetComponentInChildren<Camera>();
+            blackout = FloorBuilder.Instance.GetComponent<BlackoutDirector>();
+            if (visual == null) visual = GetComponentInChildren<DoctorVisual>();
+
+            // Agen baru boleh aktif setelah lantai dan jalurnya selesai dibangun.
+            transform.position = FloorBuilder.Instance.AngelSpawn;
+            agent.enabled = true;
+            agent.autoBraking = false;
+            agent.angularSpeed = 720f;
+            agent.acceleration = 40f;
+        }
+
+        public void BeginHunt() => hunting = true;
+
+        public void StopHunt()
+        {
+            hunting = false;
+            Halt();
+        }
+
+        public void SetKeys(int count)
+        {
+            keys = count;
+            if (keys >= RunState.KeysNeeded) brain.EnterRage();
+        }
+
+        /// <summary>Memindahkan Angel dan membuatnya melupakan pemain.</summary>
+        public void Relocate(Vector3 position)
+        {
+            agent.Warp(position);
+            hasGoal = false;
+            blockedBy = null;
+            stuckTimer = 0f;
+            brain.Reset();
+        }
+
+        void OnNoise(Vector3 position, float radius)
+        {
+            if (!hunting || (position - transform.position).sqrMagnitude > radius * radius) return;
+            brain.Hear(FloorBuilder.Instance.NearestWalkable(position), Time.time);
+        }
+
+        void Update()
+        {
+            if (!hunting || RunSession.Current.IsOver || !agent.isOnNavMesh) return;
+
+            bool watched = IsVisibleToPlayer();
+            brain.Tick(Time.time, CanSeePlayer(), player.position, HasArrived());
+            WatchStare(watched);
+            Frozen = watched;
+            // Pose tidak boleh berubah saat ditatap: ia patung.
+            if (watched) { Halt(); return; }
+
+            bool dark = BlackoutDirector.IsDark;
+            SetPose();
+            if (!dark && DistanceToPlayer <= touchDistance && CanTouchPlayer())
+            {
+                Halt();
+                RunSession.Current.LoseLife(Time.time);
+                return;
+            }
+            // Selama padam ia hanya mendekat, supaya pemain sempat melihatnya lagi.
+            if (dark && DistanceToPlayer <= darkStopDistance) { Halt(); return; }
+            if (WaitForDoor()) { Halt(); return; }
+            Walk(dark);
+        }
+
+        void Walk(bool dark)
+        {
+            agent.isStopped = false;
+            agent.stoppingDistance = dark ? darkStopDistance : 0f;
+            agent.speed = CurrentSpeed() * (dark ? darkBoost : 1f);
+            if (!hasGoal || (brain.Destination - goal).sqrMagnitude > 0.04f)
+            {
+                goal = brain.Destination;
+                hasGoal = agent.SetDestination(goal);
+            }
+            SetScrape(agent.velocity.magnitude);
+
+            stuckTimer += Time.deltaTime;
+            if ((transform.position - stuckAnchor).sqrMagnitude > 0.09f)
+            {
+                stuckAnchor = transform.position;
+                stuckTimer = 0f;
+            }
+        }
+
+        float CurrentSpeed()
+        {
+            switch (State)
+            {
+                case AngelState.Patrol: return patrolSpeed;
+                case AngelState.Search: return searchSpeed;
+                case AngelState.Investigate: return investigateSpeed;
+                case AngelState.Rage: return Mathf.Min(maxSpeed, rageSpeed + SpeedBonus);
+                default: return Mathf.Min(maxSpeed, chaseSpeeds[Mathf.Clamp(keys, 0, chaseSpeeds.Length - 1)] + SpeedBonus);
+            }
+        }
+
+        /// <summary>Sampai, atau tersangkut sehingga tujuan lain harus dipilih.</summary>
+        bool HasArrived()
+        {
+            if (!hasGoal || agent.pathPending) return false;
+            if (stuckTimer < StuckSeconds && agent.remainingDistance > ArriveDistance) return false;
+            stuckTimer = 0f;
+            return true;
+        }
+
+        bool WaitForDoor()
+        {
+            var door = DoorAhead();
+            if (door != blockedBy)
+            {
+                blockedBy = door;
+                doorTimer = 0f;
+                if (door != null) door.Rattle();
+            }
+            if (door == null) return false;
+            doorTimer += Time.deltaTime;
+            stuckTimer = 0f;
+            if (doorTimer < doorOpenSeconds) return true;
+            door.Open(transform.position);
+            blockedBy = null;
+            return false;
+        }
+
+        Door DoorAhead()
+        {
+            if (!agent.hasPath) return null;
+            var from = transform.position;
+            var direction = Flat(agent.steeringTarget - from);
+            if (direction.sqrMagnitude < 0.0001f) return null;
+            var to = from + direction.normalized * 1.2f;
+            foreach (var door in Door.All)
+                if (!door.IsOpen && door.IsCrossedBy(from, to)) return door;
+            return null;
+        }
+
+        void WatchStare(bool watched)
+        {
+            if (blackout == null) return;
+            if (watched && DistanceToPlayer <= blackoutDistance) stareTimer += Time.deltaTime;
+            else stareTimer = Mathf.Max(0f, stareTimer - Time.deltaTime * 0.5f);
+            if (stareTimer < stareLimit) return;
+            stareTimer = 0f;
+            stareLimit = Random.Range(stareSeconds.x, stareSeconds.y);
+            blackout.Trigger(0.7f, Random.Range(0.3f, 0.6f));
+        }
+
+        void SetPose()
+        {
+            if (visual == null) return;
+            bool active = State == AngelState.Chase || State == AngelState.Rage;
+            float d = DistanceToPlayer;
+            visual.GantiPose(active && d <= attackPoseDistance ? "attack" : active && d <= pointPoseDistance ? "point" : "idle");
+        }
+
+        void Halt()
+        {
+            SetScrape(0f);
+            if (!agent.isOnNavMesh) return;
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+        }
+
+        void SetScrape(float speed)
+        {
+            if (scrapeSource == null) return;
+            // Patung berhenti seketika, jadi suaranya juga.
+            scrapeSource.volume = Mathf.Clamp01(speed / 3f);
+            scrapeSource.pitch = Mathf.Lerp(0.8f, 1.25f, speed / maxSpeed);
+        }
+
+        bool ClearLine(Vector3 from, Vector3 to) =>
+            !Physics.Linecast(from, to, out var hit, ~0, QueryTriggerInteraction.Ignore)
+            || hit.transform.IsChildOf(player) || hit.transform.IsChildOf(transform);
+
+        bool CanTouchPlayer() => ClearLine(transform.position + Vector3.up, player.position);
+
+        bool CanSeePlayer()
+        {
+            var eye = transform.position + Vector3.up * EyeHeight;
+            var toPlayer = cam.transform.position - eye;
+            if (toPlayer.sqrMagnitude > sightDistance * sightDistance) return false;
+            if (Vector3.Angle(transform.forward, Flat(toPlayer)) > sightHalfAngle) return false;
+            return ClearLine(eye, cam.transform.position) || ClearLine(eye, player.position);
+        }
+
+        bool IsVisibleToPlayer()
+        {
+            if (BlackoutDirector.IsDark) return false;
+            var eye = cam.transform.position;
+            if ((transform.position - eye).sqrMagnitude > freezeDistance * freezeDistance) return false;
+            foreach (float h in BodyHeights)
+            {
+                var point = transform.position + Vector3.up * h;
+                var view = cam.WorldToViewportPoint(point);
+                if (view.z <= 0 || view.x < 0 || view.x > 1 || view.y < 0 || view.y > 1) continue;
+                if (ClearLine(eye, point)) return true;
+            }
+            return false;
+        }
+    }
+}

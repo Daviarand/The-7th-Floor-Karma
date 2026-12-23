@@ -56,6 +56,10 @@ public static partial class Floor7Setup
             root.gameObject.AddComponent<LightDistanceCuller>();
             var b = root.gameObject.AddComponent<FloorBuilder>();
             root.gameObject.AddComponent<LampEffects>();
+            var blackout = root.gameObject.AddComponent<BlackoutDirector>();
+            blackout.audioSource = root.gameObject.AddComponent<AudioSource>();
+            blackout.audioSource.playOnAwake = false;
+            blackout.warningClip = Clip("Listrik.wav");
             b.mapCellPrefab = mapCell; b.mapWallPrefab = mapWall;
             b.mapRoomMaterial = Unlit("PetaRuangan", 0x4E6A7A);
             b.mapLobbyMaterial = Unlit("PetaLobi", 0x7A3A3A);
@@ -217,6 +221,7 @@ public static partial class Floor7Setup
         door.hinge = hinge;
         door.leafColliders = new[] { leaf.GetComponent<Collider>() };
         door.audioSource = Speaker(root, 12f);
+        door.rattleClip = Clip("Gagang.wav");
         door.openClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/Door Opening Sound Effect.mp3");
     }
 

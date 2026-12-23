@@ -16,6 +16,7 @@ namespace SeventhFloor
         public AudioSource audioSource;
         public AudioClip openClip;
         public AudioClip closeClip;
+        public AudioClip rattleClip;
 
         Coroutine motion;
 
@@ -28,6 +29,7 @@ namespace SeventhFloor
 
         public void Interact()
         {
+            Noise.Emit(transform.position, Noise.Door);
             if (IsOpen) { Close(); return; }
             var player = GameObject.FindGameObjectWithTag("Player");
             Open(player != null ? player.transform.position : transform.position - transform.forward);
@@ -49,6 +51,21 @@ namespace SeventhFloor
             if (!IsOpen) return;
             IsOpen = false;
             Move(0f, closeClip);
+        }
+
+        /// <summary>Gagang diguncang dari sisi lain: pertanda Angel akan membukanya.</summary>
+        public void Rattle()
+        {
+            if (audioSource != null && rattleClip != null) audioSource.PlayOneShot(rattleClip);
+        }
+
+        /// <summary>Apakah garis ini melewati lubang pintu.</summary>
+        public bool IsCrossedBy(Vector3 from, Vector3 to)
+        {
+            var a = transform.InverseTransformPoint(from);
+            var b = transform.InverseTransformPoint(to);
+            if (a.z * b.z > 0f || Mathf.Approximately(a.z, b.z)) return false;
+            return Mathf.Abs(Mathf.Lerp(a.x, b.x, a.z / (a.z - b.z))) < 0.7f;
         }
 
         void Move(float angle, AudioClip clip)

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using SeventhFloor;
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -60,12 +61,14 @@ public class MainSceneTests
         RunSession.NewGame(12);
         yield return Muat();
         var lama = RunSession.Current;
+        var ruangan = FloorBuilder.Instance.Layout.Rooms.Select(r => (r.Type, r.Area)).ToArray();
         lama.TakeKey();
         for (int i = 0; i < 3; i++) lama.LoseLife(1000 + i * 10);
         Assert.IsTrue(lama.IsOver);
         yield return Tunggu(() => RunSession.Current != lama && FloorBuilder.Instance != null, 15f, "putaran tidak diulang");
         yield return null;
         Assert.AreEqual(12, RunSession.Seed);
+        CollectionAssert.AreEqual(ruangan, FloorBuilder.Instance.Layout.Rooms.Select(r => (r.Type, r.Area)));
         Assert.AreEqual(1, RunSession.Attempt);
         Assert.AreEqual(0, RunSession.Current.Keys);
         Assert.AreEqual(3, RunSession.Current.Lives);
@@ -79,7 +82,12 @@ public class MainSceneTests
         RunSession.NewGame(13);
         yield return Muat();
         var lama = RunSession.Current;
+        lama.TakeKey();
+        var letakLama = LetakKunci();
         var menu = GameObject.Find("PauseManager");
+        menu.SendMessage("PauseGame");
+        Assert.AreEqual(1f, Time.timeScale, "pause saat layar masih gelap membuat game tampak macet");
+        yield return TungguTiba();
         menu.SendMessage("PauseGame");
         Assert.AreEqual(0f, Time.timeScale);
         menu.SendMessage("RestartLevel");
@@ -89,6 +97,44 @@ public class MainSceneTests
         Assert.AreEqual(1, RunSession.Attempt);
         Assert.AreEqual(1f, Time.timeScale);
         Assert.IsFalse(AudioListener.pause);
+        Assert.AreEqual(0, RunSession.Current.Keys);
+        CollectionAssert.IsEmpty(LetakKunci().Intersect(letakLama), "kunci muncul lagi di tempat lama");
+        yield return TungguTiba();
+        yield return Tunggu(() => Teks("Letak kunci berubah"), 5f, "pemain tidak diberi tahu");
+    }
+
+    static Vector3[] LetakKunci() => Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None)
+        .Select(k => FloorBuilder.Instance.transform.InverseTransformPoint(k.transform.position)).ToArray();
+
+    static bool Teks(string isi) => Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.None).Any(t => t.text.Contains(isi));
+
+    /// <summary>Menunggu lift tiba dan layar terang, dipercepat.</summary>
+    static IEnumerator TungguTiba()
+    {
+        Time.timeScale = 10f;
+        yield return Tunggu(() => GameObject.Find("ControlHUD") != null, 10f, "layar tidak pernah terang");
+        Time.timeScale = 1f;
+    }
+
+    [UnityTest]
+    public IEnumerator CeritaAwalMenyebutTigaLubangKunci()
+    {
+        RunSession.NewGame(19);
+        yield return Muat();
+        yield return TungguTiba();
+        Time.timeScale = 5f;
+        yield return Tunggu(() => Teks("tiga lubang kunci"), 10f, "cerita baru tidak tampil");
+    }
+
+    [UnityTest]
+    public IEnumerator KunciKetigaLangsungMenyuruhLari()
+    {
+        RunSession.NewGame(20);
+        yield return Muat();
+        for (int i = 0; i < 3; i++) RunSession.Current.TakeKey();
+        yield return null;
+        StringAssert.Contains("LARI", NotificationUI.Instance.messageText.text);
+        Assert.AreEqual(AngelState.Rage, AngelAI.Instance.State);
     }
 
     [UnityTest]

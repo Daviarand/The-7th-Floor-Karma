@@ -8,11 +8,17 @@ using UnityEngine.TestTools;
 
 public class FloorBuilderTests : FloorTestBase
 {
-    static void PastikanTercapai(Vector3 dari, Vector3 ke, string nama)
+    static Vector2Int Sel(Vector3 p) => new Vector2Int(
+        Mathf.RoundToInt(p.x / FloorLayout.CellSize + (FloorLayout.Size - 1) * 0.5f),
+        Mathf.RoundToInt(p.z / FloorLayout.CellSize + (FloorLayout.Size - 1) * 0.5f));
+
+    void PastikanTercapai(Vector3 dari, Vector3 ke, string nama, bool ruanganSama = true)
     {
         Assert.IsTrue(NavMesh.SamplePosition(dari, out var a, 1f, NavMesh.AllAreas), $"{nama}: titik mulai di luar NavMesh");
         var lantai = new Vector3(ke.x, 0f, ke.z);
         Assert.IsTrue(NavMesh.SamplePosition(lantai, out var b, 1.8f, NavMesh.AllAreas), $"{nama}: tidak ada pijakan di dekatnya");
+        // Pijakan di balik dinding tidak dihitung: pemain harus berada di ruangan yang sama.
+        if (ruanganSama) Assert.AreEqual(Builder.Layout.RoomAt(Sel(ke))?.Type, Builder.Layout.RoomAt(Sel(b.position))?.Type, $"{nama}: pijakan ada di luar ruangan");
         var path = new NavMeshPath();
         NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path);
         Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status, $"{nama}: jalur terputus");
@@ -31,7 +37,7 @@ public class FloorBuilderTests : FloorTestBase
                 foreach (var titik in isi.keySpots)
                     PastikanTercapai(Builder.PlayerSpawn, titik.position, $"seed {s} {isi.type}/{titik.name}");
             var lift = Object.FindObjectsByType<LiftExit>(FindObjectsSortMode.None).Single();
-            PastikanTercapai(Builder.PlayerSpawn, lift.transform.position, $"seed {s} lift");
+            PastikanTercapai(Builder.PlayerSpawn, lift.transform.position, $"seed {s} lift", false);
             PastikanTercapai(Builder.PlayerSpawn, Builder.AngelSpawn, $"seed {s} angel");
         }
     }
@@ -59,6 +65,21 @@ public class FloorBuilderTests : FloorTestBase
     }
 
     [UnityTest]
+    public IEnumerator KunciTidakMunculDuaKaliDiTempatYangSama()
+    {
+        var bekas = new System.Collections.Generic.HashSet<string>();
+        Vector3[] lama = { };
+        for (int i = 0; i < 25; i++)
+        {
+            Builder.Build(6, i, bekas);
+            yield return null;
+            var baru = Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None).Select(k => k.transform.position).ToArray();
+            CollectionAssert.IsEmpty(baru.Intersect(lama), $"percobaan {i}");
+            lama = baru;
+        }
+    }
+
+    [UnityTest]
     public IEnumerator MembangunUlangTidakMenggandakanObjek()
     {
         Builder.Build(3, 3);
@@ -74,9 +95,19 @@ public class FloorBuilderTests : FloorTestBase
     {
         Builder.Build(4, 4);
         yield return null;
-        var titik = Builder.FarPointFrom(Builder.PlayerSpawn);
-        Assert.GreaterOrEqual(Vector3.Distance(titik, Builder.PlayerSpawn), 15f);
-        Assert.IsTrue(Physics.Linecast(Builder.PlayerSpawn + Vector3.up * 1.5f, titik + Vector3.up * 1.5f));
-        PastikanTercapai(Builder.PlayerSpawn, titik, "titik jauh");
+        foreach (var pintu in Door.All) pintu.Open();
+        yield return new WaitForSeconds(0.7f);
+        // Dicoba dari setiap ambang pintu, karena dari sana pandangan paling jauh.
+        foreach (var pintu in Door.All)
+        {
+            var mata = pintu.transform.position + Vector3.up * 1.68f;
+            for (int i = 0; i < 5; i++)
+            {
+                var titik = Builder.FarPointFrom(mata);
+                Assert.GreaterOrEqual(Vector3.Distance(titik, pintu.transform.position), 14.5f);
+                Assert.IsTrue(Physics.Linecast(mata, titik + Vector3.up * 1.1f, ~0, QueryTriggerInteraction.Ignore), "Angel muncul di depan mata");
+                PastikanTercapai(Builder.PlayerSpawn, titik, "titik jauh");
+            }
+        }
     }
 }

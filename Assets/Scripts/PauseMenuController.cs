@@ -65,6 +65,8 @@ public class PauseMenuController : MonoBehaviour
 
     void PauseGame()
     {
+        // Selama transisi, layar hitam menutupi menu ini.
+        if (GameManager.instance != null && !GameManager.instance.CanPause) return;
         if (pauseMenuUI != null) pauseMenuUI.SetActive(true);
         
         Time.timeScale = 0f; 

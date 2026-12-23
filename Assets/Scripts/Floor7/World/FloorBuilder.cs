@@ -56,7 +56,7 @@ namespace SeventhFloor
         void Awake()
         {
             Instance = this;
-            if (buildOnAwake) Build(RunSession.Seed, RunSession.KeySeed);
+            if (buildOnAwake) Build(RunSession.Seed, RunSession.KeySeed, RunSession.LastKeySpots);
         }
 
         void OnDestroy()
@@ -64,7 +64,8 @@ namespace SeventhFloor
             if (Instance == this) Instance = null;
         }
 
-        public void Build(int seed, int keySeed)
+        /// <param name="usedKeySpots">Titik kunci yang dihindari; isinya diganti dengan titik yang baru dipakai.</param>
+        public void Build(int seed, int keySeed, ISet<string> usedKeySpots = null)
         {
             IsReady = false;
             Clear();
@@ -78,9 +79,10 @@ namespace SeventhFloor
             BuildLamps();
             BakeNavMesh();
             ChooseSpawns(liftEdge);
-            PlaceKeys(rooms, keySeed);
+            PlaceKeys(rooms, keySeed, usedKeySpots);
             PlaceCoins(rooms, new Random(unchecked(keySeed + 17)));
             GetComponent<LightDistanceCuller>().SetLights(lamps);
+            if (TryGetComponent<LampEffects>(out var effects)) effects.SetLamps(lamps);
             IsReady = true;
         }
 
@@ -210,14 +212,21 @@ namespace SeventhFloor
             return NavMesh.SamplePosition(world, out var hit, 2f, NavMesh.AllAreas) ? hit.position : world;
         }
 
-        void PlaceKeys(Dictionary<RoomType, RoomContent> rooms, int keySeed)
+        void PlaceKeys(Dictionary<RoomType, RoomContent> rooms, int keySeed, ISet<string> used)
         {
             var rng = new Random(keySeed);
+            var chosen = new List<string>();
             foreach (var type in KeyPlanner.Pick(Layout, keySeed))
             {
                 var spots = rooms[type].keySpots;
-                Instantiate(keyPrefab, spots[rng.Next(spots.Length)].position, Quaternion.identity, content);
+                int i = rng.Next(spots.Length);
+                if (used != null && used.Contains($"{type}:{i}")) i = (i + 1) % spots.Length;
+                chosen.Add($"{type}:{i}");
+                Instantiate(keyPrefab, spots[i].position, Quaternion.identity, content);
             }
+            if (used == null) return;
+            used.Clear();
+            used.UnionWith(chosen);
         }
 
         void PlaceCoins(Dictionary<RoomType, RoomContent> rooms, Random rng)
@@ -232,15 +241,50 @@ namespace SeventhFloor
                 Instantiate(coinPrefab, p, Quaternion.identity, content);
         }
 
-        /// <summary>Titik di lantai yang jauh dan tidak terlihat dari posisi tertentu.</summary>
-        public Vector3 FarPointFrom(Vector3 position)
+        public Vector3 NearestWalkable(Vector3 position) =>
+            NavMesh.SamplePosition(position, out var hit, 3f, NavMesh.AllAreas) ? hit.position : position;
+
+        /// <summary>Titik di salah satu ruangan. Separuhnya dipilih dari ruangan dekat pemain supaya patroli tetap terasa.</summary>
+        public Vector3 PatrolPoint(Vector3 playerPosition)
         {
-            var eye = position + Vector3.up * 1.5f;
+            var rooms = Layout.Rooms.Where(r => r.Type != RoomType.Lobi)
+                .OrderBy(r => (transform.TransformPoint(Layout.AreaCenter(r.Area)) - playerPosition).sqrMagnitude).ToList();
+            int choices = UnityEngine.Random.value < 0.5f ? Mathf.Min(3, rooms.Count) : rooms.Count;
+            var area = rooms[UnityEngine.Random.Range(0, choices)].Area;
+            var cell = new Vector2Int(UnityEngine.Random.Range(area.xMin, area.xMax), UnityEngine.Random.Range(area.yMin, area.yMax));
+            return OnNavMesh(Layout.CellCenter(cell));
+        }
+
+        /// <summary>Titik di sekitar yang bisa dicapai tanpa memutar jauh.</summary>
+        public Vector3 RandomPointNear(Vector3 center, float radius)
+        {
+            var path = new NavMeshPath();
+            for (int i = 0; i < 8; i++)
+            {
+                var offset = UnityEngine.Random.insideUnitCircle * radius;
+                if (offset.magnitude < radius * 0.3f) continue;
+                if (!NavMesh.SamplePosition(center + new Vector3(offset.x, 0, offset.y), out var hit, 1f, NavMesh.AllAreas)) continue;
+                if (!NavMesh.CalculatePath(NearestWalkable(center), hit.position, NavMesh.AllAreas, path)
+                    || path.status != NavMeshPathStatus.PathComplete) continue;
+                float length = 0;
+                for (int k = 1; k < path.corners.Length; k++) length += Vector3.Distance(path.corners[k - 1], path.corners[k]);
+                if (length <= radius * 2.5f) return hit.position;
+            }
+            return NearestWalkable(center);
+        }
+
+        /// <summary>Titik di lantai yang jauh dan tidak terlihat dari mata pemain.</summary>
+        public Vector3 FarPointFrom(Vector3 eye)
+        {
+            var position = new Vector3(eye.x, 0, eye.z);
             var points = AllCells().Select(c => OnNavMesh(Layout.CellCenter(c)))
                 .Where(p => Vector3.Distance(p, position) >= minAngelDistance).ToList();
-            var hidden = points.Where(p => Physics.Linecast(eye, p + Vector3.up * 1.5f)).ToList();
+            var hidden = points.Where(p => Covered(eye, p, 0.4f) && Covered(eye, p, 1.1f) && Covered(eye, p, 1.8f)).ToList();
             if (hidden.Count > 0) return hidden[UnityEngine.Random.Range(0, hidden.Count)];
             return points.OrderByDescending(p => Vector3.Distance(p, position)).First();
         }
+
+        static bool Covered(Vector3 eye, Vector3 floor, float height) =>
+            Physics.Linecast(eye, floor + Vector3.up * height, ~0, QueryTriggerInteraction.Ignore);
     }
 }
