@@ -85,7 +85,7 @@ public static partial class Floor7Setup
         torch.lamp = Group(cam.transform, "Senter", new Vector3(0.18f, -0.16f, 0.05f)).gameObject.AddComponent<Light>();
         torch.lamp.type = LightType.Spot;
         torch.lamp.color = new Color(0.93f, 0.96f, 1f);
-        torch.lamp.innerSpotAngle = 20f;
+        torch.lamp.innerSpotAngle = 8f;
         torch.lamp.shadows = LightShadows.Soft;
         torch.lamp.shadowNearPlane = 0.1f;
         torch.lamp.enabled = false;

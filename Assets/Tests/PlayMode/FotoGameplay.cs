@@ -78,6 +78,41 @@ public class FotoGameplay
             if (s.GetType().Name == "PhoneController") s.SendMessage("TogglePhone");
         yield return new WaitForSeconds(0.3f);
         Foto("game-5-hp");
+        foreach (var h in Object.FindObjectsByType<PhoneController>(FindObjectsSortMode.None)) h.SendMessage("TogglePhone");
+
+        // Loker: dari luar, dari dalam, dan setelah tergores.
+        agen.enabled = true;
+        var hp = pemain.GetComponent<PlayerHiding>();
+        var senter = pemain.GetComponent<Flashlight>();
+        var loker = Locker.All.OrderBy(l => Vector3.Distance(l.transform.position, p)).First();
+        var muka = loker.transform.forward;
+        senter.Toggle();
+        Lihat(pemain, loker.transform.position + muka * 2.2f + loker.transform.right * 0.8f, loker.transform.position + Vector3.up * 1.1f);
+        yield return new WaitForSeconds(0.4f);
+        Foto("game-8-loker");
+        agen.Warp(loker.transform.position + muka * 3f);
+        angel.transform.rotation = Quaternion.LookRotation(-muka);
+        senter.Toggle();
+        hp.Enter(loker);
+        yield return new WaitForSeconds(1f);
+        Foto("game-9-dalam-loker");
+        hp.Leave(); hp.Enter(loker); hp.Leave();
+        yield return null;
+        senter.Toggle();
+        agen.Warp(FloorBuilder.Instance.AngelSpawn);
+        Lihat(pemain, loker.transform.position + muka * 1.8f, loker.transform.position + Vector3.up * 1.1f);
+        yield return new WaitForSeconds(0.3f);
+        Foto("game-10-loker-tergores");
+        FloorBuilder.Instance.GetComponent<LampEffects>().Dark = true;
+        yield return null; yield return null;
+        Foto("game-11-gelap-dengan-senter");
+        FloorBuilder.Instance.GetComponent<LampEffects>().Dark = false;
+        var baterai = Object.FindFirstObjectByType<BatteryItem>().transform.position;
+        Lihat(pemain, baterai + new Vector3(baterai.x > 0 ? -0.9f : 0.9f, 0, 1f), baterai);
+        yield return new WaitForSeconds(0.3f);
+        Foto("game-12-baterai");
+        agen.enabled = false;
+
         RunSession.Current.TakeKey();
         RunSession.Current.TakeKey();
         var lift = Object.FindFirstObjectByType<LiftExit>().transform;

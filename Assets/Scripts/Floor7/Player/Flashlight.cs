@@ -15,9 +15,9 @@ namespace SeventhFloor
         public KeyCode key = KeyCode.F;
 
         [Header("Senter")]
-        public float intensity = 26f;
+        public float intensity = 13f;
         public float range = 17f;
-        public float angle = 52f;
+        public float angle = 60f;
 
         [Header("Cahaya HP saat baterai habis")]
         public float phoneIntensity = 1.6f;

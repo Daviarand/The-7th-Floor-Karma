@@ -6,9 +6,11 @@ Game survival horror sudut pandang orang pertama yang dibuat dengan Unity. Seora
 
 1. Kamu mulai di lobi. Lift terkunci dengan tiga lubang kunci.
 2. Cari 3 kunci di dalam ruangan. Letaknya berbeda setiap permainan.
-3. Angel membeku selama kamu menatapnya, dan bergerak saat kamu berpaling.
-4. Setiap kunci membuat Angel semakin cepat.
-5. Setelah kunci ketiga, HP mati dan lift terbuka. Lari!
+3. Angel membeku selama kamu menatapnya, dan bergerak saat kamu berpaling. Jangan terlalu lama: lampu bisa padam sekejap.
+4. Ia melihat ke depan dan mendengar. Lari, pintu, dan koin yang jatuh memancingnya. Berjalan pelan jauh lebih sunyi.
+5. Bersembunyilah di loker atau lemari sebelum ia melihatmu. Setiap loker hanya aman dua kali.
+6. Setiap kunci membuat Angel semakin cepat.
+7. Setelah kunci ketiga, HP mati, semua loker rusak, dan lift terbuka. Lari!
 
 Kamu punya 3 nyawa. Jika habis, lantai yang sama diulang dengan letak kunci baru.
 
@@ -18,7 +20,9 @@ Kamu punya 3 nyawa. Jika habis, lantai yang sama diulang dengan letak kunci baru
 |---|---|
 | WASD / Mouse | Bergerak / melihat |
 | Shift | Lari (memakai stamina) |
-| E | Ambil kunci, buka pintu, masuk lift |
+| E | Ambil benda, buka pintu, sembunyi, masuk lift |
+| F | Senter (baterainya terbatas) |
+| G | Lempar koin untuk memancing Angel |
 | M | Buka atau tutup peta HP |
 | Esc | Pause |
 
@@ -46,7 +50,9 @@ Menu 1 dan 2 menimpa perubahan manual pada prefab dan UI yang dibuatnya.
 | `Assets/Scripts/Floor7/Layout` | Denah acak, pemeriksa jalur, dan pemilihan ruangan kunci |
 | `Assets/Scripts/Floor7/Run` | Status putaran: kunci, nyawa, koin |
 | `Assets/Scripts/Floor7/World` | Membangun lantai, lampu, dan efek |
-| `Assets/Scripts/Floor7/Interaction` | Pintu, kunci, koin, lift, tombol E |
+| `Assets/Scripts/Floor7/Angel` | Otak, indra, dan gerakan Angel |
+| `Assets/Scripts/Floor7/Player` | Gerakan, senter, lemparan koin, bersembunyi |
+| `Assets/Scripts/Floor7/Interaction` | Pintu, loker, kunci, koin, baterai, lift, tombol E |
 | `Assets/Scripts/GameManager.cs` | Alur permainan dan pemberitahuan ke pemain |
 | `Assets/Editor/Floor7Setup*.cs` | Pembuat prefab dan scene |
 | `Assets/Tests` | Tes otomatis (Window > General > Test Runner) |

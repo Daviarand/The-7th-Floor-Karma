@@ -20,7 +20,6 @@ namespace SeventhFloor
 
         void OnDestroy()
         {
-            RenderSettings.ambientLight = ambient;
             if (glow != null) Destroy(glow);
         }
 
