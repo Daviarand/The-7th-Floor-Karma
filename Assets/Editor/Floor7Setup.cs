@@ -14,12 +14,65 @@ public static partial class Floor7Setup
     const float Cell = FloorLayout.CellSize;
     const float WallLength = Cell - WallThickness;
 
-    static Material WallMat => Mat("Dinding", 0x8A8272);
-    static Material Wood => Mat("Kayu", 0x5A3D28);
-    static Material DarkWood => Mat("KayuGelap", 0x36251A);
-    static Material Metal => Mat("Logam", 0x6E7478, 0.6f, 0.4f);
-    static Material Fabric => Mat("Kain", 0x59656F);
-    static Material White => Mat("Putih", 0xC9C6BC);
+    static Material WallMat => Floor7Art.Surface("Dinding", "decrepit_wallpaper", new Color(0.72f, 0.72f, 0.66f), 2.4f, true, "castle_wall_slates");
+    static Material Skirting => Floor7Art.Surface("LisDinding", "wood_cabinet_worn_long", new Color(0.42f, 0.38f, 0.36f), 1.2f, true, "castle_wall_slates");
+    static Material CabinMetal => Floor7Art.Surface("DindingLift", "metal_plate_02", new Color(0.55f, 0.58f, 0.6f), 1.5f, true, "castle_wall_slates");
+    static Material Wood => Custom("kayu");
+    static Material DarkWood => Custom("kayu_gelap");
+    static Material Metal => Custom("logam");
+    static Material Fabric => Custom("seprai");
+
+    /// <summary>Material untuk benda ber-UV meter, menurut nama slot di Tools/Blender/buat_model.py.</summary>
+    static Material Custom(string slot)
+    {
+        Material M(string surface, int rgb, float meter, float rough = 1f) =>
+            Floor7Art.Surface("Benda/" + slot, surface, new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255), meter, false, null, rough);
+        switch (slot.Split('.')[0])
+        {
+            case "kayu": return M("wood_cabinet_worn_long", 0xB0A296, 1.1f);
+            case "kayu_gelap": return M("wood_cabinet_worn_long", 0x6A5C54, 1.1f);
+            case "logam": return M("metal_plate_02", 0xA8ACB0, 1f, 0.8f);
+            case "kuningan": return M("metal_plate_02", 0xC79A4E, 0.6f, 0.7f);
+            case "loker": return M("green_metal_rust", 0xA9BDB6, 1.2f);
+            case "cat": return M("plastered_wall_04", 0xE4E0D4, 1f, 0.45f);
+            case "porselen": return M("plastered_wall_04", 0xF4F2EC, 1.5f, 0.2f);
+            case "seprai": return M("rough_linen", 0xCFC8BA, 0.5f);
+            case "selimut": return M("gingham_check", 0x7F93B8, 0.6f);
+            case "batu": return M("rough_plasterbrick_05", 0x9A9C9E, 0.8f);
+            case "buku_a": return M("rough_linen", 0x6E2F2A, 0.4f);
+            case "buku_b": return M("rough_linen", 0x2F4A3C, 0.4f);
+            case "buku_c": return M("rough_linen", 0x8A7748, 0.4f);
+            case "lampu": return Mat("LampuNyala", 0xFFE2B0, 0, 0.2f, 1.5f);
+            default: return Mat("Gelap", 0x0E0C0B);
+        }
+    }
+
+    static GameObject Part(string file, string part, Transform parent, Vector3 position = default, float yaw = 0f)
+    {
+        var go = Floor7Art.Custom(file, part, parent, Custom);
+        go.transform.localPosition = position;
+        go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+        return go;
+    }
+
+    /// <summary>Kotak yang hanya menjadi collider, karena tampilannya dari model.</summary>
+    static GameObject Hidden(GameObject box)
+    {
+        UnityEngine.Object.DestroyImmediate(box.GetComponent<Renderer>());
+        UnityEngine.Object.DestroyImmediate(box.GetComponent<MeshFilter>());
+        return box;
+    }
+
+    static void Trim(Transform root, float x, float length)
+    {
+        foreach (var side in new[] { -1, 1 })
+        {
+            var low = Box(root, "Lis Bawah", new Vector3(x, 0.075f, side * (WallThickness / 2 + 0.01f)), new Vector3(length, 0.15f, 0.02f), Skirting);
+            var high = Box(root, "Lis Atas", new Vector3(x, WallHeight - 0.05f, side * (WallThickness / 2 + 0.015f)), new Vector3(length, 0.1f, 0.03f), Skirting);
+            UnityEngine.Object.DestroyImmediate(low.GetComponent<Collider>());
+            UnityEngine.Object.DestroyImmediate(high.GetComponent<Collider>());
+        }
+    }
 
     [MenuItem("Floor7/1. Buat Prefab")]
     public static void CreatePrefabs()
@@ -30,11 +83,14 @@ public static partial class Floor7Setup
         EnsureMapLayer();
 
         var wall = SavePart("Dinding", root =>
-            Box(root, "Dinding", new Vector3(0, WallHeight / 2, 0), new Vector3(WallLength, WallHeight, WallThickness), WallMat));
+        {
+            Box(root, "Dinding", new Vector3(0, WallHeight / 2, 0), new Vector3(WallLength, WallHeight, WallThickness), WallMat);
+            Trim(root, 0, WallLength);
+        });
         var post = SavePart("Tiang", root =>
             Box(root, "Tiang", new Vector3(0, WallHeight / 2, 0), new Vector3(WallThickness, WallHeight, WallThickness), WallMat));
         var floor = SavePart("Lantai", root =>
-            Box(root, "Lantai", new Vector3(0, -0.05f, 0), new Vector3(Cell, 0.1f, Cell), Mat("Lorong", 0x4A4440)));
+            Box(root, "Lantai", new Vector3(0, -0.05f, 0), new Vector3(Cell, 0.1f, Cell), Floor7Art.Surface("LantaiLorong", "floor_tiles_06", new Color(0.62f, 0.58f, 0.54f), 2.6f, true, "cobblestone_floor_08")));
         var ceiling = SavePart("Plafon", BuildCeiling);
         var lamp = SavePart("Lampu", BuildLamp);
         var doorway = SavePart("Pintu", BuildDoorway);
@@ -43,8 +99,8 @@ public static partial class Floor7Setup
         var coin = SavePart("Koin", BuildCoin);
         var battery = SavePart("Baterai", BuildBattery);
         SavePart("Koin Lempar", BuildThrownCoin);
-        var locker = SavePart("Loker", root => BuildLocker(root, Mat("LokerBesi", 0x4C5F63, 0.5f, 0.35f)));
-        var wardrobe = SavePart("Lemari Sembunyi", root => BuildLocker(root, Wood));
+        var locker = SavePart("Loker", root => BuildLocker(root, "loker"));
+        var wardrobe = SavePart("Lemari Sembunyi", root => BuildLocker(root, "lemari"));
         var rooms = CreateRooms(locker, wardrobe);
 
         var mapCell = SavePart("Peta Sel", root =>
@@ -182,15 +238,14 @@ public static partial class Floor7Setup
         quad.transform.localRotation = Quaternion.Euler(-90, 0, 0);
         quad.transform.localScale = new Vector3(Cell, Cell, 1);
         UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
-        quad.GetComponent<Renderer>().sharedMaterial = Mat("Plafon", 0x6B6862);
+        quad.GetComponent<Renderer>().sharedMaterial = Floor7Art.Surface("Plafon", "plastered_wall_04", new Color(0.72f, 0.70f, 0.66f), 3f, true, "castle_wall_slates");
     }
 
     static void BuildLamp(Transform root)
     {
-        var shade = Box(root, "Tudung", new Vector3(0, WallHeight - 0.06f, 0), new Vector3(0.7f, 0.08f, 0.25f),
-            Mat("LampuNyala", 0xFFE2B0, 0, 0.2f, 1.5f));
-        UnityEngine.Object.DestroyImmediate(shade.GetComponent<Collider>());
-        shade.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        // Kaca harus menjadi renderer pertama: LampEffects mengatur nyalanya.
+        foreach (var part in new[] { "Kaca", "Rumah" })
+            Part("lampu", part, root, new Vector3(0, WallHeight, 0)).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         var light = Group(root, "Cahaya", new Vector3(0, WallHeight - 0.15f, 0)).gameObject.AddComponent<Light>();
         light.transform.localRotation = Quaternion.Euler(90, 0, 0);
         // Lampu sorot ke bawah: bayangannya jauh lebih murah daripada lampu titik dan tidak menembus dinding.
@@ -210,6 +265,10 @@ public static partial class Floor7Setup
         Box(root, "Sisi Kiri", new Vector3(-x, WallHeight / 2, 0), new Vector3(side, WallHeight, WallThickness), WallMat);
         Box(root, "Sisi Kanan", new Vector3(x, WallHeight / 2, 0), new Vector3(side, WallHeight, WallThickness), WallMat);
         Box(root, "Atas", new Vector3(0, (WallHeight + height) / 2, 0), new Vector3(width, WallHeight - height, WallThickness), WallMat);
+        // Lis berhenti di tepi kusen.
+        const float frame = 0.11f;
+        Trim(root, -x - frame / 2, side - frame);
+        Trim(root, x + frame / 2, side - frame);
     }
 
     static void BuildDoorway(Transform root)
@@ -217,10 +276,10 @@ public static partial class Floor7Setup
         DoorFrame(root, DoorWidth, DoorHeight);
         var hinge = Group(root, "Engsel", new Vector3(-DoorWidth / 2, 0, 0));
         IgnoreNavMesh(hinge.gameObject);
-        var leaf = Box(hinge, "Daun Pintu", new Vector3(DoorWidth / 2, DoorHeight / 2, 0),
-            new Vector3(DoorWidth - 0.04f, DoorHeight - 0.04f, 0.06f), Wood);
-        var handle = Box(hinge, "Gagang", new Vector3(DoorWidth - 0.15f, 1f, 0), new Vector3(0.12f, 0.05f, 0.2f), Metal);
-        UnityEngine.Object.DestroyImmediate(handle.GetComponent<Collider>());
+        var leaf = Hidden(Box(hinge, "Daun Pintu", new Vector3(DoorWidth / 2, DoorHeight / 2, 0),
+            new Vector3(DoorWidth - 0.04f, DoorHeight - 0.04f, 0.06f), Wood));
+        Part("pintu", "Pintu", hinge, new Vector3(0.02f, 0.01f, 0));
+        Part("pintu", "Kusen", root);
         var door = root.gameObject.AddComponent<Door>();
         door.hinge = hinge;
         door.leafColliders = new[] { leaf.GetComponent<Collider>() };
@@ -229,31 +288,23 @@ public static partial class Floor7Setup
         door.openClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/Door Opening Sound Effect.mp3");
     }
 
-    static void BuildLocker(Transform root, Material material)
+    static void BuildLocker(Transform root, string model)
     {
-        const float w = 0.75f, h = 2f, d = 0.65f, t = 0.03f, slitLow = 1.47f, slitHigh = 1.63f;
+        const float w = 0.75f, h = 2f, d = 0.65f, t = 0.03f;
         var mod = root.gameObject.AddComponent<NavMeshModifier>();
         mod.overrideArea = true;
         mod.area = 1;
-        var inside = Mat("DalamLoker", 0x14110F);
-        Box(root, "Belakang", new Vector3(0, h / 2, -d / 2 + t / 2), new Vector3(w, h, t), material);
-        Box(root, "Kiri", new Vector3(-w / 2 + t / 2, h / 2, 0), new Vector3(t, h, d), material);
-        Box(root, "Kanan", new Vector3(w / 2 - t / 2, h / 2, 0), new Vector3(t, h, d), material);
-        Box(root, "Atas", new Vector3(0, h - t / 2, 0), new Vector3(w, t, d), material);
-        Box(root, "Alas", new Vector3(0, t / 2, 0), new Vector3(w, t, d), inside);
+        var material = Metal;
+        Hidden(Box(root, "Belakang", new Vector3(0, h / 2, -d / 2 + t / 2), new Vector3(w, h, t), material));
+        Hidden(Box(root, "Kiri", new Vector3(-w / 2 + t / 2, h / 2, 0), new Vector3(t, h, d), material));
+        Hidden(Box(root, "Kanan", new Vector3(w / 2 - t / 2, h / 2, 0), new Vector3(t, h, d), material));
+        Hidden(Box(root, "Atas", new Vector3(0, h - t / 2, 0), new Vector3(w, t, d), material));
+        Hidden(Box(root, "Alas", new Vector3(0, t / 2, 0), new Vector3(w, t, d), material));
+        Part(model, "Badan", root);
 
         // Pintu dengan celah sungguhan setinggi mata, jadi pemain benar-benar mengintip lewat sana.
         var hinge = Group(root, "Engsel", new Vector3(-w / 2, 0, d / 2));
-        void Panel(string name, float x, float y, float width, float height, float z, Material m)
-        {
-            var part = Box(hinge, name, new Vector3(x, y, z), new Vector3(width, height, t), m);
-            UnityEngine.Object.DestroyImmediate(part.GetComponent<Collider>());
-        }
-        Panel("Pintu Bawah", w / 2, slitLow / 2, w, slitLow, 0, material);
-        Panel("Pintu Atas", w / 2, (slitHigh + h) / 2, w, h - slitHigh, 0, material);
-        Panel("Tepi Kiri", 0.04f, (slitLow + slitHigh) / 2, 0.08f, slitHigh - slitLow, 0, material);
-        Panel("Tepi Kanan", w - 0.04f, (slitLow + slitHigh) / 2, 0.08f, slitHigh - slitLow, 0, material);
-        Panel("Gagang", w - 0.1f, 1.05f, 0.03f, 0.18f, t, Metal);
+        Part(model, "Pintu", hinge);
         var leaf = hinge.gameObject.AddComponent<BoxCollider>();
         leaf.center = new Vector3(w / 2, h / 2, 0);
         leaf.size = new Vector3(w, h, t);
@@ -262,7 +313,7 @@ public static partial class Floor7Setup
         var mark = Mat("Goresan", 0x0A0808);
         for (int i = 0; i < 4; i++)
         {
-            var s = Box(scratches, "Gores", new Vector3(0.22f + i * 0.1f, 1.05f + i * 0.05f, t / 2 + 0.002f), new Vector3(0.015f, 0.62f, 0.004f), mark);
+            var s = Box(scratches, "Gores", new Vector3(0.22f + i * 0.1f, 1.05f + i * 0.05f, 0.028f), new Vector3(0.012f, 0.55f, 0.01f), mark);
             s.transform.localRotation = Quaternion.Euler(0, 0, 14f);
             UnityEngine.Object.DestroyImmediate(s.GetComponent<Collider>());
         }
@@ -282,13 +333,20 @@ public static partial class Floor7Setup
         // Sumbu Z mengarah keluar peta, jadi kabin berada di luar dinding lobi.
         const float width = 1.6f, depth = 2f, middle = depth / 2 + 0.1f;
         DoorFrame(root, width, DoorHeight);
-        Box(root, "Lantai Kabin", new Vector3(0, -0.05f, middle), new Vector3(width + 0.4f, 0.1f, depth), Metal);
-        Box(root, "Belakang", new Vector3(0, WallHeight / 2, depth + 0.15f), new Vector3(width + 0.4f, WallHeight, 0.1f), Metal);
-        Box(root, "Samping Kiri", new Vector3(-width / 2 - 0.15f, WallHeight / 2, middle), new Vector3(0.1f, WallHeight, depth), Metal);
-        Box(root, "Samping Kanan", new Vector3(width / 2 + 0.15f, WallHeight / 2, middle), new Vector3(0.1f, WallHeight, depth), Metal);
-        Box(root, "Langit Kabin", new Vector3(0, DoorHeight + 0.15f, middle), new Vector3(width + 0.4f, 0.1f, depth), Metal);
+        Box(root, "Lantai Kabin", new Vector3(0, -0.05f, middle), new Vector3(width + 0.4f, 0.1f, depth), CabinMetal);
+        Box(root, "Belakang", new Vector3(0, WallHeight / 2, depth + 0.15f), new Vector3(width + 0.4f, WallHeight, 0.1f), CabinMetal);
+        Box(root, "Samping Kiri", new Vector3(-width / 2 - 0.15f, WallHeight / 2, middle), new Vector3(0.1f, WallHeight, depth), CabinMetal);
+        Box(root, "Samping Kanan", new Vector3(width / 2 + 0.15f, WallHeight / 2, middle), new Vector3(0.1f, WallHeight, depth), CabinMetal);
+        Box(root, "Langit Kabin", new Vector3(0, DoorHeight + 0.15f, middle), new Vector3(width + 0.4f, 0.1f, depth), CabinMetal);
         var left = Box(root, "Pintu Kiri", new Vector3(-width / 4, DoorHeight / 2, 0), new Vector3(width / 2 - 0.01f, DoorHeight, 0.08f), Metal);
         var right = Box(root, "Pintu Kanan", new Vector3(width / 4, DoorHeight / 2, 0), new Vector3(width / 2 - 0.01f, DoorHeight, 0.08f), Metal);
+        foreach (var leaf in new[] { left, right })
+        {
+            Hidden(leaf);
+            // Skala kotaknya dibalik supaya model daun tetap berukuran asli.
+            var skin = Part("daun_lift", null, leaf.transform, new Vector3(0, -0.5f, 0));
+            skin.transform.localScale = new Vector3(1f / leaf.transform.localScale.x, 1f / leaf.transform.localScale.y, 1f / leaf.transform.localScale.z);
+        }
         IgnoreNavMesh(left);
         IgnoreNavMesh(right);
 

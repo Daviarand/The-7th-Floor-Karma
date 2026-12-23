@@ -22,6 +22,13 @@ public static partial class Floor7Setup
         SetupMainScene();
     }
 
+    /// <summary>Untuk pemeriksaan otomatis: siapkan semuanya lalu potret.</summary>
+    public static void AllAndPhotos()
+    {
+        All();
+        Floor7Preview.Capture();
+    }
+
     [MenuItem("Floor7/2. Siapkan MainScene")]
     public static void SetupMainScene()
     {

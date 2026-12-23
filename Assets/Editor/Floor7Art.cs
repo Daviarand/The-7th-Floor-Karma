@@ -72,7 +72,7 @@ public class Floor7Art : AssetPostprocessor
         string dir = $"{Root}/Surfaces/{surface}";
         var mat = Curse($"{MaterialDir}/{name}.mat", dir + "/warna.jpg", dir + "/normal.jpg", dir + "/mask.jpg");
         mat.SetColor("_BaseColor", tint);
-        mat.SetFloat("_Tiling", world ? 1f / meter : 1f);
+        mat.SetFloat("_Tiling", 1f / meter);
         mat.SetFloat("_Roughness", roughness);
         mat.SetFloat("_WorldUV", world ? 1 : 0);
         if (world) mat.EnableKeyword("_WORLD_UV"); else mat.DisableKeyword("_WORLD_UV");
@@ -130,6 +130,18 @@ public class Floor7Art : AssetPostprocessor
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
         Object.DestroyImmediate(root);
         return prefab;
+    }
+
+    /// <summary>Model buatan Blender. Slot materialnya dicocokkan lewat nama.</summary>
+    public static GameObject Custom(string file, string part, Transform parent, System.Func<string, Material> materials)
+    {
+        var source = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Custom/{file}.fbx");
+        var node = source.GetComponentsInChildren<MeshFilter>().First(f => part == null || f.name == part || f.sharedMesh.name == part);
+        var go = new GameObject(part ?? file);
+        go.transform.SetParent(parent, false);
+        go.AddComponent<MeshFilter>().sharedMesh = node.sharedMesh;
+        go.AddComponent<MeshRenderer>().sharedMaterials = node.GetComponent<Renderer>().sharedMaterials.Select(m => materials(m.name)).ToArray();
+        return go;
     }
 
     public static IEnumerable<string> AllModels() => Directory.GetDirectories($"{Root}/Models").Select(Path.GetFileName).OrderBy(x => x);

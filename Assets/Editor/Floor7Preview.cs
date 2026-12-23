@@ -55,11 +55,33 @@ public static class Floor7Preview
                 cam.transform.rotation = builder.PlayerSpawnRotation * Quaternion.Euler(0, 180, 0);
                 cam.transform.position -= cam.transform.forward * 1.2f;
                 Shoot(cam, "lift", 960, 540);
+                CaptureCurse(cam, builder);
             }
             Object.DestroyImmediate(builder.gameObject);
         }
         Debug.Log($"Floor7: foto disimpan di {Path.GetFullPath(OutputDir)}");
     }
+
+    /// <summary>Ruang keluarga, lorong, loker, dan pintu di keempat tahap kutukan.</summary>
+    static void CaptureCurse(Camera cam, FloorBuilder builder)
+    {
+        var center = builder.Layout.AreaCenter(builder.Layout.Room(RoomType.RuangKeluarga).Area);
+        var locker = Object.FindObjectsByType<Locker>(FindObjectsSortMode.InstanceID)[0].transform;
+        var door = Object.FindObjectsByType<Door>(FindObjectsSortMode.InstanceID)[0].transform;
+        for (int stage = 0; stage < 4; stage++)
+        {
+            Shader.SetGlobalFloat("_F7Curse", CurseLevels[stage]);
+            PlaceAndLook(cam, center + new Vector3(4.8f, 1.6f, -4.6f), center + new Vector3(-1f, 0.6f, 0.5f));
+            Shoot(cam, $"kutukan-ruang-{stage}", 960, 540);
+            PlaceAndLook(cam, locker.position + locker.forward * 2.4f + locker.right * 0.9f + Vector3.up * 1.6f, locker.position + Vector3.up);
+            Shoot(cam, $"kutukan-loker-{stage}", 960, 540);
+            PlaceAndLook(cam, door.position + door.forward * 2.6f + door.right * 0.7f + Vector3.up * 1.6f, door.position + Vector3.up * 1.1f);
+            Shoot(cam, $"kutukan-pintu-{stage}", 960, 540);
+        }
+        Shader.SetGlobalFloat("_F7Curse", 0f);
+    }
+
+    static readonly float[] CurseLevels = { 0f, 0.3f, 0.62f, 1f };
 
     static void PlaceAndLook(Camera cam, Vector3 position, Vector3 target)
     {
