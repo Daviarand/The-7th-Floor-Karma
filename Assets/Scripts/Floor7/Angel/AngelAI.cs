@@ -35,6 +35,10 @@ namespace SeventhFloor
         public float attackPoseDistance = 2.5f;
         [Tooltip("Sejauh mana ia memeriksa loker yang sudah rusak")] public float checkLockerDistance = 12f;
 
+        [Header("Tanda bahaya di tepi layar (m)")]
+        public float warnDistance = 9f;
+        public float warnFullDistance = 2.5f;
+
         [Header("Lampu padam")]
         public float blackoutDistance = 12f;
         public Vector2 stareSeconds = new Vector2(4f, 7f);
@@ -69,6 +73,11 @@ namespace SeventhFloor
         /// <summary>Tambahan kecepatan mengejar pada putaran berikutnya.</summary>
         public float SpeedBonus { get; set; }
         public float DistanceToPlayer => player == null ? float.PositiveInfinity : Flat(player.position - transform.position).magnitude;
+
+        /// <summary>0 sampai 1: seberapa dekat ia dengan pemain yang tidak sedang melihatnya.</summary>
+        public float Threat { get; private set; }
+        /// <summary>Arah datangnya terhadap pandangan pemain: negatif di kiri, positif di kanan, 180 di belakang.</summary>
+        public float ThreatAngle { get; private set; }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
 
@@ -112,7 +121,19 @@ namespace SeventhFloor
         public void StopHunt()
         {
             hunting = false;
+            Threat = 0f;
             Halt();
+        }
+
+        /// <summary>Berdiri mencengkeram di depan pemain, untuk adegan tertangkap.</summary>
+        public void Pose(Vector3 victim, float distance)
+        {
+            StopHunt();
+            var away = Flat(transform.position - victim);
+            if (away.sqrMagnitude < 0.01f) away = -Flat(cam.transform.forward);
+            agent.Warp(new Vector3(victim.x, transform.position.y, victim.z) + away.normalized * distance);
+            transform.rotation = Quaternion.LookRotation(-away);
+            if (visual != null) visual.GantiPose("attack");
         }
 
         public void SetKeys(int count)
@@ -146,6 +167,7 @@ namespace SeventhFloor
             brain.Tick(Time.time, CanSeePlayer(), player.position, HasArrived());
             WatchStare(watched);
             Frozen = watched;
+            Warn(watched);
             CheckLocker();
             // Pose tidak boleh berubah saat ditatap: ia patung.
             if (watched) { Halt(); return; }
@@ -168,6 +190,16 @@ namespace SeventhFloor
                 return;
             }
             Walk(dark);
+        }
+
+        // Tetangga di balik dinding tidak dihitung, kecuali ia memang sedang mengejar.
+        void Warn(bool watched)
+        {
+            Threat = 0f;
+            if (watched || PlayerHidden || DistanceToPlayer > warnDistance) return;
+            ThreatAngle = Vector3.SignedAngle(Flat(cam.transform.forward), Flat(transform.position - player.position), Vector3.up);
+            if (State != AngelState.Chase && State != AngelState.Rage && !CanTouchPlayer()) return;
+            Threat = Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(warnDistance, warnFullDistance, DistanceToPlayer));
         }
 
         /// <summary>Menentukan apakah pemain di dalam loker ketahuan.</summary>

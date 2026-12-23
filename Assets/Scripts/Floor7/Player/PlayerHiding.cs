@@ -72,8 +72,8 @@ namespace SeventhFloor
         void Update()
         {
             if (!IsHidden || entering != null || movement.Frozen || Time.timeScale == 0f) return;
-            yaw = Mathf.Clamp(yaw + Input.GetAxis("Mouse X") * movement.mouseSensitivity, -maxYaw, maxYaw);
-            pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * movement.mouseSensitivity, -maxPitch, maxPitch);
+            yaw = Mathf.Clamp(yaw + Input.GetAxis("Mouse X") * movement.mouseSensitivity * GameSettings.Mouse, -maxYaw, maxYaw);
+            pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * movement.mouseSensitivity * GameSettings.Mouse, -maxPitch, maxPitch);
             view.localRotation = Quaternion.Euler(pitch, yaw, 0);
         }
 

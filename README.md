@@ -7,10 +7,11 @@ Game survival horror sudut pandang orang pertama yang dibuat dengan Unity. Seora
 1. Kamu mulai di lobi. Lift terkunci dengan tiga lubang kunci.
 2. Cari 3 kunci di dalam ruangan. Letaknya berbeda setiap permainan.
 3. Angel membeku selama kamu menatapnya, dan bergerak saat kamu berpaling. Jangan terlalu lama: lampu bisa padam sekejap.
-4. Ia melihat ke depan dan mendengar. Lari, pintu, dan koin yang jatuh memancingnya. Berjalan pelan jauh lebih sunyi.
-5. Bersembunyilah di loker atau lemari sebelum ia melihatmu. Setiap loker hanya aman dua kali.
-6. Setiap kunci membuat Angel semakin cepat, dan rumahnya sedikit demi sedikit berubah menjadi batu.
-7. Setelah kunci ketiga, HP mati, semua loker rusak, dan lift terbuka. Lari!
+4. Tepi layar memerah dari arah ia mendekat tanpa terlihat. Segera menoleh.
+5. Ia melihat ke depan dan mendengar. Lari, pintu, dan koin yang jatuh memancingnya. Berjalan pelan jauh lebih sunyi.
+6. Bersembunyilah di loker atau lemari sebelum ia melihatmu. Setiap loker hanya aman dua kali.
+7. Setiap kunci membuat Angel semakin cepat, dan rumahnya sedikit demi sedikit berubah menjadi batu.
+8. Setelah kunci ketiga, HP mati, semua loker rusak, dan lift terbuka. Lari!
 
 Kamu punya 3 nyawa. Jika habis, lantai yang sama diulang dengan letak kunci baru.
 

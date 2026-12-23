@@ -129,11 +129,25 @@ public static partial class Floor7Setup
         Shade(hud, "Gelap Kiri Bawah", Vector2.zero, new Vector2(900, 420));
         Shade(hud, "Gelap Kanan Atas", Vector2.one, new Vector2(1200, 420));
         Object.FindFirstObjectByType<PauseMenuController>().hud = hud.gameObject.AddComponent<CanvasGroup>();
+        SetupDanger(hud);
         SetupMessages(hud);
         SetupStatus(hud, game);
         SetupStory(hud, game);
         SetupControls(hud, game);
         SetupPauseMenu(canvas);
+    }
+
+    static void SetupDanger(RectTransform hud)
+    {
+        var red = new Color(0.62f, 0.03f, 0.02f, 0f);
+        var edges = hud.gameObject.AddComponent<DangerEdges>();
+        edges.left = Stretch("Bahaya Kiri", hud, "gelap_kiri", red);
+        edges.left.rectTransform.anchorMax = new Vector2(0.24f, 1);
+        edges.right = Stretch("Bahaya Kanan", hud, "gelap_kiri", red);
+        edges.right.rectTransform.anchorMin = new Vector2(0.76f, 0);
+        edges.right.rectTransform.localScale = new Vector3(-1, 1, 1);
+        edges.behind = Stretch("Bahaya Belakang", hud, "gelap_bawah", red);
+        edges.behind.rectTransform.anchorMax = new Vector2(1, 0.32f);
     }
 
     static void Shade(RectTransform hud, string name, Vector2 corner, Vector2 size)
@@ -236,9 +250,12 @@ public static partial class Floor7Setup
 
     static void SetupControls(RectTransform hud, GameManager game)
     {
-        var left = new Vector2(0, 0.5f);
-        var list = Rect("ControlHUD", hud, left, left, new Vector2(56, 60), new Vector2(380, 380));
+        // Jangkarnya di kiri bawah, jadi daftar ini mengecil ke arah ikon lilin.
+        var left = Vector2.zero;
+        var list = Rect("ControlHUD", hud, left, left, Vector2.zero, new Vector2(380, 340));
         list.pivot = left;
+        list.anchoredPosition = new Vector2(52, 192);
+        list.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
         var rows = new[]
         {
             ("WASD", "Jalan"), ("Shift", "Lari"), ("E", "Pakai / ambil"), ("F", "Senter"),
@@ -250,7 +267,7 @@ public static partial class Floor7Setup
             KeyCap("Tombol " + rows[i].Item1, list, rows[i].Item1, new Vector2(0, 1), new Vector2(0, y), rows[i].Item1.Length > 1 ? 74f : 38f);
             Text("Guna " + rows[i].Item1, list, Sans, 25, Bone, new Vector2(0, 1), new Vector2(90, y), new Vector2(420, 38), TextAlignmentOptions.Left, rows[i].Item2, 1f);
         }
-        game.controlsHUD = list.gameObject;
+        game.controlsHUD = list.gameObject.AddComponent<ControlsHint>();
         list.gameObject.SetActive(false);
     }
 

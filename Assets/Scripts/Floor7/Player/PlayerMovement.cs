@@ -52,6 +52,15 @@ public class PlayerMovement : MonoBehaviour
         GetComponentInChildren<Camera>().transform.localRotation = Quaternion.identity;
     }
 
+    /// <summary>Memalingkan pandangan dari luar, misalnya saat Angel menangkap pemain.</summary>
+    public void Look(Quaternion direction)
+    {
+        var angles = direction.eulerAngles;
+        verticalRotation = Mathf.Clamp(Mathf.DeltaAngle(0f, angles.x), -90f, 90f);
+        transform.rotation = Quaternion.Euler(0f, angles.y, 0f);
+        GetComponentInChildren<Camera>().transform.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
+    }
+
     void Start()
     {
         Cursor.lockState = CursorLockMode.Locked; 

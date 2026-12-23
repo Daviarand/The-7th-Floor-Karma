@@ -12,7 +12,7 @@ public class GameManager : MonoBehaviour
     [Header("UI")]
     public StoryPanel storyPanel;
     public HudView view;
-    public GameObject controlsHUD;
+    public ControlsHint controlsHUD;
     public CanvasGroup hud;
     public CanvasGroup canvasTransition;
     public ScreenFlash hurtFlash;
@@ -23,6 +23,7 @@ public class GameManager : MonoBehaviour
     public PlayerMovement playerScript;
     public CameraShake cameraShake;
     public Jumpscare jumpscare;
+    public AngelGrab grab;
 
     [Header("Suara")]
     public AudioSource sfxSource;
@@ -42,7 +43,6 @@ public class GameManager : MonoBehaviour
     public float elevatorDuration = 4f;
     public float bellDuration = 1.5f;
     public float fadeDuration = 2f;
-    public float controlsDuration = 10f;
     [Tooltip("Layar hitam sesudah jumpscare")] public float blackAfterJumpscare = 1.4f;
     public string outroScene = "OutroCutscene";
 
@@ -81,8 +81,9 @@ public class GameManager : MonoBehaviour
 
     RunState run;
     BlackoutDirector blackout;
-    bool chaseExplained, blackoutExplained, coinExplained, throwExplained;
+    bool chaseExplained, grabExplained, blackoutExplained, coinExplained, throwExplained;
     float nextChaseSting;
+    Coroutine grabbing;
 
     /// <summary>false selama layar tertutup transisi lift.</summary>
     public bool CanPause { get; private set; }
@@ -155,12 +156,10 @@ public class GameManager : MonoBehaviour
         CanPause = true;
         playerScript.Frozen = false;
         angel.BeginHunt();
-        controlsHUD.SetActive(true);
+        controlsHUD.Show(RunSession.Attempt == 0 && LoopCount == 0);
         NotificationUI.Instance.Show("Cari 3 kunci untuk membuka lift", 5f);
         if (RunSession.Attempt > 0) NotificationUI.Instance.Show("Letak kunci berubah", 4f);
         storyPanel.Play(RunSession.RepeatingLoop ? retryLines : LoopCount == 0 ? introLoop0 : LoopCount == 1 ? introLoop1 : introLoop2);
-        yield return new WaitForSeconds(controlsDuration);
-        controlsHUD.SetActive(false);
     }
 
     IEnumerator Fade(float from, float to)
@@ -248,13 +247,46 @@ public class GameManager : MonoBehaviour
         hurtFlash.Flash();
         if (lives <= 0) return;
         PlaySfx(sfxTerluka);
-        cameraShake.Shake(0.5f, 0.12f);
-        NotificationUI.Instance.ShowNow($"Nyawa tersisa: {lives}");
-        angel.Relocate(FloorBuilder.Instance.FarPointFrom(cameraShake.transform.position));
+        PlaySfx(sfxKetahuan);
+        cameraShake.Shake(0.6f, 0.08f);
+        var eye = cameraShake.transform;
+        var toAngel = angel.transform.position - eye.position;
+        toAngel.y = 0f;
+        bool behind = Vector3.Angle(Vector3.ProjectOnPlane(eye.forward, Vector3.up), toAngel) > 90f;
+        NotificationUI.Instance.ShowNow($"{(behind ? "Ia menangkapmu dari belakang" : "Ia menangkapmu")}. Nyawa tersisa: {lives}", 4f);
+        if (!grabExplained)
+        {
+            grabExplained = true;
+            NotificationUI.Instance.Show("Tepi layar memerah dari arah ia mendekat. Menolehlah!", 5f);
+        }
+        if (grabbing != null)
+        {
+            StopCoroutine(grabbing);
+            grab.Abort(canvasTransition);
+        }
+        grabbing = StartCoroutine(Grabbed());
+    }
+
+    IEnumerator Grabbed()
+    {
+        var hands = playerScript.GetComponent<PlayerInteractor>();
+        playerScript.Frozen = true;
+        CanPause = hands.enabled = false;
+        NotificationUI.Instance.SetPrompt("");
+        yield return grab.Play(angel, playerScript, canvasTransition, () =>
+        {
+            angel.Relocate(FloorBuilder.Instance.FarPointFrom(cameraShake.transform.position));
+            angel.BeginHunt();
+            playerScript.Frozen = false;
+            CanPause = hands.enabled = true;
+        });
+        grabbing = null;
     }
 
     void OnDied()
     {
+        if (grabbing != null) StopCoroutine(grabbing);
+        grab.Abort(canvasTransition);
         playerScript.Frozen = true;
         CanPause = false;
         angel.StopHunt();

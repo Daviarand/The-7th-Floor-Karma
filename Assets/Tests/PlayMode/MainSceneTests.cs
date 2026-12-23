@@ -150,6 +150,51 @@ public class MainSceneTests
     }
 
     [UnityTest]
+    public IEnumerator TertangkapMemperlihatkanAngelLaluIaMenjauh()
+    {
+        RunSession.NewGame(24);
+        yield return Muat();
+        yield return TungguTiba();
+        var pemain = Object.FindFirstObjectByType<PlayerMovement>();
+        var kamera = Camera.main;
+        AngelAI.Instance.Relocate(FloorBuilder.Instance.NearestWalkable(pemain.transform.position - pemain.transform.forward * 1.2f));
+        yield return Tunggu(() => RunSession.Current.Lives == 2, 5f, "tidak tertangkap");
+        StringAssert.Contains("menangkapmu", NotificationUI.Instance.messageText.text);
+        var adegan = kamera.GetComponent<AngelGrab>();
+        Assert.IsTrue(adegan.Playing);
+        Assert.IsTrue(pemain.Frozen);
+        yield return new WaitForSeconds(0.5f);
+        var angel = AngelAI.Instance.transform;
+        var wajah = kamera.WorldToViewportPoint(angel.position + angel.rotation * kamera.GetComponent<Jumpscare>().attackHead);
+        Assert.That(wajah.z, Is.InRange(0.7f, 2f), "Angel tidak di depan mata");
+        Assert.That(wajah.x, Is.InRange(0.4f, 0.6f));
+        Assert.That(wajah.y, Is.InRange(0.4f, 0.6f));
+        yield return Tunggu(() => !adegan.Playing, 5f, "adegan tidak selesai");
+        yield return new WaitForSeconds(0.7f);
+        Assert.IsFalse(pemain.Frozen);
+        Assert.IsTrue(pemain.GetComponent<PlayerInteractor>().enabled);
+        Assert.Greater(AngelAI.Instance.DistanceToPlayer, 9f);
+        Assert.AreEqual(0f, GameObject.Find("CanvasTransition").GetComponentInChildren<CanvasGroup>().alpha, "layar tetap gelap");
+        Assert.AreEqual(2, RunSession.Current.Lives);
+    }
+
+    [UnityTest]
+    public IEnumerator PetunjukTombolMengecilTetapiTidakHilang()
+    {
+        RunSession.NewGame(25);
+        yield return Muat();
+        yield return TungguTiba();
+        var daftar = Object.FindFirstObjectByType<ControlsHint>();
+        Assert.Greater(daftar.transform.localScale.x, 0.95f);
+        AngelAI.Instance.StopHunt();
+        Time.timeScale = 10f;
+        yield return new WaitForSeconds(13f);
+        Assert.IsTrue(daftar.gameObject.activeInHierarchy);
+        Assert.AreEqual(daftar.smallScale, daftar.transform.localScale.x, 0.01f);
+        Assert.Greater(daftar.GetComponent<CanvasGroup>().alpha, 0.4f);
+    }
+
+    [UnityTest]
     public IEnumerator CeritaAwalMenyebutTigaLubangKunci()
     {
         RunSession.NewGame(19);

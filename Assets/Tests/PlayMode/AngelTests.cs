@@ -143,6 +143,27 @@ public class AngelTests : AngelTestBase
     }
 
     [UnityTest]
+    public IEnumerator TandaBahayaHanyaSaatIaMendekatTanpaTerlihat()
+    {
+        yield return Siapkan();
+        var (p, arah) = Lurus(3);
+        Letakkan(p + arah * 5, -arah, p, arah);
+        angel.BeginHunt();
+        yield return new WaitForSeconds(0.2f);
+        Assert.AreEqual(0f, angel.Threat, "sedang ditatap");
+        interactor.transform.rotation = Quaternion.LookRotation(-arah);
+        yield return new WaitForSeconds(0.1f);
+        Assert.Greater(angel.Threat, 0.3f);
+        Assert.Greater(Mathf.Abs(angel.ThreatAngle), 150f, "datang dari belakang");
+        interactor.transform.rotation = Quaternion.LookRotation(Vector3.Cross(Vector3.up, arah));
+        yield return null;
+        yield return null;
+        Assert.That(angel.ThreatAngle, Is.InRange(-120f, -60f), "datang dari kiri");
+        angel.StopHunt();
+        Assert.AreEqual(0f, angel.Threat);
+    }
+
+    [UnityTest]
     public IEnumerator MenyentuhPemainYangBerpaling()
     {
         yield return Siapkan();

@@ -231,6 +231,7 @@ public static partial class Floor7Setup
         var cam = player.GetComponentInChildren<Camera>();
         SetupLook(cam);
         game.jumpscare = SetupJumpscare(cam, game.angel);
+        game.grab = Ensure<AngelGrab>(cam.gameObject);
         game.hud = Ensure<CanvasGroup>(canvas.gameObject);
         game.sfxKoin = Clip("Koin.wav");
         game.sfxKunci = Clip("Kunci.wav");

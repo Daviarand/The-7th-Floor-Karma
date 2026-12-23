@@ -76,6 +76,28 @@ public class FotoGameplay
     }
 
     [UnityTest]
+    public IEnumerator Bahaya()
+    {
+        RunSession.NewGame(3);
+        yield return SceneManager.LoadSceneAsync("MainScene");
+        yield return new WaitForSeconds(9f);
+        AngelAI.Instance.StopHunt();
+        yield return new WaitForSeconds(12f);
+        Foto("game-18-tombol-kecil");
+        var pemain = GameObject.FindGameObjectWithTag("Player").transform;
+        var lantai = FloorBuilder.Instance;
+        // Menghadap dinding, Angel datang dari samping kiri belakang.
+        AngelAI.Instance.Relocate(lantai.NearestWalkable(pemain.position + pemain.forward * 5f));
+        pemain.Rotate(0, 125f, 0);
+        AngelAI.Instance.BeginHunt();
+        yield return new WaitForSeconds(0.5f);
+        Foto("game-19-bahaya");
+        for (float t = 0; t < 8f && RunSession.Current.Lives == 3; t += Time.deltaTime) yield return null;
+        yield return new WaitForSeconds(0.6f);
+        Foto("game-20-tertangkap");
+    }
+
+    [UnityTest]
     public IEnumerator Ambil()
     {
         RunSession.NewGame(3);
