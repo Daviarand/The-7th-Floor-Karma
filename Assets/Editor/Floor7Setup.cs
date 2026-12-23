@@ -80,7 +80,8 @@ public static partial class Floor7Setup
         Directory.CreateDirectory(PrefabDir);
         Directory.CreateDirectory(MaterialDir);
         AssetDatabase.Refresh();
-        EnsureMapLayer();
+        EnsureLayer(MapLayer);
+        EnsureLayer(Jumpscare.LayerName);
 
         var wall = SavePart("Dinding", root =>
         {
@@ -129,7 +130,7 @@ public static partial class Floor7Setup
             root.gameObject.AddComponent<LightDistanceCuller>();
             var b = root.gameObject.AddComponent<FloorBuilder>();
             root.gameObject.AddComponent<LampEffects>();
-            root.gameObject.AddComponent<CurseDirector>();
+            root.gameObject.AddComponent<CurseDirector>().grade = DungeonVolume(root);
             var ambience = root.gameObject.AddComponent<Ambience>();
             ambience.stages = new[]
             {
@@ -157,17 +158,17 @@ public static partial class Floor7Setup
 
     public const string MapLayer = "Peta";
 
-    /// <summary>Peta HP punya layer sendiri supaya letak kunci tidak ikut terlihat.</summary>
-    static void EnsureMapLayer()
+    /// <summary>Peta HP dan jumpscare punya layer sendiri supaya hanya kameranya yang melihat.</summary>
+    static void EnsureLayer(string name)
     {
-        if (LayerMask.NameToLayer(MapLayer) >= 0) return;
+        if (LayerMask.NameToLayer(name) >= 0) return;
         var tags = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
         var layers = tags.FindProperty("layers");
         for (int i = 7; i < layers.arraySize; i++)
         {
             var slot = layers.GetArrayElementAtIndex(i);
             if (!string.IsNullOrEmpty(slot.stringValue)) continue;
-            slot.stringValue = MapLayer;
+            slot.stringValue = name;
             tags.ApplyModifiedPropertiesWithoutUndo();
             return;
         }
@@ -273,9 +274,9 @@ public static partial class Floor7Setup
         light.transform.localRotation = Quaternion.Euler(90, 0, 0);
         // Lampu sorot ke bawah: bayangannya jauh lebih murah daripada lampu titik dan tidak menembus dinding.
         light.type = LightType.Spot;
-        light.spotAngle = 160f;
-        light.innerSpotAngle = 80f;
-        light.range = 9f;
+        light.spotAngle = 170f;
+        light.innerSpotAngle = 158f;
+        light.range = 10f;
         light.intensity = 13f;
         light.color = new Color(1f, 0.82f, 0.6f);
         light.shadows = LightShadows.Soft;

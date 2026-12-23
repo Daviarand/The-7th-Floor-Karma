@@ -123,6 +123,16 @@ public class FotoGameplay
         RunSession.Current.LoseLife(Time.time);
         yield return null;
         Foto("game-7-terluka");
+
+        Lihat(pemain, p, p + depan * 3f + Vector3.up * 1.3f);
+        RunSession.Current.LoseLife(Time.time + 100);
+        RunSession.Current.LoseLife(Time.time + 200);
+        var adegan = Camera.main.GetComponent<Jumpscare>();
+        yield return new WaitForSecondsRealtime(1.1f);
+        Foto("game-13-menangis");
+        while (!adegan.Attacking) yield return null;
+        yield return new WaitForSecondsRealtime(0.5f);
+        Foto("game-14-menerkam");
         Assert.Pass();
     }
 }

@@ -15,7 +15,7 @@ public class GameManager : MonoBehaviour
     public TMP_Text textKarma;
     public TMP_Text textHealth;
     public GameObject controlsHUD;
-    public GameObject jumpscarePanel;
+    public CanvasGroup hud;
     public CanvasGroup canvasTransition;
     public ScreenFlash hurtFlash;
 
@@ -24,6 +24,7 @@ public class GameManager : MonoBehaviour
     public AngelAI angel;
     public PlayerMovement playerScript;
     public CameraShake cameraShake;
+    public Jumpscare jumpscare;
 
     [Header("Suara")]
     public AudioSource sfxSource;
@@ -44,7 +45,7 @@ public class GameManager : MonoBehaviour
     public float bellDuration = 1.5f;
     public float fadeDuration = 2f;
     public float controlsDuration = 10f;
-    public float jumpscareDuration = 5f;
+    [Tooltip("Layar hitam sesudah jumpscare")] public float blackAfterJumpscare = 1.4f;
     public string outroScene = "OutroCutscene";
 
     [Header("Cerita")]
@@ -125,7 +126,6 @@ public class GameManager : MonoBehaviour
             bgmSource.loop = true;
             bgmSource.Play();
         }
-        jumpscarePanel.SetActive(false);
         ShowCoins(0);
         textHealth.text = $"NYAWA: {run.Lives}";
         NotificationUI.Instance.SetObjective("Cari 3 kunci untuk membuka lift");
@@ -253,15 +253,20 @@ public class GameManager : MonoBehaviour
     void OnDied()
     {
         playerScript.Frozen = true;
-        jumpscarePanel.SetActive(true);
-        if (sfxSource != null && jumpscareSound != null) sfxSource.PlayOneShot(jumpscareSound, volumeJumpscare);
+        CanPause = false;
+        angel.StopHunt();
         if (bgmSource != null) bgmSource.Stop();
-        StartCoroutine(RetryAfter(jumpscareDuration));
+        hud.alpha = 0f;
+        StartCoroutine(DieAndRetry());
     }
 
-    IEnumerator RetryAfter(float seconds)
+    IEnumerator DieAndRetry()
     {
-        yield return new WaitForSecondsRealtime(seconds);
+        yield return jumpscare.Play(angel.visual, () =>
+        {
+            if (sfxSource != null && jumpscareSound != null) sfxSource.PlayOneShot(jumpscareSound, volumeJumpscare);
+        });
+        yield return new WaitForSecondsRealtime(blackAfterJumpscare);
         RunSession.Retry();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }

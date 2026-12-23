@@ -1,3 +1,4 @@
+using System.Linq;
 using System.IO;
 using SeventhFloor;
 using UnityEditor;
@@ -16,7 +17,7 @@ public static class Floor7Preview
         Directory.CreateDirectory(OutputDir);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.07f, 0.066f, 0.062f);
+        RenderSettings.ambientLight = new Color(0.125f, 0.118f, 0.11f);
         RenderSettings.reflectionIntensity = 0.06f;
 
         var cam = new GameObject("Kamera Foto").AddComponent<Camera>();
@@ -35,7 +36,7 @@ public static class Floor7Preview
             cam.farClipPlane = 100;
             cam.transform.SetPositionAndRotation(new Vector3(0, 50, 0), Quaternion.Euler(90, 0, 0));
             Shoot(cam, $"denah-{seed}", 1000, 1000);
-            RenderSettings.ambientLight = new Color(0.07f, 0.066f, 0.062f);
+            RenderSettings.ambientLight = new Color(0.125f, 0.118f, 0.11f);
 
             if (seed == 1)
             {
@@ -91,6 +92,52 @@ public static class Floor7Preview
             Shoot(cam, $"kutukan-pintu-{stage}", 960, 540);
         }
         Shader.SetGlobalFloat("_F7Curse", 0f);
+    }
+
+    public static void SetupAndAngel()
+    {
+        AssetDatabase.Refresh();
+        Floor7Setup.SetupMainScene();
+        Angel();
+    }
+
+    /// <summary>Ketiga pose Angel, badan penuh dan wajah.</summary>
+    public static void Angel()
+    {
+        Directory.CreateDirectory(OutputDir);
+        EditorSceneManager.OpenScene("Assets/Scenes/MainScene.unity");
+        var angel = Object.FindFirstObjectByType<AngelAI>();
+        foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+            if (root != angel.gameObject) root.SetActive(false);
+        angel.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        var cam = new GameObject("Kamera Foto").AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.03f, 0.03f, 0.035f);
+        cam.nearClipPlane = 0.03f;
+        var key = new GameObject("Lampu").AddComponent<Light>();
+        key.type = LightType.Spot;
+        key.range = 8;
+        key.spotAngle = 80;
+        key.intensity = 14;
+        key.shadows = LightShadows.Soft;
+        foreach (var pose in new[] { "idle", "point", "attack" })
+        {
+            angel.visual.GantiPose(pose);
+            cam.fieldOfView = 50;
+            PlaceAndLook(cam, new Vector3(0.7f, 1.5f, 2.6f), new Vector3(0, 1.1f, 0));
+            key.transform.position = new Vector3(-1.2f, 2.6f, 2f);
+            key.transform.LookAt(new Vector3(0, 1.2f, 0));
+            Shoot(cam, $"angel-{pose}-badan", 600, 700);
+            var skin = angel.GetComponentsInChildren<SkinnedMeshRenderer>().First();
+            var baked = new Mesh();
+            skin.BakeMesh(baked, true);
+            var top = baked.vertices.Select(v => skin.transform.TransformPoint(v)).Where(v => v.y > 1.8f && Mathf.Abs(v.x) < 0.12f && v.z > -0.12f).ToArray();
+            var head = new Vector3(top.Average(v => v.x), 1.92f, top.Average(v => v.z));
+            Debug.Log($"Floor7 pose {pose} kepala {head} depan {top.Max(v => v.z):F2} bahan {string.Join(",", skin.sharedMaterials.Select(m => m.name))}");
+            cam.fieldOfView = 40;
+            PlaceAndLook(cam, head + new Vector3(0.1f, 0, 0.9f), head);
+            Shoot(cam, $"angel-{pose}-wajah", 700, 700);
+        }
     }
 
     static void PlaceAndLook(Camera cam, Vector3 position, Vector3 target)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SeventhFloor
 {
@@ -18,6 +19,7 @@ namespace SeventhFloor
         static readonly int CracksId = Shader.PropertyToID("_F7Cracks");
 
         public float transitionSeconds = 3f;
+        [Tooltip("Pasca-proses dungeon; bobotnya mengikuti sebaran batu")] public Volume grade;
 
         LampEffects lamps;
         RunState run;
@@ -96,6 +98,10 @@ namespace SeventhFloor
             Show();
         }
 
-        void Show() => Shader.SetGlobalFloat(CurseId, Level);
+        void Show()
+        {
+            Shader.SetGlobalFloat(CurseId, Level);
+            if (grade != null) grade.weight = Level;
+        }
     }
 }

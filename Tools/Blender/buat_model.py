@@ -307,5 +307,25 @@ def lift():
         for x in (-.2, 0, .2): p.append(box('alur', 'logam', (x, f*.027, h/2 + .01), (.15, .008, h - .24), .003))
     join('Daun Lift', p); export('daun_lift')
 
+def buku():
+    # deretan buku untuk rak, menghadap -Y
+    rng = random.Random(9); p = []; x = -.3
+    while x < .3:
+        w, h, d = rng.uniform(.018, .05), rng.uniform(.17, .25), rng.uniform(.13, .17); tilt = rng.choice((0, 0, 0, 0, .12))
+        p.append(box('buku', rng.choice(('buku_a', 'buku_b', 'buku_c')), (x + w/2, 0, h/2), (w, d, h), .003, Matrix.Rotation(tilt, 3, 'Y'))); x += w + .002 + tilt*.18
+    join('Buku', p); export('buku')
+
+def bingkai():
+    # foto keluarga; bidang 'foto' memakai UV 0-1
+    w, h = .5, .62; p = []
+    for s in (-1, 1):
+        p.append(box('b', 'kayu', (s*(w/2 - .02), 0, h/2), (.045, .035, h), .008)); p.append(box('b', 'kayu', (0, 0, h/2 + s*(h/2 - .02)), (w - .04, .035, .045), .008))
+    p.append(box('punggung', 'gelap', (0, .008, h/2), (w - .04, .01, h - .04)))
+    join('Bingkai', p)
+    me = bpy.data.meshes.new('Foto'); a, b = w/2 - .04, h/2 - .04
+    me.from_pydata([(-a, 0, h/2 - b), (a, 0, h/2 - b), (a, 0, h/2 + b), (-a, 0, h/2 + b)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new()
+    for l, c in zip(uv.data, ((0, 0), (1, 0), (1, 1), (0, 1))): l.uv = c
+    me.materials.append(material('foto')); o = bpy.data.objects.new('Foto', me); bpy.context.collection.objects.link(o); export('bingkai')
+
 reset()
-for f in (loker, lemari, pintu, kulkas, wastafel_dapur, wastafel, kloset, bak_mandi, kasur, lampu, puing, rantai, lift): f()
+for f in (loker, lemari, pintu, kulkas, wastafel_dapur, wastafel, kloset, bak_mandi, kasur, lampu, puing, rantai, lift, buku, bingkai): f()

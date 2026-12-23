@@ -77,6 +77,39 @@ public class MainSceneTests
     }
 
     [UnityTest]
+    public IEnumerator JumpscareTerlihatDariDalamLokerSaatGelap()
+    {
+        RunSession.NewGame(22);
+        yield return Muat();
+        yield return TungguTiba();
+        var lama = RunSession.Current;
+        PlayerHiding.Instance.Enter(Locker.All.First());
+        yield return new WaitForSeconds(1f);
+        FloorBuilder.Instance.GetComponent<LampEffects>().Dark = true;
+        for (int i = 0; i < 3; i++) lama.LoseLife(1000 + i * 10);
+        var adegan = Camera.main.GetComponent<Jumpscare>();
+        Assert.IsTrue(adegan.Playing);
+        yield return Tunggu(() => adegan.Attacking, 6f, "Angel tidak menerkam");
+        yield return new WaitForSecondsRealtime(0.4f);
+        Assert.IsTrue(adegan.GetComponentInChildren<DoctorVisual>().visualAttack.activeInHierarchy);
+        Assert.AreEqual(0f, GameObject.Find("Canvas").GetComponent<CanvasGroup>().alpha, "HUD menutupi wajahnya");
+
+        var kamera = Camera.main;
+        var rt = new RenderTexture(160, 90, 24);
+        kamera.targetTexture = rt;
+        kamera.Render();
+        RenderTexture.active = rt;
+        var foto = new Texture2D(160, 90, TextureFormat.RGB24, false);
+        foto.ReadPixels(new Rect(0, 0, 160, 90), 0, 0);
+        RenderTexture.active = null;
+        kamera.targetTexture = null;
+        float terang = foto.GetPixels(50, 15, 60, 60).Average(c => c.grayscale);
+        Assert.Greater(terang, 0.08f, "wajah Angel tidak terlihat");
+        Assert.Less(terang, 0.75f, "wajah Angel terlalu putih");
+        yield return Tunggu(() => RunSession.Current != lama, 8f, "putaran tidak diulang");
+    }
+
+    [UnityTest]
     public IEnumerator UlangDariPauseMengacakKunciDanWaktuNormal()
     {
         RunSession.NewGame(13);

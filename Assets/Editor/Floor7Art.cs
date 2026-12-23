@@ -18,7 +18,7 @@ public class Floor7Art : AssetPostprocessor
         string name = Path.GetFileNameWithoutExtension(assetPath);
         if (name.EndsWith("normal")) t.textureType = TextureImporterType.NormalMap;
         else if (name.EndsWith("mask") || name.EndsWith("noise")) t.sRGBTexture = false;
-        t.maxTextureSize = assetPath.Contains("/Surfaces/") ? 2048 : 1024;
+        t.maxTextureSize = assetPath.Contains("/Surfaces/") || assetPath.Contains("/Angel/") ? 2048 : 1024;
         t.anisoLevel = 4;
         t.wrapMode = TextureWrapMode.Repeat;
     }
@@ -77,6 +77,18 @@ public class Floor7Art : AssetPostprocessor
         mat.SetFloat("_WorldUV", world ? 1 : 0);
         if (world) mat.EnableKeyword("_WORLD_UV"); else mat.DisableKeyword("_WORLD_UV");
         if (stone != null) SetStone(mat, stone, stone.StartsWith("cobble") ? new Color(0.45f, 0.46f, 0.48f) : new Color(0.62f, 0.62f, 0.63f), stone.StartsWith("cobble") ? 0.45f : 0.4f);
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    /// <summary>Batu Angel. Ia sudah menjadi batu, jadi kutukan tidak mengubahnya lagi.</summary>
+    public static Material AngelStone(string part)
+    {
+        string dir = $"{Root}/Angel/{part}";
+        var mat = Curse($"{MaterialDir}/Angel{char.ToUpper(part[0])}{part.Substring(1)}.mat", dir + "_warna.jpg", dir + "_normal.jpg", dir + "_mask.jpg");
+        mat.SetFloat("_CurseMax", 0f);
+        mat.SetFloat("_Metallic", 0f);
+        mat.SetFloat("_BumpScale", 1.2f);
         EditorUtility.SetDirty(mat);
         return mat;
     }

@@ -45,7 +45,7 @@ public static partial class Floor7Setup
         floor.GetComponent<FloorBuilder>().buildOnAwake = true;
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.07f, 0.066f, 0.062f);
+        RenderSettings.ambientLight = new Color(0.125f, 0.118f, 0.11f);
         // Langit bawaan tidak boleh memantul di lantai dalam ruangan.
         RenderSettings.reflectionIntensity = 0.06f;
 
@@ -137,6 +137,9 @@ public static partial class Floor7Setup
         var body = ai.visual.transform;
         body.localScale *= 2.1f / top;
         body.localPosition *= 2.1f / top;
+
+        var stone = new[] { Floor7Art.AngelStone("badan"), Floor7Art.AngelStone("wajah"), Floor7Art.AngelStone("sayap") };
+        foreach (var r in angel.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.sharedMaterials = stone;
     }
 
     static Mesh ArrowMesh()
@@ -197,7 +200,7 @@ public static partial class Floor7Setup
         var old = canvas.Find("Pesan Permainan");
         if (old != null) Object.DestroyImmediate(old.gameObject);
         var root = Rect("Pesan Permainan", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        // Paling belakang supaya tidak menutupi menu pause dan jumpscare.
+        // Paling belakang supaya tidak menutupi menu pause.
         root.SetSiblingIndex(0);
 
         var font = Find(canvas, "ControlHUD").GetComponent<TMP_Text>().font;
@@ -274,6 +277,13 @@ public static partial class Floor7Setup
         game.angel = Object.FindFirstObjectByType<AngelAI>();
         game.phoneScript = Object.FindFirstObjectByType<PhoneController>();
         game.cameraShake = player.GetComponentInChildren<CameraShake>();
+        var cam = player.GetComponentInChildren<Camera>();
+        SetupLook(cam);
+        game.jumpscare = SetupJumpscare(cam, game.angel);
+        game.hud = Ensure<CanvasGroup>(canvas.gameObject);
+        // Gambar jumpscare lama digantikan adegan 3D.
+        var oldScare = canvas.Find("JumpscarePanel");
+        if (oldScare != null) Object.DestroyImmediate(oldScare.gameObject);
         game.sfxKoin = Clip("Koin.wav");
         game.sfxKunci = Clip("Kunci.wav");
         game.sfxGempa = Clip("Gempa.wav");
