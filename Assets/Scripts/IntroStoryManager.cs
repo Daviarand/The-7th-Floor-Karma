@@ -112,10 +112,7 @@ public class IntroStoryManager : MonoBehaviour
     public float jedaPerBaris = 2f; 
 
     [TextArea(5, 10)]
-    public string kalimatIntro; 
-
-    // --- TAMBAHAN BARU ---
-    private bool isSkipping = false; 
+    public string kalimatIntro;
 
     void Start()
     {
@@ -125,17 +122,6 @@ public class IntroStoryManager : MonoBehaviour
 
         if (videoPlayer != null)
             videoPlayer.loopPointReached += OnVideoFinished;
-    }
-
-    // --- TAMBAHAN BARU: CEK INPUT SETIAP FRAME ---
-    void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Space) && !isSkipping)
-        {
-            isSkipping = true;
-            StopAllCoroutines(); // Hentikan pengetikan yang sedang berjalan
-            SceneManager.LoadScene(sceneTujuan);
-        }
     }
 
     void OnVideoFinished(VideoPlayer vp)
@@ -178,7 +164,6 @@ public class IntroStoryManager : MonoBehaviour
             yield return null;
         }
 
-        // --- TAMBAHAN: CEK APAKAH SUDAH SKIP SEBELUM LOAD ---
-        if (!isSkipping) SceneManager.LoadScene(sceneTujuan);
+        SceneManager.LoadScene(sceneTujuan);
     }
 }

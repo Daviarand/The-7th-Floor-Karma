@@ -24,6 +24,7 @@ Kamu punya 3 nyawa. Jika habis, lantai yang sama diulang dengan letak kunci baru
 | F | Senter (baterainya terbatas) |
 | G | Tahan untuk membidik, lepas untuk melempar koin; klik kanan untuk batal |
 | M | Buka atau tutup peta HP |
+| Spasi | Lewati cutscene |
 | Esc | Jeda dan pengaturan (volume, kepekaan mouse) |
 
 ## Menjalankan project

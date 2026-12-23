@@ -30,8 +30,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4749796379125864732}
-  - {fileID: 6187759701826962996}
+  - {fileID: 2421125701265401179}
+  - {fileID: 97236410659556749}
   m_Father: {fileID: 5940437792846010844}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2118543067710882056
@@ -83,7 +83,7 @@ Transform:
   m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1862365015583895822}
+  - {fileID: 1846939527841133046}
   m_Father: {fileID: 3355229620459487348}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1084430588923789951
@@ -115,9 +115,9 @@ Transform:
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1862365015583895822}
+  m_Father: {fileID: 1846939527841133046}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1742426655993525034
+--- !u!1 &1090484939734056933
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -125,8 +125,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4749796379125864732}
-  - component: {fileID: 2156685041066149399}
+  - component: {fileID: 8744051646407184265}
   m_Layer: 0
   m_Name: vintage_suitcase#_01
   m_TagString: Untagged
@@ -134,42 +133,22 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4749796379125864732
+--- !u!4 &8744051646407184265
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1742426655993525034}
+  m_GameObject: {fileID: 1090484939734056933}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.3, y: 0.26975492, z: 0.3}
-  m_LocalScale: {x: 0.65909374, y: 0.53950983, z: 0.22721681}
+  m_LocalPosition: {x: -0.3, y: 0, z: 0.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6590307012924400924}
+  m_Children:
+  - {fileID: 1074034200109103976}
+  m_Father: {fileID: 5940437792846010844}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &2156685041066149399
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1742426655993525034}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1750761143563831736
 GameObject:
   m_ObjectHideFlags: 0
@@ -329,7 +308,7 @@ Transform:
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1862365015583895822}
+  m_Father: {fileID: 1846939527841133046}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5427906682444532047
 MeshFilter:
@@ -516,6 +495,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 97236410659556749}
+  - component: {fileID: 2893287456429842582}
   m_Layer: 0
   m_Name: wicker_basket_02
   m_TagString: Untagged
@@ -532,13 +512,33 @@ Transform:
   m_GameObject: {fileID: 3569469919767174930}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.5, y: 0, z: 0.34}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.5, y: 0.14179897, z: 0.34}
+  m_LocalScale: {x: 0.48706463, y: 0.28359795, z: 0.3518746}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5808961225674101750}
-  m_Father: {fileID: 5940437792846010844}
+  m_Children: []
+  m_Father: {fileID: 6590307012924400924}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &2893287456429842582
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3569469919767174930}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &3636543015253534100
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,7 +569,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 235109185025117677}
-  m_Father: {fileID: 2421125701265401179}
+  m_Father: {fileID: 8744051646407184265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4240296634294179220
 GameObject:
@@ -691,7 +691,7 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5170523092936850346
+--- !u!1 &4930374617282497608
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -699,51 +699,31 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6187759701826962996}
-  - component: {fileID: 7118626818482643732}
+  - component: {fileID: 1846939527841133046}
   m_Layer: 0
-  m_Name: wicker_basket_02
+  m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6187759701826962996
+--- !u!4 &1846939527841133046
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5170523092936850346}
+  m_GameObject: {fileID: 4930374617282497608}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.5, y: 0.14179897, z: 0.34}
-  m_LocalScale: {x: 0.48706463, y: 0.28359795, z: 0.3518746}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6590307012924400924}
+  m_Children:
+  - {fileID: 1774633648233417957}
+  - {fileID: 1965993152084036776}
+  m_Father: {fileID: 1375589267921113445}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &7118626818482643732
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5170523092936850346}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5755328319049038790
 GameObject:
   m_ObjectHideFlags: 0
@@ -978,8 +958,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6590307012924400924}
-  - {fileID: 2421125701265401179}
-  - {fileID: 97236410659556749}
+  - {fileID: 8744051646407184265}
+  - {fileID: 2937819804304523357}
   - {fileID: 3355229620459487348}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -998,7 +978,7 @@ MonoBehaviour:
   width: 1.4870647
   depth: 0.5159373
   height: 0.8096055
---- !u!1 &7999998748424659972
+--- !u!1 &7425132765894981690
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1006,30 +986,29 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1862365015583895822}
+  - component: {fileID: 2937819804304523357}
   m_Layer: 0
-  m_Name: Model
+  m_Name: wicker_basket_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1862365015583895822
+--- !u!4 &2937819804304523357
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7999998748424659972}
+  m_GameObject: {fileID: 7425132765894981690}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.5, y: 0, z: 0.34}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1774633648233417957}
-  - {fileID: 1965993152084036776}
-  m_Father: {fileID: 1375589267921113445}
+  - {fileID: 5808961225674101750}
+  m_Father: {fileID: 5940437792846010844}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8761056983540937459
 GameObject:
@@ -1040,6 +1019,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2421125701265401179}
+  - component: {fileID: 7612466562065419905}
   m_Layer: 0
   m_Name: vintage_suitcase#_01
   m_TagString: Untagged
@@ -1056,20 +1036,40 @@ Transform:
   m_GameObject: {fileID: 8761056983540937459}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.3, y: 0, z: 0.3}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0.3, y: 0.26975492, z: 0.3}
+  m_LocalScale: {x: 0.65909374, y: 0.53950983, z: 0.22721681}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1074034200109103976}
-  m_Father: {fileID: 5940437792846010844}
+  m_Children: []
+  m_Father: {fileID: 6590307012924400924}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7612466562065419905
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8761056983540937459}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &7991695235687599841
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 97236410659556749}
+    m_TransformParent: {fileID: 2937819804304523357}
     m_Modifications:
     - target: {fileID: 4500687075796180247, guid: 90bc371a2e65ada4b90ceec65cd72828, type: 3}
       propertyPath: m_LocalScale.x

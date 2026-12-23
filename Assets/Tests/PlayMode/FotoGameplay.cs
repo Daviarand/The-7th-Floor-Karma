@@ -55,6 +55,11 @@ public class FotoGameplay
         menu.SendMessage("BukaSettings");
         yield return null;
         Foto("menu-2-pengaturan");
+        yield return SceneManager.LoadSceneAsync("IntroCutscene");
+        // Di game UI selalu di atas video; di foto ini UI ikut kamera, jadi videonya dipindah ke belakang.
+        Object.FindFirstObjectByType<UnityEngine.Video.VideoPlayer>().renderMode = UnityEngine.Video.VideoRenderMode.CameraFarPlane;
+        yield return new WaitForSeconds(4f);
+        Foto("menu-6-intro");
         RunSession.NewGame(3);
         yield return SceneManager.LoadSceneAsync("MainScene");
         yield return new WaitForSeconds(9f);

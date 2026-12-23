@@ -406,10 +406,36 @@ public static partial class Floor7Setup
                 PrefabUtility.RecordPrefabInstancePropertyModifications(t);
                 EditorUtility.SetDirty(t);
             }
+            SetupSkip();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
         Debug.Log("Floor7: menu dan cutscene siap.");
+    }
+
+    /// <summary>Petunjuk "Spasi: Lewati" di pojok kanan bawah, di atas layar hitam sekalipun.</summary>
+    static void SetupSkip()
+    {
+        const string name = "Lewati Cutscene";
+        var old = GameObject.Find(name);
+        if (old != null) Object.DestroyImmediate(old);
+        var root = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
+        var canvas = root.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 1000;
+        ScaleTo1080(root);
+        var corner = new Vector2(1, 0);
+        var shade = Picture("Alas", root.transform, "bayangan", new Color(0, 0, 0, 0.8f), corner, Vector2.zero, new Vector2(620, 260));
+        shade.rectTransform.pivot = Vector2.one * 0.5f;
+        shade.rectTransform.anchoredPosition = new Vector2(-150, 66);
+        KeyCap("Kotak", root.transform, "Spasi", corner, new Vector2(-146, 48), 84f);
+        Text("Tulisan", root.transform, Sans, 27, Bone, corner, new Vector2(-56, 48), new Vector2(80, 38), TextAlignmentOptions.Right, "Lewati", 1f);
+
+        var skip = root.AddComponent<CutsceneSkip>();
+        skip.hint = root.GetComponent<CanvasGroup>();
+        var intro = Object.FindFirstObjectByType<CutsceneManager>();
+        var outro = Object.FindFirstObjectByType<OutroLoopManager>();
+        UnityEventTools.AddPersistentListener(skip.onSkip, intro != null ? intro.Lewati : (UnityAction)outro.Lewati);
     }
 
     /// <summary>Logam mengilap tampak hitam di ruangan gelap, jadi koin karma sedikit berpendar sendiri.</summary>

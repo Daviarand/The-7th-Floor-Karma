@@ -7,7 +7,7 @@ public class CutsceneManager : MonoBehaviour
     public string namaSceneGameplay = "SampleScene";
     public SceneFader sceneFader; // Masukkan script Fader di sini
 
-    bool sedangPindah = false; // Mencegah spam tombol spasi
+    bool sedangPindah = false; // Mencegah pindah dua kali
 
     void Start()
     {
@@ -17,12 +17,10 @@ public class CutsceneManager : MonoBehaviour
         videoPlayer.loopPointReached += VideoSelesai;
     }
 
-    void Update()
+    // Dipanggil CutsceneSkip.
+    public void Lewati()
     {
-        if ((Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Escape)) && !sedangPindah)
-        {
-            MulaiGameplay();
-        }
+        if (!sedangPindah) MulaiGameplay();
     }
 
     void VideoSelesai(VideoPlayer vp)

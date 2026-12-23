@@ -30,7 +30,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1790883347126667209}
+  - {fileID: 8436652815096272312}
   m_Father: {fileID: 1582087100644949429}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &1996147824564605020
@@ -50,7 +50,7 @@ LODGroup:
   - screenRelativeHeight: 0.028
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 1759533375170001295}
+    - renderer: {fileID: 8477009985107831806}
   m_Enabled: 1
 --- !u!1 &3207943019225155105
 GameObject:
@@ -83,7 +83,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7790760111462258139}
-  - {fileID: 7300632921543695414}
+  - {fileID: 1652063122066037725}
   - {fileID: 9214984079839237491}
   - {fileID: 3205545680616633471}
   - {fileID: 9093506077238248670}
@@ -134,7 +134,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4920253417997102254}
+  - {fileID: 6366964903817942005}
   m_Father: {fileID: 1582087100644949429}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &1363084489290171129
@@ -154,7 +154,7 @@ LODGroup:
   - screenRelativeHeight: 0.035
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 2489860249628543745}
+    - renderer: {fileID: 4510779465857856602}
   m_Enabled: 1
 --- !u!1 &3716826378246464264
 GameObject:
@@ -165,6 +165,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7300632921543695414}
+  - component: {fileID: 2689708372867326209}
   m_Layer: 0
   m_Name: painted_wooden_shelves
   m_TagString: Untagged
@@ -181,13 +182,33 @@ Transform:
   m_GameObject: {fileID: 3716826378246464264}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.21354753}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0.5625362, z: 0.21354753}
+  m_LocalScale: {x: 0.5111157, y: 1.1250724, z: 0.36709505}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3005112520540943897}
-  m_Father: {fileID: 1582087100644949429}
+  m_Children: []
+  m_Father: {fileID: 7790760111462258139}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &2689708372867326209
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716826378246464264}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &6229182341338241531
 GameObject:
   m_ObjectHideFlags: 0
@@ -218,7 +239,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1405610451650213911}
+  - {fileID: 7300632921543695414}
   m_Father: {fileID: 1582087100644949429}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1103316048187376074
@@ -241,6 +262,38 @@ MonoBehaviour:
   m_IgnoreFromBuild: 0
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
+--- !u!1 &6437810969188618051
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1652063122066037725}
+  m_Layer: 0
+  m_Name: painted_wooden_shelves
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1652063122066037725
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6437810969188618051}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0.21354753}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3005112520540943897}
+  m_Father: {fileID: 1582087100644949429}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7628383157930415513
 GameObject:
   m_ObjectHideFlags: 0
@@ -271,7 +324,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1931180347851135403}
+  - {fileID: 3226273057448616591}
   m_Father: {fileID: 1582087100644949429}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &1395302949153909836
@@ -291,62 +344,9 @@ LODGroup:
   - screenRelativeHeight: 0.035
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 8967322740604685937}
+    - renderer: {fileID: 5366246276151440725}
   m_Enabled: 1
---- !u!1 &9064908159090550749
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1405610451650213911}
-  - component: {fileID: 5177934287273909382}
-  m_Layer: 0
-  m_Name: painted_wooden_shelves
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1405610451650213911
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9064908159090550749}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5625362, z: 0.21354753}
-  m_LocalScale: {x: 0.5111157, y: 1.1250724, z: 0.36709505}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 7790760111462258139}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &5177934287273909382
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9064908159090550749}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!1001 &1120863753393157517
+--- !u!1001 &1412541590889614038
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -407,17 +407,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 49daf911f0f3cb14292b66be2915c906, type: 3}
---- !u!23 &2489860249628543745 stripped
+--- !u!23 &4510779465857856602 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 3243674826390748812, guid: 49daf911f0f3cb14292b66be2915c906, type: 3}
-  m_PrefabInstance: {fileID: 1120863753393157517}
+  m_PrefabInstance: {fileID: 1412541590889614038}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &4920253417997102254 stripped
+--- !u!4 &6366964903817942005 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5460152544561092899, guid: 49daf911f0f3cb14292b66be2915c906, type: 3}
-  m_PrefabInstance: {fileID: 1120863753393157517}
+  m_PrefabInstance: {fileID: 1412541590889614038}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1822810364261995175
+--- !u!1001 &3405007559239543171
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -490,17 +490,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ed306a63fcbc9304fb9536fdd4b5766e, type: 3}
---- !u!4 &1931180347851135403 stripped
+--- !u!4 &3226273057448616591 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 254174194132929292, guid: ed306a63fcbc9304fb9536fdd4b5766e, type: 3}
-  m_PrefabInstance: {fileID: 1822810364261995175}
+  m_PrefabInstance: {fileID: 3405007559239543171}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &8967322740604685937 stripped
+--- !u!23 &5366246276151440725 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7294064325776039126, guid: ed306a63fcbc9304fb9536fdd4b5766e, type: 3}
-  m_PrefabInstance: {fileID: 1822810364261995175}
+  m_PrefabInstance: {fileID: 3405007559239543171}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &3378651714640379924
+--- !u!1001 &4840274718648865381
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -561,15 +561,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bd6edd8affad6ae418dbd068be30c1b9, type: 3}
---- !u!23 &1759533375170001295 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 3929530987764267419, guid: bd6edd8affad6ae418dbd068be30c1b9, type: 3}
-  m_PrefabInstance: {fileID: 3378651714640379924}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1790883347126667209 stripped
+--- !u!4 &8436652815096272312 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3907188507386464221, guid: bd6edd8affad6ae418dbd068be30c1b9, type: 3}
-  m_PrefabInstance: {fileID: 3378651714640379924}
+  m_PrefabInstance: {fileID: 4840274718648865381}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &8477009985107831806 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3929530987764267419, guid: bd6edd8affad6ae418dbd068be30c1b9, type: 3}
+  m_PrefabInstance: {fileID: 4840274718648865381}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8928657519961508596
 PrefabInstance:
@@ -577,7 +577,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 7300632921543695414}
+    m_TransformParent: {fileID: 1652063122066037725}
     m_Modifications:
     - target: {fileID: 5934824426712792301, guid: 6130ed4cacf7f2646a56bb8a2491b970, type: 3}
       propertyPath: m_LocalPosition.x

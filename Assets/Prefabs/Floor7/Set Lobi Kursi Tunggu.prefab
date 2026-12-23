@@ -31,9 +31,9 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8626680958483503489}
-  - {fileID: 3263528204432877716}
-  - {fileID: 8799240260761935290}
-  - {fileID: 2945506883233933388}
+  - {fileID: 7865027672047735135}
+  - {fileID: 6745584568067267753}
+  - {fileID: 7147524969278681100}
   - {fileID: 193670198009700801}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -61,6 +61,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2945506883233933388}
+  - component: {fileID: 7694334792238581659}
   m_Layer: 0
   m_Name: side_table_tall_01
   m_TagString: Untagged
@@ -77,11 +78,63 @@ Transform:
   m_GameObject: {fileID: 1178962448512579047}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.27}
+  m_LocalPosition: {x: 0, y: 0.3805758, z: 0.27}
+  m_LocalScale: {x: 0.38398272, y: 0.7611516, z: 0.38398287}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8626680958483503489}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7694334792238581659
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1178962448512579047}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &4522913191233083511
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6745584568067267753}
+  m_Layer: 0
+  m_Name: GreenChair_01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6745584568067267753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4522913191233083511}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.57, y: 0, z: 0.37727505}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4273127167492344502}
+  - {fileID: 96043636285603379}
   m_Father: {fileID: 3727689142073913174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5258618632073936217
@@ -93,6 +146,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3263528204432877716}
+  - component: {fileID: 2700741963058359952}
   m_Layer: 0
   m_Name: GreenChair_01
   m_TagString: Untagged
@@ -109,13 +163,33 @@ Transform:
   m_GameObject: {fileID: 5258618632073936217}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.57, y: 0, z: 0.38700917}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0.57, y: 0.5027932, z: 0.38700917}
+  m_LocalScale: {x: 0.72105837, y: 1.0055864, z: 0.71401834}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3569710844460423927}
-  m_Father: {fileID: 3727689142073913174}
+  m_Children: []
+  m_Father: {fileID: 8626680958483503489}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &2700741963058359952
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5258618632073936217}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5453862055009246043
 GameObject:
   m_ObjectHideFlags: 0
@@ -146,9 +220,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6017363190551081152}
-  - {fileID: 4120203994055844870}
-  - {fileID: 5927143434534994932}
+  - {fileID: 3263528204432877716}
+  - {fileID: 1903864153018052271}
+  - {fileID: 2945506883233933388}
   m_Father: {fileID: 3727689142073913174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7126835526038945826
@@ -171,7 +245,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 0
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!1 &5633453196436911999
+--- !u!1 &5460915143167758707
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -179,8 +253,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6017363190551081152}
-  - component: {fileID: 8372791049331702643}
+  - component: {fileID: 7865027672047735135}
   m_Layer: 0
   m_Name: GreenChair_01
   m_TagString: Untagged
@@ -188,28 +261,93 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6017363190551081152
+--- !u!4 &7865027672047735135
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5633453196436911999}
+  m_GameObject: {fileID: 5460915143167758707}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.57, y: 0.5027932, z: 0.38700917}
-  m_LocalScale: {x: 0.72105837, y: 1.0055864, z: 0.71401834}
+  m_LocalPosition: {x: -0.57, y: 0, z: 0.38700917}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3569710844460423927}
+  m_Father: {fileID: 3727689142073913174}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6103389912689791432
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7147524969278681100}
+  m_Layer: 0
+  m_Name: side_table_tall_01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7147524969278681100
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6103389912689791432}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0.27}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8702835240038925084}
+  m_Father: {fileID: 3727689142073913174}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6233084486357602089
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1903864153018052271}
+  - component: {fileID: 8755873461047110171}
+  m_Layer: 0
+  m_Name: GreenChair_01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1903864153018052271
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6233084486357602089}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.57, y: 0.5027932, z: 0.37727505}
+  m_LocalScale: {x: 0.7019118, y: 1.0055864, z: 0.6945501}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8626680958483503489}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &8372791049331702643
+--- !u!65 &8755873461047110171
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5633453196436911999}
+  m_GameObject: {fileID: 6233084486357602089}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -254,7 +392,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 475595445951185210}
+  - {fileID: 308787956419183784}
   m_Father: {fileID: 3727689142073913174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &6556579692259584782
@@ -274,221 +412,9 @@ LODGroup:
   - screenRelativeHeight: 0.028
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 2778661898030645834}
+    - renderer: {fileID: 2620924341377402840}
   m_Enabled: 1
---- !u!1 &7882666104688095197
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4120203994055844870}
-  - component: {fileID: 2319123842358735303}
-  m_Layer: 0
-  m_Name: GreenChair_01
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4120203994055844870
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7882666104688095197}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.57, y: 0.5027932, z: 0.37727505}
-  m_LocalScale: {x: 0.7019118, y: 1.0055864, z: 0.6945501}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 8626680958483503489}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &2319123842358735303
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7882666104688095197}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &8160148927134689788
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8799240260761935290}
-  m_Layer: 0
-  m_Name: GreenChair_01
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8799240260761935290
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8160148927134689788}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.57, y: 0, z: 0.37727505}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5104373046685853710}
-  m_Father: {fileID: 3727689142073913174}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &9151379997139876303
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5927143434534994932}
-  - component: {fileID: 4298689926984825041}
-  m_Layer: 0
-  m_Name: side_table_tall_01
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5927143434534994932
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9151379997139876303}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.3805758, z: 0.27}
-  m_LocalScale: {x: 0.38398272, y: 0.7611516, z: 0.38398287}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 8626680958483503489}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &4298689926984825041
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9151379997139876303}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!1001 &193570295200896933
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 8799240260761935290}
-    m_Modifications:
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.95
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.95
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.95
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.005058706
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.00050371885
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.043269157
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.9986295
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.05233596
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8822711307960813426, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-      propertyPath: m_Name
-      value: GreenChair_01
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
---- !u!4 &5104373046685853710 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
-  m_PrefabInstance: {fileID: 193570295200896933}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &618267666651795682
+--- !u!1001 &739762013200045424
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -561,23 +487,97 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2bd01c2156b749c4ca968c0b965e53e1, type: 3}
---- !u!4 &475595445951185210 stripped
+--- !u!4 &308787956419183784 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1012501375853335000, guid: 2bd01c2156b749c4ca968c0b965e53e1, type: 3}
-  m_PrefabInstance: {fileID: 618267666651795682}
+  m_PrefabInstance: {fileID: 739762013200045424}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &2778661898030645834 stripped
+--- !u!23 &2620924341377402840 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 3322334280425951912, guid: 2bd01c2156b749c4ca968c0b965e53e1, type: 3}
-  m_PrefabInstance: {fileID: 618267666651795682}
+  m_PrefabInstance: {fileID: 739762013200045424}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1397349987366296586
+--- !u!1001 &4984609817364578712
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 2945506883233933388}
+    m_TransformParent: {fileID: 6745584568067267753}
+    m_Modifications:
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.005058706
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00050371885
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.043269157
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9986295
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.05233596
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8822711307960813426, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+      propertyPath: m_Name
+      value: GreenChair_01
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+--- !u!4 &96043636285603379 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
+  m_PrefabInstance: {fileID: 4984609817364578712}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &5832159759342179744
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7147524969278681100}
     m_Modifications:
     - target: {fileID: 2893933210736957116, guid: 3ef4a4d47e8512d4d989fba58eef52f6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -628,10 +628,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3ef4a4d47e8512d4d989fba58eef52f6, type: 3}
---- !u!4 &4273127167492344502 stripped
+--- !u!4 &8702835240038925084 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2893933210736957116, guid: 3ef4a4d47e8512d4d989fba58eef52f6, type: 3}
-  m_PrefabInstance: {fileID: 1397349987366296586}
+  m_PrefabInstance: {fileID: 5832159759342179744}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8499411851604518236
 PrefabInstance:
@@ -639,7 +639,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 3263528204432877716}
+    m_TransformParent: {fileID: 7865027672047735135}
     m_Modifications:
     - target: {fileID: 4934206956128550827, guid: 1d0d60467122acd47b33a39e618d9a73, type: 3}
       propertyPath: m_LocalScale.x

@@ -30,7 +30,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8070782838414528472}
+  - {fileID: 2828898492007598007}
   m_Father: {fileID: 2035374432704599087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &877292618083042993
@@ -53,59 +53,6 @@ MonoBehaviour:
   m_IgnoreFromBuild: 0
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!1 &1643791183189845448
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8070782838414528472}
-  - component: {fileID: 6635184453260127204}
-  m_Layer: 0
-  m_Name: GothicCommode_01
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8070782838414528472
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1643791183189845448}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.6060213, z: 0.32032984}
-  m_LocalScale: {x: 1.2014027, y: 1.2120426, z: 0.5806597}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2818478058335808919}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &6635184453260127204
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1643791183189845448}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2844753783790518113
 GameObject:
   m_ObjectHideFlags: 0
@@ -283,7 +230,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2818478058335808919}
-  - {fileID: 2828898492007598007}
+  - {fileID: 2579272216052496705}
   - {fileID: 8224345326184308843}
   - {fileID: 6786694874030227744}
   - {fileID: 5602124460821541244}
@@ -370,6 +317,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2828898492007598007}
+  - component: {fileID: 8104734752591937730}
   m_Layer: 0
   m_Name: GothicCommode_01
   m_TagString: Untagged
@@ -386,13 +334,33 @@ Transform:
   m_GameObject: {fileID: 5216962616255394454}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.32032984}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0.6060213, z: 0.32032984}
+  m_LocalScale: {x: 1.2014027, y: 1.2120426, z: 0.5806597}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 146595621635786973}
-  m_Father: {fileID: 2035374432704599087}
+  m_Children: []
+  m_Father: {fileID: 2818478058335808919}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &8104734752591937730
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5216962616255394454}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5557360288673917050
 GameObject:
   m_ObjectHideFlags: 0
@@ -423,7 +391,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4428140361229227164}
+  - {fileID: 1037754204180425474}
   m_Father: {fileID: 2035374432704599087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &6728045930122340169
@@ -443,8 +411,40 @@ LODGroup:
   - screenRelativeHeight: 0.035
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 7421135121071135778}
+    - renderer: {fileID: 6190222786794496956}
   m_Enabled: 1
+--- !u!1 &5831960101160107970
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2579272216052496705}
+  m_Layer: 0
+  m_Name: GothicCommode_01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2579272216052496705
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5831960101160107970}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0.32032984}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 146595621635786973}
+  m_Father: {fileID: 2035374432704599087}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2319934906051402273
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -525,7 +525,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 2828898492007598007}
+    m_TransformParent: {fileID: 2579272216052496705}
     m_Modifications:
     - target: {fileID: 3639682158095733815, guid: a8099c92114eccf42b3dcf85f236b6c2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -688,7 +688,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4005777635561123048, guid: c9ec11231d3b7cb47ab1811b1d5fba7b, type: 3}
   m_PrefabInstance: {fileID: 5087396490000556885}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &9166340219989049871
+--- !u!1001 &5485485623347658129
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -749,13 +749,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f3d633ade47289f4191d273095b729b0, type: 3}
---- !u!4 &4428140361229227164 stripped
+--- !u!4 &1037754204180425474 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4775658314030749331, guid: f3d633ade47289f4191d273095b729b0, type: 3}
-  m_PrefabInstance: {fileID: 9166340219989049871}
+  m_PrefabInstance: {fileID: 5485485623347658129}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &7421135121071135778 stripped
+--- !u!23 &6190222786794496956 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 1857817102418452013, guid: f3d633ade47289f4191d273095b729b0, type: 3}
-  m_PrefabInstance: {fileID: 9166340219989049871}
+  m_PrefabInstance: {fileID: 5485485623347658129}
   m_PrefabAsset: {fileID: 0}

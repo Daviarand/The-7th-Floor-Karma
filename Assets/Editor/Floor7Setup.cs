@@ -226,7 +226,8 @@ public static partial class Floor7Setup
         if (emission > 0f)
         {
             mat.EnableKeyword("_EMISSION");
-            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            // Bukan None: URP mematikan pendar bahan yang tandanya None saat diperiksa ulang.
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             mat.SetColor("_EmissionColor", color * emission);
         }
         EditorUtility.SetDirty(mat);

@@ -53,6 +53,35 @@ public class AlurSceneTests
     }
 
     [UnityTest]
+    public IEnumerator IntroBisaDilewatiKapanSaja([Values(0.3f, 2f)] float saat)
+    {
+        AudioListener.volume = 0f;
+        RunSession.NewGame(23);
+        yield return SceneManager.LoadSceneAsync("IntroCutscene");
+        yield return new WaitForSeconds(saat);
+        var lewati = Object.FindFirstObjectByType<CutsceneSkip>();
+        Assert.Greater(lewati.hint.alpha, 0f, "petunjuk tidak tampil");
+        lewati.Skip();
+        lewati.Skip();
+        yield return TungguScene("MainScene", 8f);
+    }
+
+    [UnityTest]
+    public IEnumerator OutroBisaDilewatiDanPutaranBertambahSekali()
+    {
+        AudioListener.volume = 0f;
+        RunSession.NewGame(23);
+        PlayerPrefs.SetInt("LoopCount", 0);
+        yield return SceneManager.LoadSceneAsync("OutroCutscene");
+        yield return new WaitForSeconds(1f);
+        var lewati = Object.FindFirstObjectByType<CutsceneSkip>();
+        lewati.Skip();
+        lewati.Skip();
+        yield return TungguScene("MainScene", 8f);
+        Assert.AreEqual(1, PlayerPrefs.GetInt("LoopCount"));
+    }
+
+    [UnityTest]
     public IEnumerator OutroMelanjutkanKePutaranKedua()
     {
         AudioListener.volume = 0f;
