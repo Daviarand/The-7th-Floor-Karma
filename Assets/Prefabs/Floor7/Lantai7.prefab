@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 1475427087676828087}
   - component: {fileID: 5086000199889679649}
   - component: {fileID: 6363161057765056662}
+  - component: {fileID: 1418235485869175947}
+  - component: {fileID: 9074087035883767922}
   - component: {fileID: 3307793529066463145}
   - component: {fileID: 4371633067590771988}
   m_Layer: 0
@@ -119,6 +121,17 @@ MonoBehaviour:
   keyPrefab: {fileID: 1790478541330686867, guid: 59451e10bd0d70e429c7c4327f4cca84, type: 3}
   coinPrefab: {fileID: 7076354547111301139, guid: e100bc94054b12546870f2dcd18bf457, type: 3}
   batteryPrefab: {fileID: 9050580970969430017, guid: 0fe006193b2948d488cc42c18996652e, type: 3}
+  wallDecor:
+  - {fileID: 6171007837586377211, guid: ccba27c3d5bb93f4d93bc9be782f7a06, type: 3}
+  - {fileID: 3830279608464406980, guid: 7b833c3ee69088b4089b3d9b9aa425c6, type: 3}
+  - {fileID: 2701317777843136029, guid: f29c74ab58bc2cf468cb61733a6ff3c9, type: 3}
+  - {fileID: 3378069489901867527, guid: dfdd57e259c5f2b4180bd313ad8ff697, type: 3}
+  photoPrefab: {fileID: 3628103663143171685, guid: 41f11f4f41d97954e80b091b724c1308, type: 3}
+  rubble:
+  - {fileID: 8673583225278478690, guid: 194fceaffcaed6f4f85041529e64ed1b, type: 3}
+  - {fileID: 4480688595389761833, guid: 9ab2d506e3e7c784ab85da204748ff12, type: 3}
+  - {fileID: 8711424332538372186, guid: d510890ad80c0d44f809d4d240bbc517, type: 3}
+  chainPrefab: {fileID: 8264391081513718788, guid: 2b663b4742529be49950edbf99998fb1, type: 3}
   lockerPrefab: {fileID: 4715220890987300555, guid: e95a447751ef1344088ca9eeee80bffa, type: 3}
   buildOnAwake: 0
   coinCount: 20
@@ -139,6 +152,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7c9fe04675de1d4c9278466ccc9d812, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SeventhFloor::SeventhFloor.LampEffects
+--- !u!114 &1418235485869175947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4104c284c87b8a947be0344b3f1aba30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.CurseDirector
+  transitionSeconds: 3
+--- !u!114 &9074087035883767922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54c4cde0703cb49449267fd2cfbaff7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.Ambience
+  stages:
+  - loop: {fileID: 8300000, guid: ae0538adc0cbf684ab3bf6e8484eb695, type: 3}
+    volume: 0.35
+    accents:
+    - {fileID: 8300000, guid: ca476134616e9f94fb960460a2d958b9, type: 3}
+  - loop: {fileID: 8300000, guid: 6c94cfd0f7a5e024486ce2f61b99d04c, type: 3}
+    volume: 0.4
+    accents:
+    - {fileID: 8300000, guid: 03ca0b2756e6fdf4cbd3874ce637193a, type: 3}
+    - {fileID: 8300000, guid: 671d527c207c1634dbf1e1079bc0fb3f, type: 3}
+    - {fileID: 8300000, guid: ca476134616e9f94fb960460a2d958b9, type: 3}
+  - loop: {fileID: 8300000, guid: 0e0a36bfd1b40e24093fa4ff1c839ca2, type: 3}
+    volume: 0.5
+    accents:
+    - {fileID: 8300000, guid: 03ca0b2756e6fdf4cbd3874ce637193a, type: 3}
+    - {fileID: 8300000, guid: 05a8f66accdc9c34188614b6f48c745c, type: 3}
+    - {fileID: 8300000, guid: 671d527c207c1634dbf1e1079bc0fb3f, type: 3}
+  - loop: {fileID: 8300000, guid: 30ef528da0249cd4db61fb4aec8285ef, type: 3}
+    volume: 0.7
+    accents:
+    - {fileID: 8300000, guid: 03ca0b2756e6fdf4cbd3874ce637193a, type: 3}
+    - {fileID: 8300000, guid: 05a8f66accdc9c34188614b6f48c745c, type: 3}
+  accentInterval: {x: 9, y: 22}
+  fadeSeconds: 3
 --- !u!114 &3307793529066463145
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -14,7 +14,8 @@ Peta AO, kekasaran, dan logam digabung menjadi satu file `*_mask.jpg`.
 
 - Model di `Assets/Art/Custom`, dibuat dengan skrip Blender di `Tools/Blender`.
 - `Assets/Art/Surfaces/kutukan_noise.png` dan shader `Floor7/Kutukan`.
-- Suara sintetis: `Koin`, `Kunci`, `Gempa`, `Terluka`, `Gesek`, `Jantung`, `Listrik`, `Gagang`, `Ketahuan`, `Loker`, `LokerRusak`, `Statis`, `Senter`, `Baterai`.
+- Suara sintetis: `Koin`, `Kunci`, `Gempa`, `Terluka`, `Gesek`, `Jantung`, `Listrik`, `Gagang`, `Ketahuan`, `Loker`, `LokerRusak`, `Statis`, `Senter`, `Baterai`, `Latar0`-`Latar3`, `Isak`, `Bisik`, `Retak`, `Tetes`.
+- Foto ibu di `Assets/Art/Surfaces/foto`, diolah dari satu adegan video intro project ini.
 
 ## Bawaan project lama
 

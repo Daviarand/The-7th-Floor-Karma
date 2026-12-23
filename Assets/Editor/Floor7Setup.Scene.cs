@@ -45,7 +45,9 @@ public static partial class Floor7Setup
         floor.GetComponent<FloorBuilder>().buildOnAwake = true;
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.035f, 0.038f, 0.045f);
+        RenderSettings.ambientLight = new Color(0.07f, 0.066f, 0.062f);
+        // Langit bawaan tidak boleh memantul di lantai dalam ruangan.
+        RenderSettings.reflectionIntensity = 0.06f;
 
         var player = GameObject.FindGameObjectWithTag("Player");
         SetupPlayer(player);

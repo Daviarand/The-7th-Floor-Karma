@@ -85,10 +85,15 @@ public static partial class Floor7Setup
         var wall = SavePart("Dinding", root =>
         {
             Box(root, "Dinding", new Vector3(0, WallHeight / 2, 0), new Vector3(WallLength, WallHeight, WallThickness), WallMat);
-            Trim(root, 0, WallLength);
+            Trim(root, 0, Cell);
         });
         var post = SavePart("Tiang", root =>
-            Box(root, "Tiang", new Vector3(0, WallHeight / 2, 0), new Vector3(WallThickness, WallHeight, WallThickness), WallMat));
+        {
+            Box(root, "Tiang", new Vector3(0, WallHeight / 2, 0), new Vector3(WallThickness, WallHeight, WallThickness), WallMat);
+            foreach (var (y, tall, wide) in new[] { (0.075f, 0.15f, 0.04f), (WallHeight - 0.05f, 0.1f, 0.06f) })
+                UnityEngine.Object.DestroyImmediate(Box(root, "Lis", new Vector3(0, y, 0),
+                    new Vector3(WallThickness + wide, tall, WallThickness + wide), Skirting).GetComponent<Collider>());
+        });
         var floor = SavePart("Lantai", root =>
             Box(root, "Lantai", new Vector3(0, -0.05f, 0), new Vector3(Cell, 0.1f, Cell), Floor7Art.Surface("LantaiLorong", "floor_tiles_06", new Color(0.62f, 0.58f, 0.54f), 2.6f, true, "cobblestone_floor_08")));
         var ceiling = SavePart("Plafon", BuildCeiling);
@@ -102,6 +107,14 @@ public static partial class Floor7Setup
         var locker = SavePart("Loker", root => BuildLocker(root, "loker"));
         var wardrobe = SavePart("Lemari Sembunyi", root => BuildLocker(root, "lemari"));
         var rooms = CreateRooms(locker, wardrobe);
+        var decor = new[]
+        {
+            WallDecor("hanging_picture_frame_01", 1.2f, 0.5f, 0.7f, 0.03f), WallDecor("wall_clock", 1.85f, 0.32f, 0.32f, 0.05f),
+            WallDecor("ornate_mirror_01", 1.15f, 0.5f, 0.75f, 0.04f), WallDecor("standing_picture_frame_01", 1.4f, 0.28f, 0.36f, 0.06f),
+        };
+        var photo = BuildPhoto();
+        var rubble = new[] { Prop("Puing A", "puing_a"), Prop("Puing B", "puing_b"), Prop("Puing C", "puing_c") };
+        var chain = Prop("Rantai", "rantai");
 
         var mapCell = SavePart("Peta Sel", root =>
             MapPiece(root, -2f, new Vector2(Cell, Cell), Unlit("PetaLorong", 0x2C3A44)));
@@ -116,6 +129,16 @@ public static partial class Floor7Setup
             root.gameObject.AddComponent<LightDistanceCuller>();
             var b = root.gameObject.AddComponent<FloorBuilder>();
             root.gameObject.AddComponent<LampEffects>();
+            root.gameObject.AddComponent<CurseDirector>();
+            var ambience = root.gameObject.AddComponent<Ambience>();
+            ambience.stages = new[]
+            {
+                new Ambience.Stage { loop = Clip("Latar0.wav"), volume = 0.35f, accents = new[] { Clip("Tetes.wav") } },
+                new Ambience.Stage { loop = Clip("Latar1.wav"), volume = 0.4f, accents = new[] { Clip("Retak.wav"), Clip("Bisik.wav"), Clip("Tetes.wav") } },
+                new Ambience.Stage { loop = Clip("Latar2.wav"), volume = 0.5f, accents = new[] { Clip("Retak.wav"), Clip("Isak.wav"), Clip("Bisik.wav") } },
+                new Ambience.Stage { loop = Clip("Latar3.wav"), volume = 0.7f, accents = new[] { Clip("Retak.wav"), Clip("Isak.wav") } },
+            };
+            b.wallDecor = decor; b.photoPrefab = photo; b.rubble = rubble; b.chainPrefab = chain;
             var blackout = root.gameObject.AddComponent<BlackoutDirector>();
             blackout.audioSource = root.gameObject.AddComponent<AudioSource>();
             blackout.audioSource.playOnAwake = false;
@@ -243,20 +266,125 @@ public static partial class Floor7Setup
 
     static void BuildLamp(Transform root)
     {
-        // Kaca harus menjadi renderer pertama: LampEffects mengatur nyalanya.
+        var electric = Group(root, "Listrik");
         foreach (var part in new[] { "Kaca", "Rumah" })
-            Part("lampu", part, root, new Vector3(0, WallHeight, 0)).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Part("lampu", part, electric, new Vector3(0, WallHeight, 0)).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         var light = Group(root, "Cahaya", new Vector3(0, WallHeight - 0.15f, 0)).gameObject.AddComponent<Light>();
         light.transform.localRotation = Quaternion.Euler(90, 0, 0);
         // Lampu sorot ke bawah: bayangannya jauh lebih murah daripada lampu titik dan tidak menembus dinding.
         light.type = LightType.Spot;
-        light.spotAngle = 155f;
-        light.innerSpotAngle = 90f;
-        light.range = 7f;
-        light.intensity = 9f;
+        light.spotAngle = 160f;
+        light.innerSpotAngle = 80f;
+        light.range = 9f;
+        light.intensity = 13f;
         light.color = new Color(1f, 0.82f, 0.6f);
-        light.shadows = LightShadows.Hard;
+        light.shadows = LightShadows.Soft;
+        light.shadowNearPlane = 0.2f;
+
+        var fire = Group(root, "Lentera", new Vector3(0, WallHeight, 0));
+        var lantern = (GameObject)PrefabUtility.InstantiatePrefab(Floor7Art.Model("lantern_chandelier_01"), fire);
+        lantern.transform.localScale = Vector3.one * 0.85f;
+        var top = RenderBounds(lantern).max.y;
+        lantern.transform.position += Vector3.up * (WallHeight - top);
+        foreach (var r in lantern.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        var lamp = root.gameObject.AddComponent<CurseLamp>();
+        lamp.source = light;
+        lamp.electric = electric.gameObject;
+        lamp.glow = electric.Find("Kaca").GetComponent<Renderer>();
+        lamp.fire = fire.gameObject;
+        lamp.flames = Flames(fire, new Vector3(0, -0.62f, 0));
+        lamp.fireHeight = WallHeight - 0.72f;
+        fire.gameObject.SetActive(false);
     }
+
+    static ParticleSystem Flames(Transform parent, Vector3 position)
+    {
+        var ps = Group(parent, "Api", position).gameObject.AddComponent<ParticleSystem>();
+        var main = ps.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
+        main.startSpeed = 0.16f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.2f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.75f, 0.4f), new Color(1f, 0.5f, 0.18f));
+        main.maxParticles = 16;
+        main.playOnAwake = true;
+        var emission = ps.emission;
+        emission.rateOverTime = 18f;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 4f;
+        shape.radius = 0.02f;
+        shape.rotation = new Vector3(-90, 0, 0);
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0, 0.7f, 1, 0.1f));
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = FlameMaterial();
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return ps;
+    }
+
+    static Material FlameMaterial()
+    {
+        const string path = MaterialDir + "/Api.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Surfaces/lidah_api.png"));
+        mat.SetColor("_BaseColor", new Color(2.2f, 1.7f, 1.2f, 1f));
+        mat.SetFloat("_Surface", 1);
+        mat.SetFloat("_Blend", 2);
+        mat.SetFloat("_SrcBlend", 5);
+        mat.SetFloat("_DstBlend", 1);
+        mat.SetFloat("_ZWrite", 0);
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.renderQueue = 3000;
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    /// <summary>Hiasan dinding: titik asal di lantai, punggung menempel ke dinding di belakangnya.</summary>
+    static GameObject WallDecor(string model, float height, float width, float tall, float depth) =>
+        SavePart("Hiasan " + model, root =>
+        {
+            var sketch = new RoomSketch(root);
+            sketch.Decor(model, 0, height, depth / 2, width, tall, depth);
+        });
+
+    static GameObject BuildPhoto() => SavePart("Hiasan Foto Ibu", root =>
+    {
+        Part("bingkai", "Bingkai", root, new Vector3(0, 1.25f, 0.02f));
+        var picture = Part("bingkai", "Foto", root, new Vector3(0, 1.25f, 0.02f));
+        var photo = root.gameObject.AddComponent<CursePhoto>();
+        photo.picture = picture.GetComponent<Renderer>();
+        photo.stages = new Material[4];
+        for (int i = 0; i < 4; i++)
+        {
+            string path = $"{MaterialDir}/FotoIbu{i}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Surfaces/foto/foto_{i}.jpg"));
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Smoothness", 0.35f);
+            EditorUtility.SetDirty(mat);
+            photo.stages[i] = mat;
+        }
+        picture.GetComponent<Renderer>().sharedMaterial = photo.stages[0];
+    });
+
+    static CurseProp Prop(string name, string model) => SavePart(name, root =>
+    {
+        Part(model, null, root);
+        root.gameObject.AddComponent<CurseProp>();
+    }).GetComponent<CurseProp>();
 
     static void DoorFrame(Transform root, float width, float height)
     {
@@ -267,8 +395,8 @@ public static partial class Floor7Setup
         Box(root, "Atas", new Vector3(0, (WallHeight + height) / 2, 0), new Vector3(width, WallHeight - height, WallThickness), WallMat);
         // Lis berhenti di tepi kusen.
         const float frame = 0.11f;
-        Trim(root, -x - frame / 2, side - frame);
-        Trim(root, x + frame / 2, side - frame);
+        Trim(root, -x - frame / 2 - 0.05f, side - frame + 0.1f);
+        Trim(root, x + frame / 2 + 0.05f, side - frame + 0.1f);
     }
 
     static void BuildDoorway(Transform root)
@@ -428,10 +556,10 @@ public static partial class Floor7Setup
         var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         body.name = "Badan";
         body.transform.SetParent(root, false);
-        body.transform.localScale = new Vector3(0.09f, 0.08f, 0.09f);
+        body.transform.localScale = new Vector3(0.06f, 0.055f, 0.06f);
         body.GetComponent<Renderer>().sharedMaterial = Mat("Baterai", 0x2F8F4A, 0.2f, 0.5f, 0.35f);
         UnityEngine.Object.DestroyImmediate(body.GetComponent<Collider>());
-        var tip = Box(root, "Kutub", new Vector3(0, 0.09f, 0), new Vector3(0.035f, 0.025f, 0.035f), Metal);
+        var tip = Box(root, "Kutub", new Vector3(0, 0.06f, 0), new Vector3(0.022f, 0.018f, 0.022f), Metal);
         UnityEngine.Object.DestroyImmediate(tip.GetComponent<Collider>());
         var box = root.gameObject.AddComponent<BoxCollider>();
         box.size = Vector3.one * 0.35f;

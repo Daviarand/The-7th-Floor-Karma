@@ -35,6 +35,12 @@ namespace SeventhFloor
         public GameObject keyPrefab;
         public GameObject coinPrefab;
         public GameObject batteryPrefab;
+
+        [Header("Hiasan tanpa collider")]
+        public GameObject[] wallDecor;
+        public GameObject photoPrefab;
+        [Tooltip("Puing di kaki dinding, muncul sesuai tahap kutukan")] public CurseProp[] rubble;
+        [Tooltip("Rantai dari plafon")] public CurseProp chainPrefab;
         [Tooltip("Dipakai di lorong; ruangan membawa prefabnya sendiri")] public GameObject lockerPrefab;
 
         [Header("Penyetelan")]
@@ -80,6 +86,7 @@ namespace SeventhFloor
             BuildFloors();
             var rooms = BuildRooms();
             var liftEdge = BuildEdges(new Random(seed));
+            Decorate(liftEdge, new Random(unchecked(seed + 71)));
             PlaceLockers(rooms, new Random(unchecked(seed + 53)));
             BuildLamps();
             BakeNavMesh();
@@ -184,7 +191,14 @@ namespace SeventhFloor
         void BuildLamps()
         {
             lamps.Clear();
-            foreach (var room in Layout.Rooms) AddLamp(Layout.AreaCenter(room.Area));
+            foreach (var room in Layout.Rooms)
+            {
+                // Ruangan sepanjang tiga sel butuh dua lampu.
+                var center = Layout.AreaCenter(room.Area);
+                var along = room.Area.width >= room.Area.height ? Vector3.right : Vector3.forward;
+                if (Mathf.Max(room.Area.width, room.Area.height) < 3) AddLamp(center);
+                else { AddLamp(center - along * 3f); AddLamp(center + along * 3f); }
+            }
             foreach (var cell in AllCells())
                 if (Layout.RoomAt(cell) == null && (cell.x + cell.y * 2) % Mathf.Max(1, corridorLampEvery) == 0)
                     AddLamp(Layout.CellCenter(cell));
@@ -218,6 +232,44 @@ namespace SeventhFloor
             return NavMesh.SamplePosition(world, out var hit, 2f, NavMesh.AllAreas) ? hit.position : world;
         }
 
+        /// <summary>Hiasan hanya di tengah dinding utuh; perabot dan pintu tidak pernah ada di sana.</summary>
+        void Decorate((Vector2Int cell, Vector2Int dir) lift, Random rng)
+        {
+            bool photoPlaced = false;
+            foreach (var cell in AllCells())
+                foreach (var dir in FloorLayout.Directions)
+                {
+                    if (Layout.GetEdge(cell, dir) != EdgeType.Wall || cell == lift.cell && dir == lift.dir) continue;
+                    var room = Layout.RoomAt(cell);
+                    var outward = new Vector3(dir.x, 0, dir.y);
+                    var side = new Vector3(-dir.y, 0, dir.x);
+                    var wall = Layout.CellCenter(cell) + outward * (FloorLayout.CellSize * 0.5f - 0.11f);
+                    var facing = Quaternion.LookRotation(-outward);
+                    if (!photoPlaced && room?.Type == RoomType.RuangKeluarga)
+                    {
+                        photoPlaced = true;
+                        Spawn(photoPrefab, wall, facing);
+                    }
+                    // Lorong lebih sering kosong karena sebagian dindingnya dipakai loker.
+                    else if (rng.NextDouble() < (room != null ? 0.45 : 0.16))
+                        Spawn(wallDecor[rng.Next(wallDecor.Length)], wall, facing);
+
+                    if (rng.NextDouble() < 0.5)
+                    {
+                        var prop = Spawn(rubble[rng.Next(rubble.Length)].gameObject, wall + side * ((float)rng.NextDouble() * 1.4f - 0.7f), facing).GetComponent<CurseProp>();
+                        prop.minStage = 1 + rng.Next(3);
+                        prop.transform.localScale = Vector3.one * (0.7f + (float)rng.NextDouble() * 0.6f);
+                        prop.gameObject.SetActive(false);
+                    }
+                    if (rng.NextDouble() < 0.16)
+                    {
+                        var chain = Spawn(chainPrefab.gameObject, wall - outward * 0.45f + side * 1.2f + Vector3.up * 3f, Quaternion.Euler(0, rng.Next(360), 0));
+                        chain.GetComponent<CurseProp>().minStage = 2 + rng.Next(2);
+                        chain.SetActive(false);
+                    }
+                }
+        }
+
         // Sebelum NavMesh dibuat, supaya jalur Angel memutari loker.
         void PlaceLockers(Dictionary<RoomType, RoomContent> rooms, Random rng)
         {
@@ -239,9 +291,18 @@ namespace SeventhFloor
                     : placed.Min(p => (p - Layout.CellCenter(w.c)).sqrMagnitude)).First();
                 var outward = new Vector3(dir.x, 0, dir.y);
                 var position = Layout.CellCenter(cell) + outward * (FloorLayout.CellSize * 0.5f - 0.45f);
+                RemoveDecorNear(position + Vector3.up * 1.5f);
                 Spawn(lockerPrefab, position, Quaternion.LookRotation(-outward));
                 placed.Add(position);
             }
+        }
+
+        void RemoveDecorNear(Vector3 position)
+        {
+            var world = transform.TransformPoint(position);
+            foreach (Transform t in content)
+                if (t.name.StartsWith("Hiasan") && Vector3.Distance(t.position + Vector3.up * 1.5f, world) < 1.1f)
+                    t.gameObject.SetActive(false);
         }
 
         List<string> PlaceKeys(Dictionary<RoomType, RoomContent> rooms, int keySeed, ISet<string> used)

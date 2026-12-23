@@ -16,7 +16,8 @@ public static class Floor7Preview
         Directory.CreateDirectory(OutputDir);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.05f, 0.055f, 0.06f);
+        RenderSettings.ambientLight = new Color(0.07f, 0.066f, 0.062f);
+        RenderSettings.reflectionIntensity = 0.06f;
 
         var cam = new GameObject("Kamera Foto").AddComponent<Camera>();
         cam.clearFlags = CameraClearFlags.SolidColor;
@@ -34,7 +35,7 @@ public static class Floor7Preview
             cam.farClipPlane = 100;
             cam.transform.SetPositionAndRotation(new Vector3(0, 50, 0), Quaternion.Euler(90, 0, 0));
             Shoot(cam, $"denah-{seed}", 1000, 1000);
-            RenderSettings.ambientLight = new Color(0.05f, 0.055f, 0.06f);
+            RenderSettings.ambientLight = new Color(0.07f, 0.066f, 0.062f);
 
             if (seed == 1)
             {
@@ -70,7 +71,18 @@ public static class Floor7Preview
         var door = Object.FindObjectsByType<Door>(FindObjectsSortMode.InstanceID)[0].transform;
         for (int stage = 0; stage < 4; stage++)
         {
-            Shader.SetGlobalFloat("_F7Curse", CurseLevels[stage]);
+            Shader.SetGlobalFloat("_F7Curse", CurseDirector.Levels[stage]);
+            int n = 0;
+            foreach (var l in builder.GetComponentsInChildren<CurseLamp>())
+            {
+                bool fire = stage == 3 || stage == 2 && n++ % 2 == 0;
+                l.electric.SetActive(!fire);
+                l.fire.SetActive(fire);
+                l.source.color = fire ? l.fireColor : new Color(1f, 0.82f, 0.6f);
+                l.source.transform.localPosition = Vector3.up * (fire ? l.fireHeight : 2.85f);
+            }
+            foreach (var p in builder.GetComponentsInChildren<CurseProp>(true)) p.Apply(stage);
+            foreach (var p in builder.GetComponentsInChildren<CursePhoto>(true)) p.Apply(stage);
             PlaceAndLook(cam, center + new Vector3(4.8f, 1.6f, -4.6f), center + new Vector3(-1f, 0.6f, 0.5f));
             Shoot(cam, $"kutukan-ruang-{stage}", 960, 540);
             PlaceAndLook(cam, locker.position + locker.forward * 2.4f + locker.right * 0.9f + Vector3.up * 1.6f, locker.position + Vector3.up);
@@ -80,8 +92,6 @@ public static class Floor7Preview
         }
         Shader.SetGlobalFloat("_F7Curse", 0f);
     }
-
-    static readonly float[] CurseLevels = { 0f, 0.3f, 0.62f, 1f };
 
     static void PlaceAndLook(Camera cam, Vector3 position, Vector3 target)
     {

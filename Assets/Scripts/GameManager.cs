@@ -131,6 +131,8 @@ public class GameManager : MonoBehaviour
         NotificationUI.Instance.SetObjective("Cari 3 kunci untuk membuka lift");
 
         angel.SpeedBonus = 0.25f * LoopCount;
+        // Rumah ini tidak pulih sepenuhnya dari putaran sebelumnya.
+        CurseDirector.Instance.SetResidue(0.14f * LoopCount);
         angel.StateChanged += OnAngelState;
         blackout = FloorBuilder.Instance.GetComponent<BlackoutDirector>();
         blackout.Warned += OnBlackoutWarning;
@@ -203,6 +205,7 @@ public class GameManager : MonoBehaviour
         if (keys < RunState.KeysNeeded)
         {
             ui.ShowNow($"Kunci {keys}/{RunState.KeysNeeded}", 2f);
+            ui.Show(keys == 1 ? "Dindingnya... retak" : "Rumah ini berubah menjadi batu");
             ui.Show("Langkahnya semakin cepat...");
             ui.SetObjective($"Cari {RunState.KeysNeeded - keys} kunci lagi");
             return;
