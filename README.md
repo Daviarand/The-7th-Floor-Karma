@@ -61,7 +61,7 @@ Menu **Floor7** di editor:
 
 ### Mengukur FPS
 
-Jalankan hasil build dengan `The7thFloorKarma.exe -screen-width 1920 -screen-height 1080 -floor7fps hasil.txt`. Game berkeliling sendiri sekitar satu menit, menulis hasilnya, lalu keluar. Pada RTX 3050 Laptop 1080p rata-ratanya 83-91 FPS.
+Jalankan hasil build dengan `The7thFloorKarma.exe -screen-width 1920 -screen-height 1080 -floor7fps hasil.txt`. Game berkeliling sendiri sekitar satu menit, menulis hasilnya, lalu keluar. Pada RTX 3050 Laptop 1080p rata-ratanya sekitar 80-90 FPS.
 
 ## Teknologi dan aset
 
