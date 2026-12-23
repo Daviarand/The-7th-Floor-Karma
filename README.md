@@ -9,7 +9,7 @@ Game survival horror sudut pandang orang pertama yang dibuat dengan Unity. Seora
 3. Angel membeku selama kamu menatapnya, dan bergerak saat kamu berpaling. Jangan terlalu lama: lampu bisa padam sekejap.
 4. Ia melihat ke depan dan mendengar. Lari, pintu, dan koin yang jatuh memancingnya. Berjalan pelan jauh lebih sunyi.
 5. Bersembunyilah di loker atau lemari sebelum ia melihatmu. Setiap loker hanya aman dua kali.
-6. Setiap kunci membuat Angel semakin cepat.
+6. Setiap kunci membuat Angel semakin cepat, dan rumahnya sedikit demi sedikit berubah menjadi batu.
 7. Setelah kunci ketiga, HP mati, semua loker rusak, dan lift terbuka. Lari!
 
 Kamu punya 3 nyawa. Jika habis, lantai yang sama diulang dengan letak kunci baru.
@@ -41,7 +41,7 @@ Menu **Floor7** di editor:
 | 3. Foto Lantai | Memotret denah dan ruangan ke `Library/Floor7Preview` |
 | 4. Build Windows | Membuat file `.exe` |
 
-Menu 1 dan 2 menimpa perubahan manual pada prefab dan UI yang dibuatnya.
+`Floor7Art.Import` membuat ulang prefab model dari `Assets/Art/Models`. Menu 1 dan 2 menimpa perubahan manual pada prefab dan UI yang dibuatnya.
 
 ## Struktur script
 
@@ -49,14 +49,20 @@ Menu 1 dan 2 menimpa perubahan manual pada prefab dan UI yang dibuatnya.
 |---|---|
 | `Assets/Scripts/Floor7/Layout` | Denah acak, pemeriksa jalur, dan pemilihan ruangan kunci |
 | `Assets/Scripts/Floor7/Run` | Status putaran: kunci, nyawa, koin |
-| `Assets/Scripts/Floor7/World` | Membangun lantai, lampu, dan efek |
-| `Assets/Scripts/Floor7/Angel` | Otak, indra, dan gerakan Angel |
+| `Assets/Scripts/Floor7/World` | Membangun lantai, lampu, dan tahap kutukan |
+| `Assets/Scripts/Floor7/Angel` | Otak, indra, gerakan Angel, dan jumpscare |
 | `Assets/Scripts/Floor7/Player` | Gerakan, senter, lemparan koin, bersembunyi |
 | `Assets/Scripts/Floor7/Interaction` | Pintu, loker, kunci, koin, baterai, lift, tombol E |
 | `Assets/Scripts/GameManager.cs` | Alur permainan dan pemberitahuan ke pemain |
-| `Assets/Editor/Floor7Setup*.cs` | Pembuat prefab dan scene |
+| `Assets/Editor/Floor7Setup*.cs` | Pembuat prefab, scene, dan pasca-proses |
+| `Assets/Art` | Model, tekstur, material, dan shader `Floor7/Kutukan` |
+| `Tools/Blender`, `Tools/Tekstur` | Skrip pembuat model dan tekstur di `Assets/Art` |
 | `Assets/Tests` | Tes otomatis (Window > General > Test Runner) |
+
+### Mengukur FPS
+
+Jalankan hasil build dengan `The7thFloorKarma.exe -screen-width 1920 -screen-height 1080 -floor7fps hasil.txt`. Game berkeliling sendiri sekitar satu menit, menulis hasilnya, lalu keluar. Pada RTX 3050 Laptop 1080p rata-ratanya 83-91 FPS.
 
 ## Teknologi dan aset
 
-Unity 6 (URP), AI Navigation, TextMeshPro. Model: Weeping Angel, Mobile Phone, Stylized Hand Painted Dungeon.
+Unity 6 (URP), AI Navigation, TextMeshPro, Blender 5. Daftar aset dan lisensinya ada di [CREDITS.md](CREDITS.md).

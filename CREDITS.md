@@ -14,6 +14,7 @@ Peta AO, kekasaran, dan logam digabung menjadi satu file `*_mask.jpg`.
 
 - Model di `Assets/Art/Custom`, dibuat dengan skrip Blender di `Tools/Blender`.
 - `Assets/Art/Surfaces/kutukan_noise.png` dan shader `Floor7/Kutukan`.
+- Tekstur batu Angel di `Assets/Art/Angel`, diolah dari tekstur asli model Weeping Angel dengan `Tools/Tekstur/angel.py`. Lisensinya mengikuti model aslinya.
 - Suara sintetis: `Koin`, `Kunci`, `Gempa`, `Terluka`, `Gesek`, `Jantung`, `Listrik`, `Gagang`, `Ketahuan`, `Loker`, `LokerRusak`, `Statis`, `Senter`, `Baterai`, `Latar0`-`Latar3`, `Isak`, `Bisik`, `Retak`, `Tetes`.
 - Foto ibu di `Assets/Art/Surfaces/foto`, diolah dari satu adegan video intro project ini.
 

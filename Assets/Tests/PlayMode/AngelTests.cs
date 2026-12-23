@@ -86,8 +86,14 @@ public class AngelTests : AngelTestBase
         Assert.Greater(mulai, 0, "Angel tidak berhenti di pintu");
         Assert.Greater(buka, 0, "pintu tidak pernah dibuka");
         Assert.GreaterOrEqual(buka - mulai, 1.4f);
-        yield return new WaitForSeconds(1.5f);
-        Assert.Greater(Vector3.Dot(angel.transform.position - tengah, arah), 0.5f, "Angel tidak lewat");
+        // Setelah sampai ia mencari ke arah acak dan bisa saja kembali, jadi yang diperiksa titik terjauhnya.
+        float terjauh = float.MinValue;
+        for (float t = 0; t < 1.5f; t += Time.deltaTime)
+        {
+            terjauh = Mathf.Max(terjauh, Vector3.Dot(angel.transform.position - tengah, arah));
+            yield return null;
+        }
+        Assert.Greater(terjauh, 0.5f, "Angel tidak lewat");
     }
 
     [UnityTest]
