@@ -120,9 +120,9 @@ public static partial class Floor7Setup
         var chain = Prop("Rantai", "rantai");
 
         var mapCell = SavePart("Peta Sel", root =>
-            MapPiece(root, -2f, new Vector2(Cell, Cell), Unlit("PetaLorong", 0x2C3A44)));
+            MapPiece(root, -2f, new Vector2(Cell, Cell), Unlit("PetaLorong", 0x565D65)));
         var mapWall = SavePart("Peta Dinding", root =>
-            MapPiece(root, -1.9f, new Vector2(Cell + 0.3f, 0.3f), Unlit("PetaDinding", 0xB8C8D0)));
+            MapPiece(root, -1.9f, new Vector2(Cell + 0.3f, 0.3f), Unlit("PetaDinding", 0x0E1013)));
 
         SavePart("Lantai7", root =>
         {
@@ -132,6 +132,7 @@ public static partial class Floor7Setup
             root.gameObject.AddComponent<LightDistanceCuller>();
             var b = root.gameObject.AddComponent<FloorBuilder>();
             root.gameObject.AddComponent<LampEffects>();
+            root.gameObject.AddComponent<RoomScout>();
             root.gameObject.AddComponent<CurseDirector>().grade = DungeonVolume(root);
             var ambience = root.gameObject.AddComponent<Ambience>();
             ambience.stages = new[]
@@ -147,8 +148,8 @@ public static partial class Floor7Setup
             blackout.audioSource.playOnAwake = false;
             blackout.warningClip = Clip("Listrik.wav");
             b.mapCellPrefab = mapCell; b.mapWallPrefab = mapWall;
-            b.mapRoomMaterial = Unlit("PetaRuangan", 0x4E6A7A);
-            b.mapLobbyMaterial = Unlit("PetaLobi", 0x7A3A3A);
+            b.mapRoomMaterial = Unlit("PetaRuangan", 0x323A44);
+            b.mapLobbyMaterial = Unlit("PetaLobi", 0x2C5570);
             b.mapDoorMaterial = Unlit("PetaPintu", 0xD8A040);
             b.wallPrefab = wall; b.postPrefab = post; b.floorPrefab = floor; b.ceilingPrefab = ceiling;
             b.lampPrefab = lamp; b.doorwayPrefab = doorway; b.liftPrefab = lift;

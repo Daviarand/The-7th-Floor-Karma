@@ -131,6 +131,14 @@ public static partial class Floor7Setup
         ai.scrapeSource.playOnAwake = true;
         ai.scrapeSource.volume = 0f;
 
+        // Nilai lama yang tersimpan di scene diganti dengan nilai bawaan skrip.
+        var fresh = new GameObject("Sementara").AddComponent<AngelAI>();
+        var keepVisual = ai.visual; var keepScrape = ai.scrapeSource;
+        EditorUtility.CopySerialized(fresh, ai);
+        ai.visual = keepVisual; ai.scrapeSource = keepScrape;
+        Object.DestroyImmediate(fresh.gameObject);
+        SetupSlowGlow(ai);
+
         // Pintu setinggi 2,2 m, jadi Angel harus lebih pendek dari itu dalam semua pose.
         float top = angel.GetComponentsInChildren<Renderer>(true).Max(r => Top(r));
         var body = ai.visual.transform;
@@ -161,36 +169,6 @@ public static partial class Floor7Setup
         // Pose yang tidak aktif belum punya bounds, jadi dihitung dari mesh-nya.
         var mesh = r is SkinnedMeshRenderer skin ? skin.sharedMesh : r.GetComponent<MeshFilter>().sharedMesh;
         return mesh.vertices.Max(v => r.transform.TransformPoint(v).y);
-    }
-
-    static void SetupMap(GameObject player)
-    {
-        int layer = LayerMask.NameToLayer(MapLayer);
-        var map = Object.FindFirstObjectByType<MinimapCamera>();
-        var cam = Ensure<Camera>(map.gameObject);
-        cam.orthographic = true;
-        cam.cullingMask = 1 << layer;
-        map.viewSize = 10f;
-        map.phone = Object.FindFirstObjectByType<PhoneController>();
-        map.staticSource = Ensure<AudioSource>(map.gameObject);
-        map.staticSource.clip = Clip("Statis.wav");
-        map.staticSource.loop = true;
-        map.staticSource.playOnAwake = true;
-        map.staticSource.volume = 0f;
-        map.backgroundColor = new Color(0.04f, 0.06f, 0.08f);
-
-        // Layar HP memakai UV terbalik, jadi gambarnya dibalik lagi supaya kiri tetap kiri.
-        var screen = AssetDatabase.LoadAssetAtPath<Material>("Assets/3D Models/Materials/Minimap Texture.mat");
-        screen.SetTextureScale("_BaseMap", new Vector2(-1, 1));
-        screen.SetTextureOffset("_BaseMap", new Vector2(1, 0));
-        EditorUtility.SetDirty(screen);
-
-        var icon = Find(player.transform, "MinimapIcon").gameObject;
-        icon.layer = layer;
-        icon.GetComponent<MeshFilter>().sharedMesh = ArrowMesh();
-        icon.GetComponent<Renderer>().sharedMaterial = Unlit("PetaPemain", 0xFF4030);
-        icon.transform.localRotation = Quaternion.identity;
-        icon.transform.localScale = Vector3.one * 1.6f;
     }
 
     static Transform Find(Transform root, string name) =>

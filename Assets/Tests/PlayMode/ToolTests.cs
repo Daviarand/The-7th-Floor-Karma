@@ -10,9 +10,9 @@ public class ToolTests : AngelTestBase
 {
     Flashlight senter;
     CoinThrower pelempar;
-    readonly List<(Vector3 posisi, float jangkauan)> suara = new List<(Vector3, float)>();
+    readonly List<Vector3> jatuh = new List<Vector3>();
 
-    void Catat(Vector3 p, float r) => suara.Add((p, r));
+    void Catat(Vector3 p) => jatuh.Add(p);
 
     IEnumerator SiapkanAlat()
     {
@@ -27,12 +27,12 @@ public class ToolTests : AngelTestBase
         pelempar.coinPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<ThrownCoin>("Assets/Prefabs/Floor7/Koin Lempar.prefab");
 #endif
         Assert.IsNotNull(pelempar.coinPrefab);
-        suara.Clear();
+        jatuh.Clear();
         yield return null;
     }
 
     [TearDown]
-    public void BerhentiMencatat() => Noise.Emitted -= Catat;
+    public void BerhentiMencatat() => ThrownCoin.Landed -= Catat;
 
     [UnityTest]
     public IEnumerator SenterMenyalaLemahLaluMenyisakanCahayaRedup()
@@ -87,24 +87,26 @@ public class ToolTests : AngelTestBase
     }
 
     [UnityTest]
-    public IEnumerator KoinDilemparBerbunyiSekaliLaluHilangDanMemancingAngel()
+    public IEnumerator KoinYangMelesetHilangTanpaMemancingAngel()
     {
         yield return SiapkanAlat();
         var (p, arah) = Lurus(3);
-        // Pemain dan Angel sama-sama membelakangi, jadi hanya bunyi yang bisa memancingnya.
+        // Pemain dan Angel sama-sama membelakangi; koin jatuh di dekat kaki pemain.
         Letakkan(p + arah * 8, arah, p, arah);
-        interactor.view.localRotation = Quaternion.Euler(15, 0, 0);
+        interactor.view.localRotation = Quaternion.Euler(80, 0, 0);
         RunSession.Current.TakeCoin();
-        Noise.Emitted += Catat;
+        ThrownCoin.Landed += Catat;
+        // Ia masih boleh melihat pemain secara kebetulan; yang tidak boleh adalah menyelidiki bunyi koin.
+        bool terpancing = false;
+        angel.StateChanged += s => terpancing |= s == AngelState.Investigate;
+        angel.BeginHunt();
         Assert.IsTrue(pelempar.Throw());
         Assert.AreEqual(0, RunSession.Current.Coins);
         yield return new WaitForSeconds(0.9f);
-        Assert.AreEqual(1, suara.Count);
-        Assert.AreEqual(Noise.Coin, suara[0].jangkauan);
-        angel.BeginHunt();
-        interactor.transform.rotation = Quaternion.LookRotation(-arah);
-        Noise.Emit(suara[0].posisi, Noise.Coin);
-        Assert.AreEqual(AngelState.Investigate, angel.State);
+        Assert.AreEqual(1, jatuh.Count);
+        Assert.IsFalse(terpancing, "koin tidak lagi memancingnya");
+        Assert.AreEqual(0f, angel.Slowness, "koinnya tidak kena");
+        angel.StopHunt();
         yield return new WaitForSeconds(4.2f);
         Assert.IsEmpty(Object.FindObjectsByType<ThrownCoin>(FindObjectsSortMode.None));
         Assert.IsFalse(pelempar.Throw(), "koin sudah habis");
@@ -113,25 +115,56 @@ public class ToolTests : AngelTestBase
     }
 
     [UnityTest]
+    public IEnumerator KoinYangKenaMemperlambatAngelSaatIaBergerak()
+    {
+        yield return SiapkanAlat();
+        var (p, arah) = Lurus(3);
+        Letakkan(p + arah * 8, -arah, p, arah);
+        RunSession.Current.TakeCoin();
+        int kena = 0;
+        angel.Slowed += () => kena++;
+        angel.BeginHunt();
+        Assert.IsTrue(pelempar.BeginAim());
+        Assert.IsTrue(pelempar.OnTarget, "bidikan tidak menandai Angel");
+        pelempar.Cancel();
+        Assert.IsTrue(pelempar.Throw());
+        yield return new WaitForSeconds(1f);
+        Assert.AreEqual(1, kena);
+        Assert.AreEqual(1f, angel.Slowness, 0.001f, "waktunya tidak boleh habis selama ia ditatap");
+
+        // Pemain berpaling: ia mengejar, tetapi pelan.
+        interactor.transform.rotation = Quaternion.LookRotation(-arah);
+        yield return new WaitForSeconds(0.3f);
+        float lambat = 0, mulai = angel.DistanceToPlayer;
+        yield return new WaitForSeconds(0.8f);
+        lambat = (mulai - angel.DistanceToPlayer) / 0.8f;
+        Assert.That(lambat, Is.InRange(1.2f, 2.2f), "kecepatan saat terkena koin");
+        Assert.Less(angel.Slowness, 1f);
+        Assert.Less(lambat, 3.5f, "harus kalah dari pemain yang berjalan");
+        angel.StopHunt();
+    }
+
+    [UnityTest]
     public IEnumerator KoinJatuhDiTandaBidikan()
     {
         yield return SiapkanAlat();
         var (p, arah) = Lurus(3);
-        Letakkan(p + arah * 8, arah, p, arah);
+        // Angel disingkirkan supaya tidak menghalangi lintasan.
+        Letakkan(Builder.FarPointFrom(p + Vector3.up * 1.7f), arah, p, arah);
         for (int i = 0; i < 4; i++) RunSession.Current.TakeCoin();
-        Noise.Emitted += Catat;
+        ThrownCoin.Landed += Catat;
         // Menunduk, lurus, sedikit naik, dan naik sampai memantul di plafon.
         foreach (var sudut in new[] { 35f, 0f, -12f, -35f })
         {
-            suara.Clear();
+            jatuh.Clear();
             interactor.view.localRotation = Quaternion.Euler(sudut, 0, 0);
             Assert.IsTrue(pelempar.BeginAim());
             var tanda = pelempar.PredictedLanding;
             pelempar.Cancel();
             Assert.IsTrue(pelempar.Throw());
-            for (float t = 0; t < 3f && suara.Count == 0; t += Time.deltaTime) yield return null;
-            Assert.AreEqual(1, suara.Count, $"sudut {sudut}");
-            Assert.Less(Vector3.Distance(tanda, suara[0].posisi), 0.45f, $"sudut {sudut}: tanda {tanda}, jatuh {suara[0].posisi}");
+            for (float t = 0; t < 3f && jatuh.Count == 0; t += Time.deltaTime) yield return null;
+            Assert.AreEqual(1, jatuh.Count, $"sudut {sudut}");
+            Assert.Less(Vector3.Distance(tanda, jatuh[0]), 0.45f, $"sudut {sudut}: tanda {tanda}, jatuh {jatuh[0]}");
         }
     }
 
@@ -158,7 +191,7 @@ public class ToolTests : AngelTestBase
         var (tengah, arah) = Sisi(EdgeType.Wall);
         Letakkan(Builder.AngelSpawn, arah, tengah - arah * 0.5f, arah);
         for (int i = 0; i < 3; i++) RunSession.Current.TakeCoin();
-        Noise.Emitted += Catat;
+        ThrownCoin.Landed += Catat;
         foreach (var sudut in new[] { 0f, -80f, -45f })
         {
             interactor.view.localRotation = Quaternion.Euler(sudut, 0, 0);
@@ -166,11 +199,11 @@ public class ToolTests : AngelTestBase
             yield return new WaitForSeconds(0.3f);
         }
         yield return new WaitForSeconds(1.5f);
-        Assert.AreEqual(3, suara.Count);
-        foreach (var s in suara)
+        Assert.AreEqual(3, jatuh.Count);
+        foreach (var s in jatuh)
         {
-            Assert.Less(Vector3.Dot(s.posisi - tengah, arah), 0.1f, "koin tembus dinding");
-            Assert.Less(s.posisi.y, 3f);
+            Assert.Less(Vector3.Dot(s - tengah, arah), 0.1f, "koin tembus dinding");
+            Assert.Less(s.y, 3f);
         }
     }
 }

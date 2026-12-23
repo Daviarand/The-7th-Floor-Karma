@@ -132,6 +132,7 @@ public static partial class Floor7Setup
         SetupDanger(hud);
         SetupMessages(hud);
         SetupStatus(hud, game);
+        SetupZone(hud);
         SetupStory(hud, game);
         SetupControls(hud, game);
         SetupPauseMenu(canvas);
@@ -259,7 +260,7 @@ public static partial class Floor7Setup
         var rows = new[]
         {
             ("WASD", "Jalan"), ("Shift", "Lari"), ("E", "Pakai / ambil"), ("F", "Senter"),
-            ("G", "Tahan: bidik koin, lepas: lempar"), ("M", "Peta HP"), ("Esc", "Jeda"),
+            ("G", "Tahan: bidik koin, lepas: lempar"), ("M", "Peta tablet"), ("Esc", "Jeda"),
         };
         for (int i = 0; i < rows.Length; i++)
         {

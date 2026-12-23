@@ -81,7 +81,7 @@ public class GameManager : MonoBehaviour
 
     RunState run;
     BlackoutDirector blackout;
-    bool chaseExplained, grabExplained, blackoutExplained, coinExplained, throwExplained;
+    bool chaseExplained, grabExplained, blackoutExplained, coinExplained, throwExplained, slowExplained;
     float nextChaseSting;
     Coroutine grabbing;
 
@@ -134,6 +134,7 @@ public class GameManager : MonoBehaviour
         // Rumah ini tidak pulih sepenuhnya dari putaran sebelumnya.
         CurseDirector.Instance.SetResidue(0.14f * LoopCount);
         angel.StateChanged += OnAngelState;
+        angel.Slowed += OnAngelSlowed;
         blackout = FloorBuilder.Instance.GetComponent<BlackoutDirector>();
         blackout.Warned += OnBlackoutWarning;
 
@@ -174,15 +175,18 @@ public class GameManager : MonoBehaviour
 
     void OnAngelState(AngelState state)
     {
-        // Pemain perlu tahu umpannya berhasil, karena Angel sering tidak terlihat saat itu.
-        if (state == AngelState.Investigate && Time.time - ThrownCoin.LastLanded < 0.2f)
-            NotificationUI.Instance.ShowNow("Ia mendengar koin itu", 2f);
         if (state != AngelState.Chase) return;
         if (Time.time >= nextChaseSting) PlaySfx(sfxKetahuan);
         nextChaseSting = Time.time + 8f;
         if (chaseExplained) return;
         chaseExplained = true;
         NotificationUI.Instance.ShowNow("Ia melihatmu! Lari, tatap dia, atau bersembunyi");
+    }
+
+    void OnAngelSlowed()
+    {
+        NotificationUI.Instance.ShowNow(slowExplained ? "Ia melambat" : "Koin itu memberatkan langkahnya. Ia melambat, menjauhlah!", slowExplained ? 1.5f : 4f);
+        slowExplained = true;
     }
 
     void OnBlackoutWarning()
@@ -218,7 +222,7 @@ public class GameManager : MonoBehaviour
         ui.ShowNow("Lift terbuka. LARI!", 3f);
         ui.Show("Ia mengamuk dan tahu di mana kau berada");
         ui.Show("Tidak ada lagi tempat bersembunyi");
-        ui.Show("Sinyal HP hilang");
+        ui.Show("Tabletmu mati");
         ui.SetObjective("Lari ke lift!");
     }
 
@@ -231,7 +235,7 @@ public class GameManager : MonoBehaviour
         if (!throwExplained)
         {
             throwExplained = true;
-            NotificationUI.Instance.Show("Tahan G untuk membidik, lepas untuk melempar koin", 5f);
+            NotificationUI.Instance.Show("Tahan G untuk membidik, lepas untuk melempar. Koin memperlambat Angel", 5f);
         }
         // Tidak memotong kenangan atau cerita yang sedang tampil.
         if (!coinExplained && LoopCount == 0 && !storyPanel.IsPlaying)

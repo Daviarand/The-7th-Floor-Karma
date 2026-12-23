@@ -11,7 +11,7 @@ namespace SeventhFloor
     /// </summary>
     public class AngelBrain
     {
-        public const float MinSearch = 10f, MaxSearch = 15f;
+        public const float MinSearch = 6f, MaxSearch = 10f;
 
         readonly Func<Vector3> nextPatrolPoint;
         readonly Func<Vector3, Vector3> searchPointNear;

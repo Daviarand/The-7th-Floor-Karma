@@ -17,16 +17,18 @@ namespace SeventhFloor
         public DoctorVisual visual;
 
         [Header("Kecepatan (m/detik)")]
-        public float patrolSpeed = 2.5f;
-        public float searchSpeed = 3f;
-        public float investigateSpeed = 3.5f;
-        [Tooltip("Untuk 0, 1, dan 2 kunci")] public float[] chaseSpeeds = { 4.5f, 5f, 5.5f };
-        public float rageSpeed = 6.5f;
-        public float maxSpeed = 7f;
-        [Tooltip("Pengali kecepatan selama lampu padam")] public float darkBoost = 1.4f;
+        public float patrolSpeed = 2.2f;
+        public float searchSpeed = 2.6f;
+        public float investigateSpeed = 3f;
+        [Tooltip("Untuk 0, 1, dan 2 kunci")] public float[] chaseSpeeds = { 3.8f, 4.2f, 4.6f };
+        public float rageSpeed = 5.2f;
+        public float maxSpeed = 5.8f;
+        [Tooltip("Pengali kecepatan selama lampu padam")] public float darkBoost = 1.2f;
+        [Tooltip("Pengali kecepatan setelah terkena koin")] public float slowFactor = 0.45f;
+        [Tooltip("Hanya berkurang saat ia bergerak, supaya tidak habis selama ia ditatap")] public float slowSeconds = 6f;
 
         [Header("Indra dan jarak (m)")]
-        public float sightDistance = 14f;
+        public float sightDistance = 12f;
         public float sightHalfAngle = 65f;
         public float freezeDistance = 20f;
         public float touchDistance = 1.5f;
@@ -41,7 +43,7 @@ namespace SeventhFloor
 
         [Header("Lampu padam")]
         public float blackoutDistance = 12f;
-        public Vector2 stareSeconds = new Vector2(4f, 7f);
+        public Vector2 stareSeconds = new Vector2(6f, 9f);
 
         [Header("Pintu")]
         public float doorOpenSeconds = 1.5f;
@@ -61,15 +63,19 @@ namespace SeventhFloor
         Vector3 goal, stuckAnchor;
         bool hunting, hasGoal;
         int keys;
-        float doorTimer, stuckTimer, stareTimer, stareLimit;
+        float doorTimer, stuckTimer, stareTimer, stareLimit, slowLeft;
         Locker hidingPlace, target;
         float sinceSeenOnEntry;
 
         public event Action<AngelState> StateChanged;
+        /// <summary>Koin mengenainya.</summary>
+        public event Action Slowed;
 
         public AngelState State => brain.State;
         public bool Frozen { get; private set; }
         public bool OpeningDoor => blockedBy != null;
+        /// <summary>1 tepat setelah terkena koin, turun sampai 0 saat ia kembali normal.</summary>
+        public float Slowness => Mathf.Clamp01(slowLeft / slowSeconds);
         /// <summary>Tambahan kecepatan mengejar pada putaran berikutnya.</summary>
         public float SpeedBonus { get; set; }
         public float DistanceToPlayer => player == null ? float.PositiveInfinity : Flat(player.position - transform.position).magnitude;
@@ -136,6 +142,13 @@ namespace SeventhFloor
             if (visual != null) visual.GantiPose("attack");
         }
 
+        /// <summary>Koin karma memberatkan langkahnya. Koin berikutnya mengulang waktunya, tidak menumpuk.</summary>
+        public void Slow()
+        {
+            slowLeft = slowSeconds;
+            Slowed?.Invoke();
+        }
+
         public void SetKeys(int count)
         {
             keys = count;
@@ -148,7 +161,7 @@ namespace SeventhFloor
             agent.Warp(position);
             hasGoal = false;
             blockedBy = null;
-            stuckTimer = 0f;
+            stuckTimer = slowLeft = 0f;
             hidingPlace = target = null;
             brain.Reset();
         }
@@ -172,6 +185,7 @@ namespace SeventhFloor
             // Pose tidak boleh berubah saat ditatap: ia patung.
             if (watched) { Halt(); return; }
 
+            slowLeft = Mathf.Max(0f, slowLeft - Time.deltaTime);
             bool dark = BlackoutDirector.IsDark;
             SetPose();
             if (!dark && !PlayerHidden && DistanceToPlayer <= touchDistance && CanTouchPlayer())
@@ -234,7 +248,7 @@ namespace SeventhFloor
             agent.isStopped = false;
             agent.stoppingDistance = dark ? darkStopDistance : 0f;
             var destination = target != null ? target.exit.position : brain.Destination;
-            agent.speed = CurrentSpeed() * (dark ? darkBoost : 1f);
+            agent.speed = CurrentSpeed() * (dark ? darkBoost : 1f) * (slowLeft > 0f ? slowFactor : 1f);
             if (!hasGoal || (destination - goal).sqrMagnitude > 0.04f)
             {
                 goal = destination;

@@ -63,6 +63,7 @@ namespace SeventhFloor
         /// <summary>Tinggi benda di tiap dinding; dinding yang tidak tercatat masih kosong.</summary>
         readonly Dictionary<(Vector2Int cell, Vector2Int dir), WallUse> walls = new Dictionary<(Vector2Int, Vector2Int), WallUse>();
         readonly List<Transform> lockers = new List<Transform>();
+        readonly List<KeyItem> keys = new List<KeyItem>();
 
         struct WallUse
         {
@@ -71,6 +72,10 @@ namespace SeventhFloor
         }
 
         public IReadOnlyList<Light> Lamps => lamps;
+        /// <summary>Kunci yang belum diambil.</summary>
+        public IEnumerable<KeyItem> KeysLeft => keys.Where(k => k != null && k.CanInteract);
+        /// <summary>Ruangan yang mendapat kunci pada putaran ini, termasuk yang sudah diambil.</summary>
+        public IReadOnlyList<RoomType> KeyRooms { get; private set; } = new RoomType[0];
         public FloorLayout Layout { get; private set; }
         public bool IsReady { get; private set; }
         public Vector3 PlayerSpawn { get; private set; }
@@ -95,6 +100,7 @@ namespace SeventhFloor
             Clear();
             walls.Clear();
             lockers.Clear();
+            keys.Clear();
             Layout = FloorLayoutGenerator.Generate(seed);
             content = new GameObject("Isi Lantai").transform;
             content.SetParent(transform, false);
@@ -389,13 +395,16 @@ namespace SeventhFloor
         {
             var rng = new Random(keySeed);
             var chosen = new List<string>();
-            foreach (var type in KeyPlanner.Pick(Layout, keySeed))
+            KeyRooms = KeyPlanner.Pick(Layout, keySeed);
+            foreach (var type in KeyRooms)
             {
                 var spots = rooms[type].keySpots;
                 int i = rng.Next(spots.Length);
                 if (used != null && used.Contains($"{type}:{i}")) i = (i + 1) % spots.Length;
                 chosen.Add($"{type}:{i}");
-                Instantiate(keyPrefab, spots[i].position, Quaternion.identity, content);
+                var key = Instantiate(keyPrefab, spots[i].position, Quaternion.identity, content).GetComponent<KeyItem>();
+                key.Room = type;
+                keys.Add(key);
             }
             if (used != null)
             {
@@ -433,12 +442,12 @@ namespace SeventhFloor
         public Vector3 NearestWalkable(Vector3 position) =>
             NavMesh.SamplePosition(position, out var hit, 3f, NavMesh.AllAreas) ? hit.position : position;
 
-        /// <summary>Titik di salah satu ruangan. Separuhnya dipilih dari ruangan dekat pemain supaya patroli tetap terasa.</summary>
+        /// <summary>Titik di salah satu ruangan. Sepertiganya dipilih dari ruangan dekat pemain supaya patroli tetap terasa.</summary>
         public Vector3 PatrolPoint(Vector3 playerPosition)
         {
             var rooms = Layout.Rooms.Where(r => r.Type != RoomType.Lobi)
                 .OrderBy(r => (transform.TransformPoint(Layout.AreaCenter(r.Area)) - playerPosition).sqrMagnitude).ToList();
-            int choices = UnityEngine.Random.value < 0.5f ? Mathf.Min(3, rooms.Count) : rooms.Count;
+            int choices = UnityEngine.Random.value < 0.33f ? Mathf.Min(3, rooms.Count) : rooms.Count;
             var area = rooms[UnityEngine.Random.Range(0, choices)].Area;
             var cell = new Vector2Int(UnityEngine.Random.Range(area.xMin, area.xMax), UnityEngine.Random.Range(area.yMin, area.yMax));
             return OnNavMesh(Layout.CellCenter(cell));

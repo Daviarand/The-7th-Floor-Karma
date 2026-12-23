@@ -54,7 +54,12 @@ def senter(m):
     garis(m, r([(250, 512), (360, 512)]), 34, warna=0)
     for a, b in (((745, 400), (880, 330)), ((760, 512), (930, 512)), ((745, 624), (880, 694))): garis(m, r([a, b]), 38)
 
-ikon('lilin_nyala', lilin(True)); ikon('lilin_padam', lilin(False)); ikon('kunci', kunci); ikon('koin', koin); ikon('senter', senter)
+def lift(m):
+    cv2.rectangle(m, (150, 120), (874, 904), 255, 56)
+    isi(m, [(330, 470), (430, 330), (530, 470)][:3]); isi(m, [(494, 560), (694, 560), (594, 700)])
+    garis(m, [(430, 440), (430, 700)], 40); garis(m, [(594, 330), (594, 590)], 40)
+
+ikon('lilin_nyala', lilin(True)); ikon('lilin_padam', lilin(False)); ikon('kunci', kunci); ikon('koin', koin); ikon('lift', lift); ikon('senter', senter)
 
 def alpha(nama, a): cv2.imwrite(f'{UI}/{nama}.png', np.dstack([np.full(a.shape, 255, np.uint8)] * 3 + [np.uint8(np.clip(a, 0, 1) * 255)]))
 x = np.linspace(-1, 1, 512); halus = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))

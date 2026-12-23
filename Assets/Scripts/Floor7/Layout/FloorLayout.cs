@@ -107,6 +107,13 @@ namespace SeventhFloor
             return new Vector3((cell.x - offset) * CellSize, 0f, (cell.y - offset) * CellSize);
         }
 
+        /// <summary>Kebalikan CellCenter: sel di titik lokal ini, bisa saja di luar peta.</summary>
+        public static Vector2Int CellAt(Vector3 local)
+        {
+            const float offset = Size * 0.5f;
+            return new Vector2Int(Mathf.FloorToInt(local.x / CellSize + offset), Mathf.FloorToInt(local.z / CellSize + offset));
+        }
+
         public Vector3 AreaCenter(RectInt area) =>
             (CellCenter(area.min) + CellCenter(area.max - Vector2Int.one)) * 0.5f;
     }

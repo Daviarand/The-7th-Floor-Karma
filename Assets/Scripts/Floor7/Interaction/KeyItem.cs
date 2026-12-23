@@ -9,6 +9,9 @@ namespace SeventhFloor
 
         bool taken;
 
+        /// <summary>Ruangan tempat kunci ini diletakkan.</summary>
+        public RoomType Room { get; set; }
+
         public string Prompt => "E - Ambil kunci";
         public bool CanInteract => !taken;
 

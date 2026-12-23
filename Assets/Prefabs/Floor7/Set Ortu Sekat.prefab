@@ -1,58 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &313048163003906094
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8340301162017103511}
-  - component: {fileID: 2412022831724549880}
-  m_Layer: 0
-  m_Name: chinese_screen_panels
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8340301162017103511
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 313048163003906094}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.2, y: 0.8015634, z: 0.21844572}
-  m_LocalScale: {x: 1.2939677, y: 1.6031268, z: 0.37689143}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 7140622098737618425}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &2412022831724549880
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 313048163003906094}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &845738634803695584
 GameObject:
   m_ObjectHideFlags: 0
@@ -83,8 +30,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8340301162017103511}
-  - {fileID: 2788232576797430438}
+  - {fileID: 2234516318740274750}
+  - {fileID: 3080115084035185950}
   m_Father: {fileID: 8064839993359870818}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4038435002272062610
@@ -107,7 +54,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 0
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!1 &1481264301008549503
+--- !u!1 &2346858620315081791
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -115,8 +62,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2788232576797430438}
-  - component: {fileID: 1815779849575324221}
+  - component: {fileID: 3080115084035185950}
+  - component: {fileID: 8971863433936587733}
   m_Layer: 0
   m_Name: antique_ceramic_vase_01
   m_TagString: Untagged
@@ -124,13 +71,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2788232576797430438
+--- !u!4 &3080115084035185950
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1481264301008549503}
+  m_GameObject: {fileID: 2346858620315081791}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.72, y: 0.2966983, z: 0.32}
@@ -139,13 +86,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7140622098737618425}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1815779849575324221
+--- !u!65 &8971863433936587733
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1481264301008549503}
+  m_GameObject: {fileID: 2346858620315081791}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -160,7 +107,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &2032294035432091168
+--- !u!1 &3580110419779127351
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -168,7 +115,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8771432620731721212}
+  - component: {fileID: 2606879803525791072}
   m_Layer: 0
   m_Name: antique_ceramic_vase_01
   m_TagString: Untagged
@@ -176,20 +123,105 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8771432620731721212
+--- !u!4 &2606879803525791072
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2032294035432091168}
+  m_GameObject: {fileID: 3580110419779127351}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.72, y: 0, z: 0.32}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1009536167477943477}
+  - {fileID: 8929553430618302560}
+  m_Father: {fileID: 8064839993359870818}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3586487135333883528
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2234516318740274750}
+  - component: {fileID: 4468269976488052714}
+  m_Layer: 0
+  m_Name: chinese_screen_panels
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2234516318740274750
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3586487135333883528}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.2, y: 0.8015634, z: 0.21844572}
+  m_LocalScale: {x: 1.2939677, y: 1.6031268, z: 0.37689143}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7140622098737618425}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &4468269976488052714
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3586487135333883528}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &3776866026621598867
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1610658740835221866}
+  m_Layer: 0
+  m_Name: chinese_screen_panels
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1610658740835221866
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3776866026621598867}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.2, y: 0, z: 0.21844572}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5065596898569280873}
   m_Father: {fileID: 8064839993359870818}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4118349651219940577
@@ -223,8 +255,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7140622098737618425}
-  - {fileID: 510159339556224986}
-  - {fileID: 8771432620731721212}
+  - {fileID: 1610658740835221866}
+  - {fileID: 2606879803525791072}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2105792714063097499
@@ -242,45 +274,75 @@ MonoBehaviour:
   width: 1.7842906
   depth: 0.49214524
   height: 1.6031265
---- !u!1 &8386184775311367165
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 510159339556224986}
-  m_Layer: 0
-  m_Name: chinese_screen_panels
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &510159339556224986
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8386184775311367165}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.2, y: 0, z: 0.21844572}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5065596898569280873}
-  m_Father: {fileID: 8064839993359870818}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &4423784643399021
+--- !u!1001 &1334765321093408034
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 8771432620731721212}
+    m_TransformParent: {fileID: 1610658740835221866}
+    m_Modifications:
+    - target: {fileID: 3812177358953709609, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_Name
+      value: chinese_screen_panels
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.022464037
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.000000059604645
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.12269214
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+--- !u!4 &5065596898569280873 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
+  m_PrefabInstance: {fileID: 1334765321093408034}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8494076057669532088
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2606879803525791072}
     m_Modifications:
     - target: {fileID: 1012501375853335000, guid: 2bd01c2156b749c4ca968c0b965e53e1, type: 3}
       propertyPath: m_LocalScale.x
@@ -343,70 +405,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2bd01c2156b749c4ca968c0b965e53e1, type: 3}
---- !u!4 &1009536167477943477 stripped
+--- !u!4 &8929553430618302560 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1012501375853335000, guid: 2bd01c2156b749c4ca968c0b965e53e1, type: 3}
-  m_PrefabInstance: {fileID: 4423784643399021}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &1334765321093408034
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 510159339556224986}
-    m_Modifications:
-    - target: {fileID: 3812177358953709609, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_Name
-      value: chinese_screen_panels
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.022464037
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.000000059604645
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.12269214
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
---- !u!4 &5065596898569280873 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6109859082041210955, guid: c34e3fde56c308e43b67c0309edc2358, type: 3}
-  m_PrefabInstance: {fileID: 1334765321093408034}
+  m_PrefabInstance: {fileID: 8494076057669532088}
   m_PrefabAsset: {fileID: 0}

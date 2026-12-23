@@ -46,10 +46,10 @@ public class AngelBrainTests
         Assert.AreEqual(Pemain, otak.Destination, "tidak boleh tahu posisi baru pemain");
         otak.Tick(2, false, Pemain, true);
         Assert.AreEqual(AngelState.Search, otak.State);
-        otak.Tick(11.9f, false, Pemain, true);
-        Assert.AreEqual(AngelState.Search, otak.State, "mencari minimal 10 detik");
-        otak.Tick(17.1f, false, Pemain, true);
-        Assert.AreEqual(AngelState.Patrol, otak.State, "mencari maksimal 15 detik");
+        otak.Tick(7.9f, false, Pemain, true);
+        Assert.AreEqual(AngelState.Search, otak.State, "mencari minimal 6 detik");
+        otak.Tick(12.1f, false, Pemain, true);
+        Assert.AreEqual(AngelState.Patrol, otak.State, "mencari maksimal 10 detik");
     }
 
     [Test]

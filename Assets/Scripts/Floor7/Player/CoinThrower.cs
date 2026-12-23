@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SeventhFloor
 {
     /// <summary>
-    /// Melempar koin karma untuk memancing Angel ke tempat lain.
+    /// Melempar koin karma ke Angel untuk memperlambat langkahnya.
     /// Tombol ditahan untuk membidik, dilepas untuk melempar, klik kanan untuk batal.
     /// </summary>
     public class CoinThrower : MonoBehaviour
@@ -21,6 +21,9 @@ namespace SeventhFloor
         public AudioSource source;
         public AudioClip throwClip;
 
+        [Tooltip("Warna bidikan saat tepat ke Angel")] public Color onTarget = new Color(1f, 0.3f, 0.2f, 1f);
+
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         const int MaxPoints = 128;
         const float CoinRadius = 0.06f;
 
@@ -28,9 +31,14 @@ namespace SeventhFloor
         readonly RaycastHit[] hits = new RaycastHit[8];
         PlayerMovement movement;
         float raised;
+        Gradient plain, marked;
+        Renderer ring;
+        MaterialPropertyBlock block;
         Vector3 heldRest;
 
         public bool Aiming { get; private set; }
+        /// <summary>Lemparan sekarang akan mengenai Angel.</summary>
+        public bool OnTarget { get; private set; }
         /// <summary>Titik jatuh menurut bidikan terakhir.</summary>
         public Vector3 PredictedLanding { get; private set; }
 
@@ -38,6 +46,14 @@ namespace SeventhFloor
         {
             movement = GetComponent<PlayerMovement>();
             if (held != null) heldRest = held.localPosition;
+            block = new MaterialPropertyBlock();
+            if (marker != null) ring = marker.GetComponent<Renderer>();
+            if (arc != null)
+            {
+                plain = arc.colorGradient;
+                marked = new Gradient();
+                marked.SetKeys(new[] { new GradientColorKey(onTarget, 0), new GradientColorKey(onTarget, 1) }, plain.alphaKeys);
+            }
             Show(false);
         }
 
@@ -149,6 +165,7 @@ namespace SeventhFloor
             var offset = held != null ? held.position - p : Vector3.zero;
             var normal = Vector3.up;
             int n = 0;
+            OnTarget = false;
             // Langkah dan urutannya sama dengan mesin fisika, supaya tandanya tepat juga setelah memantul di plafon.
             float step = Time.fixedDeltaTime;
             while (n < MaxPoints)
@@ -167,18 +184,26 @@ namespace SeventhFloor
                     break;
                 }
                 p += move;
+                if (!ThrownCoin.Touches(p)) continue;
+                OnTarget = true;
+                normal = (view.position - p).normalized;
+                if (n < MaxPoints) points[n++] = p;
+                break;
             }
             PredictedLanding = p;
             if (arc != null)
             {
                 arc.positionCount = n;
                 arc.SetPositions(points);
+                arc.colorGradient = OnTarget ? marked : plain;
             }
             if (marker != null)
             {
                 marker.position = p - normal * (CoinRadius - 0.015f);
                 marker.rotation = Quaternion.LookRotation(-normal);
-                marker.localScale = Vector3.one * (0.5f + 0.05f * Mathf.Sin(Time.time * 5f));
+                marker.localScale = Vector3.one * ((OnTarget ? 0.8f : 0.5f) + 0.05f * Mathf.Sin(Time.time * 5f));
+                if (OnTarget) block.SetColor(BaseColor, onTarget); else block.Clear();
+                if (ring != null) ring.SetPropertyBlock(block);
             }
         }
     }

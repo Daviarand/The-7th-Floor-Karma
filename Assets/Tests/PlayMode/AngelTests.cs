@@ -132,13 +132,13 @@ public class AngelTests : AngelTestBase
         angel.BeginHunt();
         float mulai = Time.time;
         Time.timeScale = 3f;
-        while (gelap < 0 && Time.time < mulai + 10f)
+        while (gelap < 0 && Time.time < mulai + 12f)
         {
             if (BlackoutDirector.IsDark) gelap = Time.time;
             yield return null;
         }
         Assert.Greater(gelap, 0, "lampu tidak pernah padam");
-        Assert.That(peringatan - mulai, Is.InRange(3.9f, 7.3f));
+        Assert.That(peringatan - mulai, Is.InRange(5.9f, 9.3f));
         Assert.Greater(gelap - peringatan, 0.4f, "tidak ada jeda peringatan");
     }
 

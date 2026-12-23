@@ -18,7 +18,7 @@ public class FotoGameplay
         var cam = Camera.main;
         foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
         {
-            if (!c.isRootCanvas) continue;
+            if (!c.isRootCanvas || c.gameObject.layer == LayerMask.NameToLayer("Peta")) continue;
             c.renderMode = RenderMode.ScreenSpaceCamera;
             c.worldCamera = cam;
             c.planeDistance = cam.nearClipPlane + 0.05f;
@@ -95,6 +95,57 @@ public class FotoGameplay
         for (float t = 0; t < 8f && RunSession.Current.Lives == 3; t += Time.deltaTime) yield return null;
         yield return new WaitForSeconds(0.6f);
         Foto("game-20-tertangkap");
+    }
+
+    [UnityTest]
+    public IEnumerator Tablet()
+    {
+        RunSession.NewGame(3);
+        yield return SceneManager.LoadSceneAsync("MainScene");
+        yield return new WaitForSeconds(9f);
+        var angel = AngelAI.Instance;
+        angel.StopHunt();
+        var tablet = Object.FindFirstObjectByType<PhoneController>();
+        var pemain = GameObject.FindGameObjectWithTag("Player").transform;
+        var lantai = FloorBuilder.Instance;
+        var kunci = lantai.KeysLeft.First();
+        var kosong = lantai.Layout.Rooms.First(r => r.Type != RoomType.Lobi && !lantai.KeyRooms.Contains(r.Type));
+        void Pergi(Vector3 ke) => pemain.GetComponent<PlayerMovement>().Teleport(lantai.NearestWalkable(ke), pemain.rotation);
+        Pergi(lantai.Layout.AreaCenter(kosong.Area));
+        yield return new WaitForSeconds(1f);
+        Foto("game-21-ruangan-kosong");
+        tablet.SendMessage("TogglePhone");
+        yield return new WaitForSeconds(0.13f);
+        Foto("game-22-tablet-naik");
+        yield return new WaitForSeconds(1f);
+        Foto("game-23-tablet-kosong");
+        Pergi(lantai.Layout.AreaCenter(lantai.Layout.Room(kunci.Room).Area));
+        yield return new WaitForSeconds(0.6f);
+        Foto("game-24-tablet-kunci");
+        var ruang = lantai.Layout.Room(kunci.Room).Area;
+        Pergi(lantai.Layout.CellCenter(ruang.min) + new Vector3(0, 0, -4f));
+        pemain.GetComponent<Flashlight>().Toggle();
+        yield return new WaitForSeconds(0.6f);
+        Foto("game-25-tablet-senter");
+        Pergi(lantai.PlayerSpawn);
+        angel.Relocate(lantai.NearestWalkable(pemain.position + pemain.forward * 5f));
+        yield return new WaitForSeconds(0.6f);
+        Foto("game-26-tablet-gangguan");
+        tablet.SendMessage("TogglePhone");
+        yield return new WaitForSeconds(0.6f);
+        RunSession.Current.TakeCoin();
+        var pelempar = pemain.GetComponent<CoinThrower>();
+        pelempar.key = KeyCode.None;
+        angel.transform.rotation = Quaternion.LookRotation(-pemain.forward);
+        Camera.main.transform.localRotation = Quaternion.identity;
+        pelempar.enabled = false; pelempar.enabled = true;
+        pelempar.BeginAim();
+        Debug.Log("Floor7 tepat sasaran: " + pelempar.OnTarget);
+        Foto("game-27-bidik-angel");
+        pelempar.Cancel();
+        pelempar.Throw();
+        yield return new WaitForSeconds(0.75f);
+        Foto("game-28-melambat");
     }
 
     [UnityTest]

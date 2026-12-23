@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1270399201607800968
+--- !u!1 &1640820574164931432
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,28 +8,28 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3713570824947786285}
+  - component: {fileID: 6084623074609838444}
   m_Layer: 0
-  m_Name: Ottoman_01
+  m_Name: painted_wooden_cabinet_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3713570824947786285
+--- !u!4 &6084623074609838444
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1270399201607800968}
+  m_GameObject: {fileID: 1640820574164931432}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.55, y: 0, z: 0.40593714}
+  m_LocalPosition: {x: -0.25, y: 0, z: 0.321772}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7385355284887404676}
+  - {fileID: 7645475257465761242}
   m_Father: {fileID: 7383701697391908858}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2056578292990425827
@@ -62,8 +62,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7438283930913299915}
-  - {fileID: 8565697342284367948}
+  - {fileID: 1266581615289991096}
+  - {fileID: 6948857109278454963}
   m_Father: {fileID: 7383701697391908858}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &983568424765479728
@@ -86,7 +86,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 0
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!1 &3271688466871194695
+--- !u!1 &2217935001303467491
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -94,30 +94,51 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6013951046356502294}
+  - component: {fileID: 6948857109278454963}
+  - component: {fileID: 1874940841713103474}
   m_Layer: 0
-  m_Name: painted_wooden_cabinet_02
+  m_Name: Ottoman_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6013951046356502294
+--- !u!4 &6948857109278454963
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3271688466871194695}
+  m_GameObject: {fileID: 2217935001303467491}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.25, y: 0, z: 0.321772}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.55, y: 0.26533765, z: 0.40593714}
+  m_LocalScale: {x: 0.52797645, y: 0.5306753, z: 0.75187427}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7645475257465761242}
-  m_Father: {fileID: 7383701697391908858}
+  m_Children: []
+  m_Father: {fileID: 4025628504268450574}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1874940841713103474
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2217935001303467491}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4837626263921001268
 GameObject:
   m_ObjectHideFlags: 0
@@ -149,8 +170,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4025628504268450574}
-  - {fileID: 6013951046356502294}
-  - {fileID: 3713570824947786285}
+  - {fileID: 6084623074609838444}
+  - {fileID: 6065238009113171685}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1626333358834962775
@@ -168,7 +189,7 @@ MonoBehaviour:
   width: 1.6279765
   depth: 0.7818743
   height: 2.0548587
---- !u!1 &6533869664056395352
+--- !u!1 &7374123322372289062
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -176,8 +197,40 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7438283930913299915}
-  - component: {fileID: 1572636736498249382}
+  - component: {fileID: 6065238009113171685}
+  m_Layer: 0
+  m_Name: Ottoman_01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6065238009113171685
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7374123322372289062}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.55, y: 0, z: 0.40593714}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5445977578634142367}
+  m_Father: {fileID: 7383701697391908858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7811807500677763539
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1266581615289991096}
+  - component: {fileID: 8413841730783594582}
   m_Layer: 0
   m_Name: painted_wooden_cabinet_02
   m_TagString: Untagged
@@ -185,13 +238,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7438283930913299915
+--- !u!4 &1266581615289991096
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6533869664056395352}
+  m_GameObject: {fileID: 7811807500677763539}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.25, y: 1.0274293, z: 0.321772}
@@ -200,13 +253,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4025628504268450574}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1572636736498249382
+--- !u!65 &8413841730783594582
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6533869664056395352}
+  m_GameObject: {fileID: 7811807500677763539}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -221,140 +274,13 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &7906643371189107496
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8565697342284367948}
-  - component: {fileID: 1547737282243364539}
-  m_Layer: 0
-  m_Name: Ottoman_01
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8565697342284367948
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7906643371189107496}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.55, y: 0.26533765, z: 0.40593714}
-  m_LocalScale: {x: 0.52797645, y: 0.5306753, z: 0.75187427}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4025628504268450574}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1547737282243364539
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7906643371189107496}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!1001 &5348267068836938687
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 3713570824947786285}
-    m_Modifications:
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.85
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.85
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.85
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.0007824302
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.000028163195
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -0.001767695
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8919783639169665971, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-      propertyPath: m_Name
-      value: Ottoman_01
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
---- !u!4 &7385355284887404676 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
-  m_PrefabInstance: {fileID: 5348267068836938687}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6811788958913483607
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 6013951046356502294}
+    m_TransformParent: {fileID: 6084623074609838444}
     m_Modifications:
     - target: {fileID: 3788225246734040717, guid: 36478babe598e3f40908f949d8a11899, type: 3}
       propertyPath: m_LocalScale.x
@@ -421,4 +347,78 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 3788225246734040717, guid: 36478babe598e3f40908f949d8a11899, type: 3}
   m_PrefabInstance: {fileID: 6811788958913483607}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &7481937828764213668
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6065238009113171685}
+    m_Modifications:
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.0007824302
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.000028163195
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.001767695
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8919783639169665971, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+      propertyPath: m_Name
+      value: Ottoman_01
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+--- !u!4 &5445977578634142367 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3190467254939976507, guid: 4c5f4999ceaa5474eb0cc103a2e02b91, type: 3}
+  m_PrefabInstance: {fileID: 7481937828764213668}
   m_PrefabAsset: {fileID: 0}

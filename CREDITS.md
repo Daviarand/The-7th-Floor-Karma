@@ -10,6 +10,10 @@ Bebas dipakai tanpa atribusi, tetapi sumbernya dicatat di sini. Halaman tiap ase
 
 Peta AO, kekasaran, dan logam digabung menjadi satu file `*_mask.jpg`.
 
+## Human Base Meshes, Blender Studio (CC0)
+
+Tangan yang memegang tablet dipotong dari `GEO-body_male_realistic`, paket `human-base-meshes-bundle-v1.4.1`, https://www.blender.org/download/demo-files/#assets. Pose, tekstur, lengan baju, dan tabletnya dibuat oleh `Tools/Blender/buat_tangan.py`.
+
 ## Font (SIL Open Font License 1.1)
 
 - **Cormorant Garamond** (judul, pesan, cerita), lisensi di `Assets/Art/Fonts/OFL-Cormorant.txt`.
