@@ -42,6 +42,52 @@ public class FloorBuilderTests : FloorTestBase
         }
     }
 
+    /// <summary>Perabot dinding tidak boleh menutup pintu atau menghalangi tatapan ke tempat kunci.</summary>
+    [UnityTest]
+    public IEnumerator PerabotTidakMenghalangiPintuDanKunci()
+    {
+        var gagal = new System.Collections.Generic.List<string>();
+        for (int s = 0; s < 20; s++)
+        {
+            Builder.Build(s, s);
+            yield return null;
+            Assert.Greater(Object.FindObjectsByType<WallSet>(FindObjectsSortMode.None).Length, 25, $"seed {s}: ruangan sepi");
+            var jalur = new NavMeshPath();
+            foreach (var pintu in Door.All)
+            {
+                var t = pintu.transform;
+                bool lewat = NavMesh.SamplePosition(t.position + t.forward * 0.9f, out var a, 0.35f, NavMesh.AllAreas)
+                    && NavMesh.SamplePosition(t.position - t.forward * 0.9f, out var b, 0.35f, NavMesh.AllAreas)
+                    && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, jalur) && jalur.status == NavMeshPathStatus.PathComplete
+                    && Enumerable.Range(1, jalur.corners.Length - 1).Sum(i => Vector3.Distance(jalur.corners[i - 1], jalur.corners[i])) < 3f;
+                if (!lewat) gagal.Add($"seed {s} pintu {t.position}");
+            }
+            foreach (var isi in Object.FindObjectsByType<RoomContent>(FindObjectsSortMode.None))
+                foreach (var titik in isi.keySpots)
+                    if (!BisaDitatap(titik.position)) gagal.Add($"seed {s} {isi.type}/{titik.name}");
+        }
+        Assert.IsEmpty(gagal, string.Join("\n", gagal));
+    }
+
+    // Ada tempat berdiri yang terjangkau, dalam jarak ambil, tanpa benda padat di antaranya.
+    bool BisaDitatap(Vector3 benda)
+    {
+        var ruang = Builder.Layout.RoomAt(Sel(benda))?.Type;
+        var jalur = new NavMeshPath();
+        for (float r = 0.5f; r <= 1.9f; r += 0.2f)
+            for (int i = 0; i < 24; i++)
+            {
+                var kaki = new Vector3(benda.x, 0, benda.z) + Quaternion.Euler(0, i * 15f, 0) * Vector3.forward * r;
+                if (!NavMesh.SamplePosition(kaki, out var pijak, 0.15f, NavMesh.AllAreas) || Builder.Layout.RoomAt(Sel(pijak.position))?.Type != ruang) continue;
+                var mata = new Vector3(pijak.position.x, 1.58f, pijak.position.z);
+                if (Vector3.Distance(mata, benda) > 2.4f) continue;
+                if (Physics.Linecast(mata, Vector3.MoveTowards(benda, mata, 0.12f), ~0, QueryTriggerInteraction.Ignore)) continue;
+                NavMesh.CalculatePath(Builder.PlayerSpawn, pijak.position, NavMesh.AllAreas, jalur);
+                if (jalur.status == NavMeshPathStatus.PathComplete) return true;
+            }
+        return false;
+    }
+
     [UnityTest]
     public IEnumerator IsiLantaiSesuaiDesain()
     {

@@ -105,11 +105,50 @@ public class ToolTests : AngelTestBase
         interactor.transform.rotation = Quaternion.LookRotation(-arah);
         Noise.Emit(suara[0].posisi, Noise.Coin);
         Assert.AreEqual(AngelState.Investigate, angel.State);
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(4.2f);
         Assert.IsEmpty(Object.FindObjectsByType<ThrownCoin>(FindObjectsSortMode.None));
         Assert.IsFalse(pelempar.Throw(), "koin sudah habis");
         Assert.AreEqual(0, RunSession.Current.Coins);
         Assert.AreEqual("Tidak ada koin untuk dilempar", ui.messageText.text);
+    }
+
+    [UnityTest]
+    public IEnumerator KoinJatuhDiTandaBidikan()
+    {
+        yield return SiapkanAlat();
+        var (p, arah) = Lurus(3);
+        Letakkan(p + arah * 8, arah, p, arah);
+        for (int i = 0; i < 4; i++) RunSession.Current.TakeCoin();
+        Noise.Emitted += Catat;
+        // Menunduk, lurus, sedikit naik, dan naik sampai memantul di plafon.
+        foreach (var sudut in new[] { 35f, 0f, -12f, -35f })
+        {
+            suara.Clear();
+            interactor.view.localRotation = Quaternion.Euler(sudut, 0, 0);
+            Assert.IsTrue(pelempar.BeginAim());
+            var tanda = pelempar.PredictedLanding;
+            pelempar.Cancel();
+            Assert.IsTrue(pelempar.Throw());
+            for (float t = 0; t < 3f && suara.Count == 0; t += Time.deltaTime) yield return null;
+            Assert.AreEqual(1, suara.Count, $"sudut {sudut}");
+            Assert.Less(Vector3.Distance(tanda, suara[0].posisi), 0.45f, $"sudut {sudut}: tanda {tanda}, jatuh {suara[0].posisi}");
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator BatalMembidikTidakMemakaiKoin()
+    {
+        yield return SiapkanAlat();
+        Assert.IsFalse(pelempar.BeginAim(), "membidik tanpa koin");
+        RunSession.Current.TakeCoin();
+        Assert.IsTrue(pelempar.BeginAim());
+        Assert.IsTrue(pelempar.Aiming);
+        pelempar.Cancel();
+        yield return null;
+        yield return null;
+        Assert.IsFalse(pelempar.Aiming);
+        Assert.AreEqual(1, RunSession.Current.Coins);
+        Assert.IsEmpty(Object.FindObjectsByType<ThrownCoin>(FindObjectsSortMode.None));
     }
 
     [UnityTest]

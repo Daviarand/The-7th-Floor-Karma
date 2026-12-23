@@ -104,6 +104,7 @@ public static partial class Floor7Setup
         var key = SavePart("Kunci", BuildKey);
         var coin = SavePart("Koin", BuildCoin);
         var battery = SavePart("Baterai", BuildBattery);
+        BuildRipple();
         SavePart("Koin Lempar", BuildThrownCoin);
         var locker = SavePart("Loker", root => BuildLocker(root, "loker"));
         var wardrobe = SavePart("Lemari Sembunyi", root => BuildLocker(root, "lemari"));
@@ -111,7 +112,8 @@ public static partial class Floor7Setup
         var decor = new[]
         {
             WallDecor("hanging_picture_frame_01", 1.2f, 0.5f, 0.7f, 0.03f), WallDecor("wall_clock", 1.85f, 0.32f, 0.32f, 0.05f),
-            WallDecor("ornate_mirror_01", 1.15f, 0.5f, 0.75f, 0.04f), WallDecor("standing_picture_frame_01", 1.4f, 0.28f, 0.36f, 0.06f),
+            WallDecor("ornate_mirror_01", 1.15f, 0.5f, 0.75f, 0.04f), WallDecor("fancy_picture_frame_01", 1.3f, 0.75f, 0.58f, 0.03f),
+            WallDecor("hanging_picture_frame_02", 1.35f, 0.75f, 0.5f, 0.03f), WallDecor("postcard_set_01", 1.3f, 0.62f, 0.5f, 0.01f),
         };
         var photo = BuildPhoto();
         var rubble = new[] { Prop("Puing A", "puing_a"), Prop("Puing B", "puing_b"), Prop("Puing C", "puing_c") };
@@ -139,7 +141,7 @@ public static partial class Floor7Setup
                 new Ambience.Stage { loop = Clip("Latar2.wav"), volume = 0.5f, accents = new[] { Clip("Retak.wav"), Clip("Isak.wav"), Clip("Bisik.wav") } },
                 new Ambience.Stage { loop = Clip("Latar3.wav"), volume = 0.7f, accents = new[] { Clip("Retak.wav"), Clip("Isak.wav") } },
             };
-            b.wallDecor = decor; b.photoPrefab = photo; b.rubble = rubble; b.chainPrefab = chain;
+            b.corridorSets = CorridorSets(); b.wallDecor = decor; b.photoPrefab = photo; b.rubble = rubble; b.chainPrefab = chain;
             var blackout = root.gameObject.AddComponent<BlackoutDirector>();
             blackout.audioSource = root.gameObject.AddComponent<AudioSource>();
             blackout.audioSource.playOnAwake = false;
@@ -262,7 +264,7 @@ public static partial class Floor7Setup
         quad.transform.localRotation = Quaternion.Euler(-90, 0, 0);
         quad.transform.localScale = new Vector3(Cell, Cell, 1);
         UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
-        quad.GetComponent<Renderer>().sharedMaterial = Floor7Art.Surface("Plafon", "plastered_wall_04", new Color(0.72f, 0.70f, 0.66f), 3f, true, "castle_wall_slates");
+        quad.GetComponent<Renderer>().sharedMaterial = Floor7Art.Surface("Plafon", "plastered_wall_04", new Color(1.5f, 1.45f, 1.36f), 3f, true, "castle_wall_slates");
     }
 
     static void BuildLamp(Transform root)
@@ -570,21 +572,107 @@ public static partial class Floor7Setup
 
     static void BuildThrownCoin(Transform root)
     {
-        Visual(root, "Assets/3D Models/Coins/lp.fbx", 0.12f);
+        Visual(root, CoinModel, 0.11f);
+        ShineCoin(root);
         var ball = root.gameObject.AddComponent<SphereCollider>();
-        ball.radius = 0.06f;
+        ball.radius = 0.055f;
+        ball.sharedMaterial = CoinBounce();
         var rb = root.gameObject.AddComponent<Rigidbody>();
         rb.mass = 0.1f;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+        var trail = root.gameObject.AddComponent<TrailRenderer>();
+        trail.time = 0.22f;
+        trail.minVertexDistance = 0.05f;
+        trail.widthCurve = AnimationCurve.Linear(0, 0.045f, 1, 0f);
+        trail.colorGradient = Fade(new Color(1f, 0.78f, 0.35f), 0.45f, 0f);
+        trail.sharedMaterial = Glowing("Cahaya Koin", null, Color.white);
+        trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
         var coin = root.gameObject.AddComponent<ThrownCoin>();
         coin.source = Speaker(root, 25f);
-        coin.landClip = Clip("Koin.wav");
+        coin.landClip = Clip("KoinJatuh.wav");
+        coin.settleClip = Clip("KoinPutar.wav");
+        coin.ripplePrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Riak Bunyi.prefab").GetComponent<Ripple>();
+    }
+
+    const string CoinModel = "Assets/3D Models/Coins/lp.fbx";
+
+    static PhysicsMaterial CoinBounce()
+    {
+        const string path = MaterialDir + "/Koin.physicMaterial";
+        var m = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(path);
+        if (m == null)
+        {
+            m = new PhysicsMaterial();
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.bounciness = 0.45f;
+        m.bounceCombine = PhysicsMaterialCombine.Maximum;
+        m.dynamicFriction = m.staticFriction = 0.5f;
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    static Gradient Fade(Color c, float from, float to)
+    {
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(c, 0), new GradientColorKey(c, 1) }, new[] { new GradientAlphaKey(from, 0), new GradientAlphaKey(to, 1) });
+        return g;
+    }
+
+    /// <summary>Material cahaya tipis yang ditambahkan ke gambar di belakangnya.</summary>
+    static Material Glowing(string name, string texture, Color color)
+    {
+        string path = $"{MaterialDir}/{name}.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        if (texture != null) mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texture));
+        mat.SetColor("_BaseColor", color);
+        mat.SetFloat("_Surface", 1);
+        mat.SetFloat("_Blend", 2);
+        mat.SetFloat("_SrcBlend", 5);
+        mat.SetFloat("_DstBlend", 1);
+        mat.SetFloat("_ZWrite", 0);
+        mat.SetFloat("_Cull", 0);
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.renderQueue = 3000;
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    /// <summary>Lingkaran bercahaya yang rebah di permukaan; sisi depannya menghadap -Z.</summary>
+    static GameObject Ring(Transform parent, string name, Color color)
+    {
+        var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        quad.name = name;
+        quad.transform.SetParent(parent, false);
+        UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
+        var r = quad.GetComponent<Renderer>();
+        r.sharedMaterial = Glowing(name, "Assets/Art/UI/cincin.png", color);
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
+        return quad;
+    }
+
+    static void BuildRipple()
+    {
+        var ring = Ring(null, "Riak Bunyi", new Color(1f, 0.8f, 0.45f, 0.5f));
+        ring.AddComponent<Ripple>();
+        PrefabUtility.SaveAsPrefabAsset(ring, $"{PrefabDir}/Riak Bunyi.prefab");
+        UnityEngine.Object.DestroyImmediate(ring);
     }
 
     static void BuildCoin(Transform root)
     {
-        Visual(Group(root, "Putar", new Vector3(0, 0.9f, 0)), "Assets/3D Models/Coins/lp.fbx", 0.3f);
+        Visual(Group(root, "Putar", new Vector3(0, 0.9f, 0)), CoinModel, 0.3f);
+        ShineCoin(root);
         var ball = root.gameObject.AddComponent<SphereCollider>();
         ball.center = new Vector3(0, 0.9f, 0);
         ball.radius = 0.6f;

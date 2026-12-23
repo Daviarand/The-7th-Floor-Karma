@@ -5,19 +5,24 @@ using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
 
-// Aturan perabot: minimal 1,2 m dari tengah sisi tiap sel tepi, karena pintu bisa muncul di sana.
+// Aturan perabot tetap: minimal 1,2 m dari tengah sisi tiap sel tepi, karena pintu bisa muncul di sana.
 // Di sepanjang dinding berarti hanya sudut (0,8 m) dan sambungan antar sel (+-0,8 m) yang boleh dipakai.
+// Tengah dinding yang ternyata tidak berpintu diisi FloorBuilder dengan set dari Floor7Setup.Sets.cs.
 public static partial class Floor7Setup
 {
-    class RoomSketch
+    partial class RoomSketch
     {
         public readonly List<Transform> Keys = new List<Transform>();
         public readonly List<Transform> Coins = new List<Transform>();
         public readonly List<Transform> Lockers = new List<Transform>();
         readonly Transform root, furniture;
 
-        public RoomSketch(Transform root)
+        readonly bool againstWall;
+
+        /// <param name="againstWall">Set dinding: benda tidak boleh menembus dinding di Z = 0.</param>
+        public RoomSketch(Transform root, bool againstWall = false)
         {
+            this.againstWall = againstWall;
             this.root = root;
             furniture = Group(root, "Perabot");
             // Bagian atas perabot tidak boleh menjadi jalur Angel.
@@ -135,6 +140,7 @@ public static partial class Floor7Setup
             c.lockerSpots = sketch.Lockers.ToArray();
             c.lockerPrefab = locker;
             c.coinSpots = sketch.Coins.ToArray();
+            c.wallSets = SetsFor(type);
         }).GetComponent<RoomContent>();
 
     // 8 x 8 m
@@ -144,7 +150,16 @@ public static partial class Floor7Setup
         r.Put("potted_plant_04", -3.5f, 0, 3.5f, 0.6f, 0.95f, 0.6f);
         r.Put("Ottoman_01", 3.5f, 0, -3.5f, 0.75f, 0.5f, 0.6f);
         r.Decor("standing_picture_frame_01", 0.5f, 0.78f, 0.1f, 0.2f, 0.25f, 0.12f, 160);
-
+        r.Small("clipboard", -0.35f, 0.78f, 0.05f, 200); r.Small("office_notepads#stack", 0.05f, 0.78f, -0.1f, 180, 0.6f); r.Small("vintage_telephone_wall_clock", -0.6f, 0.78f, -0.05f, 180, 0.6f);
+        r.Real("painted_wooden_chair_02", 0.1f, 0, 0.85f, 190, 0.8f);
+        r.Real("sofa_02", 0, 0, 3.42f, 180, 0.88f);
+        r.Real("GothicCommode_01", 3.55f, 0, 0, 270); r.Small("antique_ceramic_vase_01", 3.55f, 1.21f, 0, 0);
+        r.Real("chinese_screen_panels", -3.5f, 0, 0, 90);
+        r.Real("WetFloorSign_01", -3.4f, 0, -3.4f, 40); r.Real("wooden_bucket_02", -3.6f, 0, -3.05f, 0, 0.7f);
+        r.Real("painted_wooden_bench", 0, 0, -3.6f);
+        r.Papers(-1.1f, 1.1f, 3);
+        float meja = r.Real("chinese_tea_table", 0, 0, 2.35f, 0, 0.85f); r.Small("office_notepads#a4_b", -0.12f, meja, 2.3f, 25); r.Small("ceramic_vase_03", 0.2f, meja, 2.45f);
+        r.Flat("Karpet", 0, 2.6f, 3f, 1.9f, Floor7Art.Surface("Karpet", "floral_jacquard", new Color(0.5f, 0.24f, 0.22f), 1f, true));
     }
 
     // 8 x 8 m
@@ -156,7 +171,13 @@ public static partial class Floor7Setup
         r.Put("SchoolChair_01", 0, 0, -2.85f, 0.45f, 0.45f, 0.5f, 180, 0.95f);
         r.Put("wooden_crate_02", 3.5f, 0, -3.5f, 0.75f, 0.4f, 0.45f);
         r.Decor("rubber_duck_toy", 3.05f, 0, -3.0f, 0.2f, 0.28f, 0.28f, 30);
-        r.Decor("cardboard_box_01", 0.95f, 0, 3.65f, 0.4f, 0.3f, 0.45f, 12);
+        r.Flat("Karpet", 0, 0, 2.6f, 1.9f, Floor7Art.Surface("KarpetAnak", "gingham_check", new Color(0.55f, 0.62f, 0.72f), 1.2f, true));
+        r.Real("painted_wooden_cabinet", -3.6f, 0, 0, 90, 0.85f); r.Small("alarm_clock_01", -3.6f, 1.0f, 0.2f, 100); r.Small("Ukulele_01", -3.62f, 1.0f, -0.25f, 90);
+        r.Real("painted_wooden_shelves", 3.7f, 0, 0, 270); r.Small("carved_wooden_elephant", 3.68f, 0.8f, 0, 250, 1.3f);
+        r.Real("football#inflated", 0.7f, 0, 0.45f); r.Small("carved_wooden_elephant", -0.3f, 0.02f, 0.3f, 60, 1.6f); r.Small("rubber_duck_toy", -0.7f, 0.02f, -0.35f, 130);
+        r.Small("throw_pillows_01", 0.25f, 0.02f, -0.55f, 160, 0.8f); r.Small("cassette_player", 0.35f, 0.02f, 0.1f, 40, 1.1f);
+        r.Drawing(1, -0.1f, 0.026f, -0.1f, 20, true); r.Drawing(3, -0.55f, 0.026f, 0.1f, -35, true); r.Drawing(2, 0.95f, 0.026f, -0.2f, 70, true);
+        r.Small("alarm_clock_01", -0.3f, 0.82f, -3.6f, 10, 0.9f); r.Drawing(0, -0.12f, 0.826f, -3.4f, -15, true);
         r.Key(0.25f, 1f, -3.4f);
         r.Key(3.5f, 0.6f, -3.4f);
         r.Locker(3.5f, 3.5f, 180);
@@ -174,10 +195,16 @@ public static partial class Floor7Setup
         r.Put("vintage_grandfather_clock_01", -5.5f, 0, 3.6f, 0.62f, 2.15f, 0.42f, 180);
         r.Decor("brass_candleholders", -2.45f, 0.75f, -3.65f, 0.35f, 0.4f, 0.3f);
         r.Flat("Karpet", 0, 0, 3f, 2f, Floor7Art.Surface("Karpet", "floral_jacquard", new Color(0.5f, 0.24f, 0.22f), 1f, true));
+        r.Real("ArmChair_01", 0.75f, 0, 0.35f, 200); r.Real("chinese_tea_table", -0.5f, 0, 0.1f, 0, 0.9f);
+        r.Small("jug_01", -0.6f, 0.45f, 0.2f, 60); r.Small("wooden_bowl_02", -0.35f, 0.45f, 0, 0, 1.2f);
+        r.Real("Rockingchair_01", 5.3f, 0, 0, 250); r.Real("wicker_basket_02", 5.5f, 0, 0.75f, 20, 1.2f);
+        r.Real("GothicCommode_01", -5.55f, 0, 0, 90); r.Small("standing_picture_frame_01", -5.55f, 1.21f, 0.3f, 70); r.OilLamp(-5.55f, 1.21f, -0.25f);
+        r.Real("painted_wooden_bench", 2, 0, -3.6f); r.Small("throw_pillows_01", 2, 0.5f, -3.62f, 0, 0.75f);
+        r.Real("vintage_suitcase#_02", -5.4f, 0, -3.5f, 40, 0.9f);
         r.Key(-1.7f, 0.95f, -3.6f);
         r.Key(5.4f, 0.8f, 3.4f);
         r.Locker(5.5f, -3.5f, 0);
-        r.Coin(0, -0.8f); r.Coin(-4f, 0);
+        r.Coin(0, -1.3f); r.Coin(-4f, 0);
     }
 
     // 8 x 8 m
@@ -192,6 +219,12 @@ public static partial class Floor7Setup
         r.Put("painted_wooden_chair_02", 1.25f, 0, -0.3f, 0.45f, 0.45f, 0.45f, 250, 1f);
         r.Put("painted_wooden_cabinet", -3.55f, 0, -3.6f, 0.7f, 0.95f, 0.5f);
         r.Decor("wooden_bucket_02", 0.75f, 0, 3.7f, 0.35f, 0.28f, 0.35f);
+        r.Real("plastic_monobloc_chair_01", 0.3f, 0, 0.72f, 170); r.Real("plastic_monobloc_chair_01", -0.2f, 0, -1.4f, 20);
+        r.Small("wooden_bowl_02", -0.55f, 0.79f, -0.2f, 0, 1.5f); r.Small("jug_01", -0.25f, 0.79f, -0.45f, 50); r.Small("wooden_candlestick", 0.05f, 0.79f, -0.25f); r.Small("wooden_cutting_board", -0.6f, 0.79f, -0.6f, 20, 0.8f); r.Small("fish_knife", -0.6f, 0.825f, -0.6f, 60);
+        r.Real("painted_wooden_cabinet", 0, 0, -3.6f, 0, 0.88f); r.Small("vintage_electric_kettle", -0.3f, 1.04f, -3.6f, 30); r.Small("pot_enamel_01", 0.25f, 1.04f, -3.6f, -20);
+        r.Real("small_lpg_tank", -3.6f, 0, 0.3f, 0); r.Real("plastic_bottle_gallon", -3.65f, 0, -0.1f, 80, 1.4f); r.Real("plastic_bottle_gallon", -3.6f, 0, -0.42f, 100, 1.4f);
+        float dapurMeja = r.Real("painted_wooden_nightstand", 3.6f, 0, 0, 270, 1.2f); r.Small("brass_pot_02", 3.6f, dapurMeja, 0, 40); r.Real("trashbag", 3.5f, 0, 0.62f, 0, 0.7f);
+        r.Small("brass_pan_01", -0.15f, 0.9f, 3.45f, 190); r.Small("russian_food_cans_01", -3.55f, 0.96f, -3.6f, 10, 1.2f);
         r.Key(0.5f, 0.95f, -0.3f);
         r.Key(3.45f, 1.05f, 3.35f);
         r.Locker(3.5f, -3.5f, 0);
@@ -207,11 +240,22 @@ public static partial class Floor7Setup
         r.Put("modern_wooden_cabinet", 0, 0, 2.1f, 1.8f, 0.5f, 0.5f, 180);
         r.Put("Television_01", 0, 0.5f, 2.1f, 0.75f, 0.58f, 0.5f, 180);
         r.Put("wooden_bookshelf_worn", -2, 0, 5.6f, 1.4f, 2.05f, 0.55f, 180);
+        r.Papers(3f, 1.5f, 9, 4);
         foreach (var (bx, by) in new[] { (-1.7f, 0.42f), (-2.3f, 0.79f), (-1.75f, 1.16f), (-2.25f, 1.53f) })
             r.Decor("buku", bx, by, 5.6f, 0.58f, 0.25f, 0.17f, 180);
         r.Put("chinese_cabinet", 2, 0, -5.6f, 0.95f, 2f, 0.45f);
         r.Put("vintage_wooden_drawer_01", 5.5f, 0, -2, 0.75f, 0.85f, 1.3f, 270);
         r.Put("small_wooden_table_01", -5.45f, 0, -5.55f, 0.75f, 0.5f, 0.45f);
+        r.Real("GreenChair_01", 1.75f, 0, -0.3f, 285); r.Real("ArmChair_01", -1.75f, 0, -0.2f, 70); r.Small("throw_pillows_01#pillow01", -0.6f, 0.5f, -1.7f, 0, 0.6f);
+        r.Small("cassette_player", -0.35f, 0.42f, 0.1f, 40); r.Small("sungka_board", 0.05f, 0.42f, -0.18f, 80, 0.9f); r.Small("office_notepads#a4_a", 0.6f, 0.022f, 0.8f, 10);
+        r.Screen(0, 0.5f, 2.1f);
+        r.Real("round_wooden_table_02", -3.1f, 0, 3.2f); r.Real("painted_wooden_chair_02", -3.95f, 0, 3.3f, 85, 0.8f); r.Real("painted_wooden_chair_02", -2.95f, 0, 4.1f, 190, 0.8f); r.Real("painted_wooden_chair_02", -2.3f, 0, 2.75f, 300, 0.8f);
+        r.Small("brass_candleholders#02", -3.1f, 0.75f, 3.2f); r.Small("wooden_bowl_02", -3.35f, 0.75f, 3.3f, 0, 1.3f); r.Small("jug_01", -2.85f, 0.75f, 3.05f, 20);
+        r.Real("Rockingchair_01", 3.2f, 0, -4.15f, 320); r.Real("wicker_basket_02", 2.5f, 0, -4.2f, 0, 1.2f);
+        r.Real("sofa_02", 5.45f, 0, 2, 270, 0.88f); r.Real("ClassicConsole_01", 2, 0, 5.6f, 180, 0.95f); r.Small("antique_ceramic_vase_01", 2.4f, 0.9f, 5.6f); r.OilLamp(1.6f, 0.9f, 5.58f);
+        r.Real("GothicCommode_01", -5.6f, 0, -2, 90); r.Small("boombox", -5.6f, 1.21f, -2, 95, 0.9f);
+        r.Real("chinese_console_table", -5.7f, 0, 2, 90, 0.9f); r.Small("concrete_cat_statue", -5.7f, 0.6f, 2.3f, 70); r.Small("brass_vase_02", -5.7f, 0.6f, 1.6f, 0, 0.8f);
+        r.Real("painted_wooden_bench", -2, 0, -5.6f); r.Real("potted_plant_04", 5.4f, 0, -5.4f, 0, 2.6f);
         r.Key(0.3f, 0.6f, 0);
         r.Key(5.4f, 1.05f, -2.3f);
         r.Key(-5.4f, 0.7f, -5.4f);
@@ -227,6 +271,9 @@ public static partial class Floor7Setup
         r.Put("wastafel", 1.55f, 0, -3.6f, 0.6f, 0.85f, 0.52f, 0, 1.08f);
         r.Decor("ornate_mirror_01", 1.55f, 1.25f, -3.87f, 0.45f, 0.65f, 0.04f);
         r.Put("wooden_bucket_02", -1.6f, 0, -3.6f, 0.45f, 0.35f, 0.45f);
+        r.Flat("Keset", -0.55f, 0, 0.6f, 1f, Floor7Art.Surface("KarpetAnak", "gingham_check", new Color(0.55f, 0.62f, 0.72f), 1.2f, true));
+        r.Real("painted_wooden_stool", 1.65f, 0, 0, 90); r.Small("all_purpose_cleaner", 1.65f, 0.58f, 0.05f, 250, 0.8f); r.Small("bleach_bottle", 1.6f, 0.58f, -0.1f, 280);
+        r.Small("plunger", 1.15f, 0, 3.75f); r.Small("rubber_duck_toy", -1.5f, 0.18f, 0.4f, 60, 0.7f); r.Small("cleaner_tin_01", 1.1f, 0, -3.75f); r.Small("jug_01", -0.95f, 0, 0.55f, 200);
         r.Key(1.5f, 1.05f, -3.4f);
         r.Key(-1.3f, 0.75f, 0);
         r.Locker(-1.5f, 3.5f, 180);
@@ -246,6 +293,10 @@ public static partial class Floor7Setup
         r.Put("cardboard_box_01", 3.5f, 0, -3.5f, 0.7f, 0.55f, 0.7f);
         r.Put("wooden_ladder_02", -3.45f, 0, 0, 0.65f, 1.75f, 0.9f, 90);
         r.Put("wooden_crate_01", -0.2f, 0, 0, 1.3f, 0.6f, 0.75f);
+        r.Real("Barrel_01", 1.55f, 0, -1.35f, 20); r.Real("barrel_03", 2.15f, 0, -1.05f, 80); r.Small("oil_tin", 1.75f, 0, -0.85f, 40, 1.2f);
+        float kotak = r.Real("cardboard_box_01", -1.65f, 0, 1.6f, 10, 1.3f); r.Real("cardboard_box_01", -1.62f, kotak, 1.62f, 35, 1.1f); r.Real("cardboard_box_01", -1.15f, 0, 1.75f, 70, 1.05f);
+        r.Shelf("worn_metal_rack", 3.55f, 0, 270, 1f, StorageGoods, 6); r.Small("metal_toolbox", -0.45f, 1.7f, 3.6f, 180, 0.8f); r.Small("can_rusted", 0.35f, 0.6f, 3.55f); r.Small("can_rusted", 0.5f, 0.6f, 3.6f, 70); r.Small("russian_food_cans_01", 0.1f, 1.1f, -3.6f, 0, 1.4f);
+        r.Real("old_tyre", 0.55f, 0, 0.95f, Quaternion.Euler(90, 0, 0)); r.Papers(-0.9f, -1.1f, 5, 4); r.Real("sledgehammer_01", 0.3f, 0, -0.75f, Quaternion.Euler(90, 60, 0), 1f, false);
         r.Key(3.4f, 0.75f, -3.4f);
         r.Key(-0.2f, 0.8f, 0);
         r.Locker(3.5f, 3.5f, 180);
@@ -263,6 +314,12 @@ public static partial class Floor7Setup
         r.Decor("metal_toolbox", -3.65f, 0.42f, -3.6f, 0.35f, 0.3f, 0.26f, 20);
         r.Put("metal_office_desk", 3.5f, 0, 0, 0.75f, 0.8f, 1.45f, 270);
         r.Add("Lampu Panel", 0.4f, 1.36f, 3.5f, 0.06f, 0.06f, 0.06f, Mat("LampuPanel", 0xFF4020, 0, 0.3f, 3f));
+        r.Shelf("worn_metal_rack", 0, -3.6f, 0, 1f, ToolGoods, 7); r.Real("metal_tool_chest", -3.65f, 0, 0, 90); r.Real("korean_fire_extinguisher_01", -3.6f, 0, 0.6f, 90); r.Lean("bolt_cutters_01", 0.85f, -3.7f, -12);
+        r.Small("clipboard", 3.45f, 0.8f, -0.45f, 260); r.Small("Drill_01", 3.4f, 0.8f, 0.45f, 200, 1.2f); r.Real("metal_stool_02", 2.75f, 0, 0.1f, 0);
+        r.Real("metal_jerrycan_green", 0.95f, 0, -0.25f, 60); r.Small("lubricant_spray", 0.85f, 0, 0.1f); r.Small("pipe_wrench", -0.9f, 0, -0.7f, 40); r.Real("propane_tank", -3.5f, 0, 3.5f); r.Real("barrel_03", -3.0f, 0, 3.55f, 40);
+        r.Add("Kabel A", -0.3f, 0.005f, 1.6f, 0.03f, 0.02f, 3.2f, Mat("Gelap", 0x0E0C0B)); r.Add("Kabel B", -0.22f, 0.005f, 1.6f, 0.03f, 0.02f, 3.2f, Mat("Gelap", 0x0E0C0B));
+        r.Papers(1.6f, -1.4f, 8, 3);
+        r.Glow(0.4f, 1.4f, 3.2f, 0xFF3018, 3f, 0.9f, 0.5f, 2f);
         r.Key(-3.3f, 0.65f, -3.4f);
         r.Key(3.45f, 1f, 0);
         r.Locker(3.5f, 3.5f, 180);

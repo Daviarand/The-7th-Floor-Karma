@@ -41,7 +41,7 @@ public class AlurSceneTests
         PlayerPrefs.SetInt("LoopCount", 2);
         yield return SceneManager.LoadSceneAsync("MainMenuScene");
         yield return null;
-        Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b => b.transform.parent.name == "PlayButton").onClick.Invoke();
+        Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b => b.name == "PlayButton").onClick.Invoke();
         int denah = RunSession.Seed;
         yield return TungguScene("IntroCutscene", 15f);
         Assert.AreEqual(0, PlayerPrefs.GetInt("LoopCount"));

@@ -8,6 +8,7 @@ public class PauseMenuController : MonoBehaviour
     [Header("UI Panels")]
     public GameObject pauseMenuUI;   
     public GameObject optionsPanel;  
+    [Tooltip("Disembunyikan selama jeda")] public CanvasGroup hud;
 
     [Header("Player Reference")]
     public PlayerMovement playerScript; 
@@ -49,6 +50,7 @@ public class PauseMenuController : MonoBehaviour
         if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
         if (optionsPanel != null) optionsPanel.SetActive(false);
 
+        if (hud != null) hud.alpha = 1f;
         Time.timeScale = 1f; 
         GameIsPaused = false;
 
@@ -68,6 +70,7 @@ public class PauseMenuController : MonoBehaviour
         // Selama transisi, layar hitam menutupi menu ini.
         if (GameManager.instance != null && !GameManager.instance.CanPause) return;
         if (pauseMenuUI != null) pauseMenuUI.SetActive(true);
+        if (hud != null) hud.alpha = 0f;
         
         Time.timeScale = 0f; 
         GameIsPaused = true;

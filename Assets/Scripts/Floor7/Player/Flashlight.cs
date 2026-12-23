@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 
 namespace SeventhFloor
@@ -9,7 +8,7 @@ namespace SeventhFloor
         public static Flashlight Instance { get; private set; }
 
         public Light lamp;
-        public TMP_Text hud;
+        public HudView hud;
         public AudioSource source;
         public AudioClip clickClip;
         public KeyCode key = KeyCode.F;
@@ -26,6 +25,7 @@ namespace SeventhFloor
 
         bool warnedLow, warnedEmpty;
         int shownPercent = -1;
+        bool shownOn;
 
         public Battery Battery { get; } = new Battery();
         public bool IsOn { get; private set; }
@@ -61,12 +61,9 @@ namespace SeventhFloor
         void Announce()
         {
             int percent = Mathf.CeilToInt(Battery.Charge * 100f);
-            if (hud != null && percent != shownPercent)
-            {
-                hud.text = $"SENTER: {percent}%";
-                hud.color = Battery.Low ? new Color(1f, 0.45f, 0.35f) : Color.white;
-            }
+            if (hud != null && (percent != shownPercent || IsOn != shownOn)) hud.SetTorch(percent, Battery.Low, IsOn);
             shownPercent = percent;
+            shownOn = IsOn;
             if (Battery.Empty && !warnedEmpty)
             {
                 warnedEmpty = warnedLow = true;

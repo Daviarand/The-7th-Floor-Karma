@@ -230,11 +230,13 @@ public class MainSceneTests
         RunSession.NewGame(21);
         yield return Muat();
         RunSession.Current.TakeCoin();
-        Assert.IsTrue(Teks("KOIN KARMA: 1"));
+        var hud = Object.FindFirstObjectByType<HudView>();
+        Assert.AreEqual("1", hud.coinText.text);
         RunSession.Current.UseCoin();
-        Assert.IsTrue(Teks("KOIN KARMA: 0"));
+        Assert.AreEqual("0", hud.coinText.text);
         yield return null;
-        Assert.IsTrue(Teks("SENTER: 100%"));
+        Assert.AreEqual("100%", hud.torchText.text);
+        Assert.AreEqual(1f, hud.torchFill.fillAmount, 0.01f);
         var peta = Object.FindFirstObjectByType<MinimapCamera>();
         Assert.AreEqual(0f, peta.Interference, "Angel mulai jauh, peta harus bersih");
         var pemain = GameObject.FindGameObjectWithTag("Player").transform;

@@ -19,6 +19,7 @@ public static partial class Floor7Setup
     public static void All()
     {
         CreatePrefabs();
+        SetupMenus();
         SetupMainScene();
     }
 
@@ -104,9 +105,7 @@ public static partial class Floor7Setup
             torch.source = player.AddComponent<AudioSource>();
             torch.source.playOnAwake = false;
         }
-        var thrower = Ensure<CoinThrower>(player);
-        thrower.view = cam.transform;
-        thrower.coinPrefab = AssetDatabase.LoadAssetAtPath<ThrownCoin>($"{PrefabDir}/Koin Lempar.prefab");
+        SetupThrower(player, cam);
 
         var heart = Ensure<Heartbeat>(player);
         heart.beat = Clip("Jantung.wav");
@@ -194,44 +193,6 @@ public static partial class Floor7Setup
         icon.transform.localScale = Vector3.one * 1.6f;
     }
 
-    static void SetupUI(GameManager game)
-    {
-        var canvas = GameObject.Find("Canvas").transform;
-        var old = canvas.Find("Pesan Permainan");
-        if (old != null) Object.DestroyImmediate(old.gameObject);
-        var root = Rect("Pesan Permainan", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        // Paling belakang supaya tidak menutupi menu pause.
-        root.SetSiblingIndex(0);
-
-        var font = Find(canvas, "ControlHUD").GetComponent<TMP_Text>().font;
-        var ui = root.gameObject.AddComponent<NotificationUI>();
-        ui.messageText = Label("Pesan", root, font, 24, new Vector2(0.5f, 1f), new Vector2(0, -95), new Vector2(640, 40), TextAlignmentOptions.Center);
-        ui.objectiveText = Label("Tujuan", root, font, 14, new Vector2(1f, 1f), new Vector2(-14, -12), new Vector2(260, 40), TextAlignmentOptions.TopRight);
-        ui.promptText = Label("Petunjuk", root, font, 16, new Vector2(0.5f, 0.5f), new Vector2(0, -45), new Vector2(400, 30), TextAlignmentOptions.Center);
-
-        var dot = Rect("Titik Bidik", root, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.zero, Vector2.one * 3f).gameObject.AddComponent<Image>();
-        dot.color = new Color(1, 1, 1, 0.5f);
-        dot.raycastTarget = false;
-
-        var flash = Rect("Layar Merah", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-        flash.color = new Color(0.6f, 0, 0, 0);
-        flash.raycastTarget = false;
-        game.hurtFlash = flash.gameObject.AddComponent<ScreenFlash>();
-
-        var controls = Find(canvas, "ControlHUD").GetComponent<TMP_Text>();
-        controls.text = "KONTROL:\nWASD - Jalan\nShift - Lari\nE - Pakai / Ambil\nF - Senter\nG - Lempar koin\nM - Peta HP\nEsc - Pause";
-        controls.fontSize = 14;
-        controls.gameObject.SetActive(false);
-
-        PlaceLabel(Find(canvas, "CoinCounter"), new Vector2(0, 1), new Vector2(14, -12), TextAlignmentOptions.TopLeft);
-        PlaceLabel(Find(canvas, "HealthCounter"), new Vector2(0, 1), new Vector2(14, -32), TextAlignmentOptions.TopLeft);
-        PlaceLabel(controls.transform, new Vector2(0, 1), new Vector2(14, -82), TextAlignmentOptions.TopLeft);
-        var torch = Object.FindFirstObjectByType<Flashlight>();
-        var health = Find(canvas, "HealthCounter").GetComponent<TMP_Text>();
-        torch.hud = Label("Senter", root, health.font, health.fontSize, new Vector2(0, 1), new Vector2(14, -52), new Vector2(240, 24), TextAlignmentOptions.TopLeft);
-        torch.hud.fontStyle = health.fontStyle;
-    }
-
     static Transform Find(Transform root, string name) =>
         root.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
 
@@ -260,16 +221,6 @@ public static partial class Floor7Setup
         return text;
     }
 
-    static void PlaceLabel(Transform t, Vector2 anchor, Vector2 position, TextAlignmentOptions align)
-    {
-        var rt = (RectTransform)t;
-        rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
-        rt.localScale = Vector3.one;
-        rt.anchoredPosition = position;
-        rt.sizeDelta = new Vector2(240, 24);
-        t.GetComponent<TMP_Text>().alignment = align;
-    }
-
     static void SetupGame(GameManager game, GameObject player)
     {
         var canvas = GameObject.Find("Canvas").transform;
@@ -281,9 +232,6 @@ public static partial class Floor7Setup
         SetupLook(cam);
         game.jumpscare = SetupJumpscare(cam, game.angel);
         game.hud = Ensure<CanvasGroup>(canvas.gameObject);
-        // Gambar jumpscare lama digantikan adegan 3D.
-        var oldScare = canvas.Find("JumpscarePanel");
-        if (oldScare != null) Object.DestroyImmediate(oldScare.gameObject);
         game.sfxKoin = Clip("Koin.wav");
         game.sfxKunci = Clip("Kunci.wav");
         game.sfxGempa = Clip("Gempa.wav");
@@ -291,9 +239,6 @@ public static partial class Floor7Setup
         game.sfxKetahuan = Clip("Ketahuan.wav");
 
         var story = Ensure<StoryPanel>(game.gameObject);
-        var panel = Find(canvas, "PanelCerita");
-        story.panel = panel.gameObject;
-        story.text = panel.GetComponentInChildren<TMP_Text>(true);
         story.typingClip = Clip("StoryPanelSound.mp3");
         if (story.typingSource == null)
         {

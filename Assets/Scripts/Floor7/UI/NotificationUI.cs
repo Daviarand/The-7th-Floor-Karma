@@ -13,16 +13,26 @@ namespace SeventhFloor
         public TMP_Text objectiveText;
         public TMP_Text promptText;
 
+        [Header("Tampilan, boleh kosong")]
+        [Tooltip("Memudar masuk dan keluar bersama pesan")] public CanvasGroup messageGroup;
+        [Tooltip("Petunjuk beserta alas gelapnya")] public CanvasGroup promptGroup;
+        [Tooltip("Kotak tombol di kiri petunjuk")] public GameObject promptKey;
+        public TMP_Text promptKeyText;
+
+        const float FadeIn = 0.25f, FadeOut = 0.5f;
+
         readonly Queue<(string text, float seconds)> queue = new Queue<(string, float)>();
         string current = "";
-        float hideAt;
+        float hideAt, shownAt;
+        string prompt;
 
         void Awake() => Instance = this;
 
         void Start()
         {
             messageText.text = current;
-            promptText.text = "";
+            SetPrompt("");
+            Fade();
         }
 
         void OnDestroy()
@@ -32,11 +42,25 @@ namespace SeventhFloor
 
         void Update()
         {
+            Advance();
+            Fade();
+        }
+
+        void Fade()
+        {
+            if (messageGroup == null) return;
+            messageGroup.alpha = current == "" ? 0f
+                : Mathf.Min(Mathf.Clamp01((Time.time - shownAt) / FadeIn), Mathf.Clamp01((hideAt - Time.time) / FadeOut));
+        }
+
+        void Advance()
+        {
             if (current != "" && Time.time < hideAt) return;
             if (queue.Count > 0)
             {
                 var next = queue.Dequeue();
                 current = next.text;
+                shownAt = Time.time;
                 hideAt = Time.time + next.seconds;
                 messageText.text = current;
             }
@@ -58,6 +82,7 @@ namespace SeventhFloor
         /// <summary>Pesan mendesak: langsung tampil, lalu antrean dilanjutkan.</summary>
         public void ShowNow(string message, float seconds = 3f)
         {
+            if (current != message) shownAt = Time.time;
             current = message;
             hideAt = Time.time + seconds;
             messageText.text = message;
@@ -75,7 +100,14 @@ namespace SeventhFloor
 
         public void SetPrompt(string text)
         {
-            if (promptText.text != text) promptText.text = text;
+            if (prompt == text) return;
+            prompt = text;
+            if (promptGroup != null) promptGroup.alpha = text == "" ? 0f : 1f;
+            // "E - Buka pintu" menjadi kotak tombol E dan tulisan "Buka pintu".
+            bool hasKey = promptKey != null && text.Length > 4 && text.Substring(1, 3) == " - ";
+            if (promptKey != null) promptKey.SetActive(hasKey);
+            if (hasKey) promptKeyText.text = text.Substring(0, 1);
+            promptText.text = hasKey ? text.Substring(4) : text;
         }
     }
 }

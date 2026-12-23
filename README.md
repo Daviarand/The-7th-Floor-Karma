@@ -22,9 +22,9 @@ Kamu punya 3 nyawa. Jika habis, lantai yang sama diulang dengan letak kunci baru
 | Shift | Lari (memakai stamina) |
 | E | Ambil benda, buka pintu, sembunyi, masuk lift |
 | F | Senter (baterainya terbatas) |
-| G | Lempar koin untuk memancing Angel |
+| G | Tahan untuk membidik, lepas untuk melempar koin; klik kanan untuk batal |
 | M | Buka atau tutup peta HP |
-| Esc | Pause |
+| Esc | Jeda dan pengaturan (volume, kepekaan mouse) |
 
 ## Menjalankan project
 
@@ -40,6 +40,7 @@ Menu **Floor7** di editor:
 | 2. Siapkan MainScene | Memasang lantai, UI, dan referensi di `MainScene` |
 | 3. Foto Lantai | Memotret denah dan ruangan ke `Library/Floor7Preview` |
 | 4. Build Windows | Membuat file `.exe` |
+| 5. Siapkan Menu dan Cutscene | Memasang menu utama dan huruf cutscene |
 
 `Floor7Art.Import` membuat ulang prefab model dari `Assets/Art/Models`. Menu 1 dan 2 menimpa perubahan manual pada prefab dan UI yang dibuatnya.
 
@@ -53,6 +54,7 @@ Menu **Floor7** di editor:
 | `Assets/Scripts/Floor7/Angel` | Otak, indra, gerakan Angel, dan jumpscare |
 | `Assets/Scripts/Floor7/Player` | Gerakan, senter, lemparan koin, bersembunyi |
 | `Assets/Scripts/Floor7/Interaction` | Pintu, loker, kunci, koin, baterai, lift, tombol E |
+| `Assets/Scripts/Floor7/UI` | HUD, pesan, pengaturan, dan tombol menu |
 | `Assets/Scripts/GameManager.cs` | Alur permainan dan pemberitahuan ke pemain |
 | `Assets/Editor/Floor7Setup*.cs` | Pembuat prefab, scene, dan pasca-proses |
 | `Assets/Art` | Model, tekstur, material, dan shader `Floor7/Kutukan` |
@@ -61,7 +63,7 @@ Menu **Floor7** di editor:
 
 ### Mengukur FPS
 
-Jalankan hasil build dengan `The7thFloorKarma.exe -screen-width 1920 -screen-height 1080 -floor7fps hasil.txt`. Game berkeliling sendiri sekitar satu menit, menulis hasilnya, lalu keluar. Pada RTX 3050 Laptop 1080p rata-ratanya sekitar 80-90 FPS.
+Jalankan hasil build dengan `The7thFloorKarma.exe -screen-width 1920 -screen-height 1080 -floor7fps hasil.txt`. Game berkeliling sendiri sekitar satu menit, menulis hasilnya, lalu keluar. Pada RTX 3050 Laptop 1080p rata-ratanya sekitar 100-120 FPS.
 
 ## Teknologi dan aset
 

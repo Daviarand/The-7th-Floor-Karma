@@ -54,6 +54,26 @@ public class ToolRulesTests
     }
 
     [Test]
+    public void PengaturanTersimpanDanDibatasi()
+    {
+        float volume = GameSettings.Volume, mouse = GameSettings.Mouse;
+        try
+        {
+            GameSettings.Volume = 0.4f;
+            GameSettings.Mouse = 9f;
+            Assert.AreEqual(0.4f, UnityEngine.PlayerPrefs.GetFloat("Volume"), 0.001f);
+            Assert.AreEqual(0.4f, UnityEngine.AudioListener.volume, 0.001f);
+            Assert.AreEqual(3f, GameSettings.Mouse, 0.001f);
+            Assert.AreEqual(3f, UnityEngine.PlayerPrefs.GetFloat("KepekaanMouse"), 0.001f);
+        }
+        finally
+        {
+            GameSettings.Volume = volume;
+            GameSettings.Mouse = mouse;
+        }
+    }
+
+    [Test]
     public void KoinTidakBisaNegatif()
     {
         var s = new RunState();

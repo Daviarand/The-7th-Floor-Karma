@@ -1,6 +1,5 @@
 using System.Collections;
 using SeventhFloor;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -12,8 +11,7 @@ public class GameManager : MonoBehaviour
 
     [Header("UI")]
     public StoryPanel storyPanel;
-    public TMP_Text textKarma;
-    public TMP_Text textHealth;
+    public HudView view;
     public GameObject controlsHUD;
     public CanvasGroup hud;
     public CanvasGroup canvasTransition;
@@ -127,7 +125,8 @@ public class GameManager : MonoBehaviour
             bgmSource.Play();
         }
         ShowCoins(0);
-        textHealth.text = $"NYAWA: {run.Lives}";
+        view.SetLives(run.Lives);
+        view.SetKeys(0);
         NotificationUI.Instance.SetObjective("Cari 3 kunci untuk membuka lift");
 
         angel.SpeedBonus = 0.25f * LoopCount;
@@ -176,6 +175,9 @@ public class GameManager : MonoBehaviour
 
     void OnAngelState(AngelState state)
     {
+        // Pemain perlu tahu umpannya berhasil, karena Angel sering tidak terlihat saat itu.
+        if (state == AngelState.Investigate && Time.time - ThrownCoin.LastLanded < 0.2f)
+            NotificationUI.Instance.ShowNow("Ia mendengar koin itu", 2f);
         if (state != AngelState.Chase) return;
         if (Time.time >= nextChaseSting) PlaySfx(sfxKetahuan);
         nextChaseSting = Time.time + 8f;
@@ -198,6 +200,7 @@ public class GameManager : MonoBehaviour
         cameraShake.Shake(1.2f, 0.06f);
         FloorBuilder.Instance.GetComponent<LampEffects>().Flicker(1.5f);
         angel.SetKeys(keys);
+        view.SetKeys(keys);
         if (keys <= memories.Length) storyPanel.Play(new[] { memories[keys - 1] });
 
         var ui = NotificationUI.Instance;
@@ -220,7 +223,7 @@ public class GameManager : MonoBehaviour
         ui.SetObjective("Lari ke lift!");
     }
 
-    void ShowCoins(int coins) => textKarma.text = $"KOIN KARMA: {coins}";
+    void ShowCoins(int coins) => view.SetCoins(coins);
 
     void OnCoinTaken(int coins)
     {
@@ -229,7 +232,7 @@ public class GameManager : MonoBehaviour
         if (!throwExplained)
         {
             throwExplained = true;
-            NotificationUI.Instance.Show("G - Lempar koin untuk mengalihkannya", 4f);
+            NotificationUI.Instance.Show("Tahan G untuk membidik, lepas untuk melempar koin", 5f);
         }
         // Tidak memotong kenangan atau cerita yang sedang tampil.
         if (!coinExplained && LoopCount == 0 && !storyPanel.IsPlaying)
@@ -241,7 +244,7 @@ public class GameManager : MonoBehaviour
 
     void OnLifeLost(int lives)
     {
-        textHealth.text = $"NYAWA: {lives}";
+        view.SetLives(lives);
         hurtFlash.Flash();
         if (lives <= 0) return;
         PlaySfx(sfxTerluka);

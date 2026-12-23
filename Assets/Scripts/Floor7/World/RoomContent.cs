@@ -11,5 +11,6 @@ namespace SeventhFloor
         [Tooltip("Tempat loker, dengan sumbu Z ke arah depan pintunya")] public Transform[] lockerSpots;
         public GameObject lockerPrefab;
         [Tooltip("Tempat koin bisa muncul")] public Transform[] coinSpots;
+        [Tooltip("Perabot untuk dinding yang tidak berpintu")] public WallSet[] wallSets;
     }
 }

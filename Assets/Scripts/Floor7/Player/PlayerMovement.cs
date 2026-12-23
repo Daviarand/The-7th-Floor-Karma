@@ -84,8 +84,9 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        float look = mouseSensitivity * GameSettings.Mouse;
+        float mouseX = Input.GetAxis("Mouse X") * look;
+        float mouseY = Input.GetAxis("Mouse Y") * look;
         verticalRotation -= mouseY;
         verticalRotation = Mathf.Clamp(verticalRotation, -90f, 90f);
         cameraTransform.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
@@ -144,6 +145,6 @@ public class PlayerMovement : MonoBehaviour
     {
         if (staminaBar == null) return;
         staminaBar.value = currentStamina;
-        if (staminaFillImage != null) staminaFillImage.color = isExhausted ? Color.red : Color.white;
+        if (staminaFillImage != null) staminaFillImage.color = isExhausted ? new Color(0.85f, 0.2f, 0.15f) : new Color(0.9f, 0.87f, 0.81f);
     }
 }

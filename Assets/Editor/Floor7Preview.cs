@@ -59,9 +59,21 @@ public static class Floor7Preview
                 Shoot(cam, "lift", 960, 540);
                 CaptureCurse(cam, builder);
             }
+            if (seed == 1) CaptureCorridors(cam, builder);
             Object.DestroyImmediate(builder.gameObject);
         }
         Debug.Log($"Floor7: foto disimpan di {Path.GetFullPath(OutputDir)}");
+    }
+
+    static void CaptureCorridors(Camera cam, FloorBuilder builder)
+    {
+        int n = 0;
+        foreach (var set in builder.GetComponentsInChildren<WallSet>().Where(s => s.name.Contains("Lorong")).Take(6))
+        {
+            var t = set.transform;
+            PlaceAndLook(cam, t.position + t.forward * 2.6f + t.right * 1.3f + Vector3.up * 1.6f, t.position + Vector3.up * 0.7f);
+            Shoot(cam, $"lorong-{++n}", 960, 540);
+        }
     }
 
     /// <summary>Ruang keluarga, lorong, loker, dan pintu di keempat tahap kutukan.</summary>

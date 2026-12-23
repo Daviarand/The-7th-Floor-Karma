@@ -16,6 +16,17 @@ public class Floor7Art : AssetPostprocessor
         if (!assetPath.StartsWith(Root)) return;
         var t = (TextureImporter)assetImporter;
         string name = Path.GetFileNameWithoutExtension(assetPath);
+        if (assetPath.StartsWith(Root + "/UI/"))
+        {
+            t.textureType = TextureImporterType.Sprite;
+            t.spriteImportMode = SpriteImportMode.Single;
+            t.alphaIsTransparency = true;
+            t.mipmapEnabled = name != "garis" && name != "putih";
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.textureCompression = TextureImporterCompression.Uncompressed;
+            if (name == "kotak_tombol") t.spriteBorder = Vector4.one * 40;
+            return;
+        }
         if (name.EndsWith("normal")) t.textureType = TextureImporterType.NormalMap;
         else if (name.EndsWith("mask") || name.EndsWith("noise")) t.sRGBTexture = false;
         t.maxTextureSize = assetPath.Contains("/Surfaces/") || assetPath.Contains("/Angel/") ? 2048 : 1024;
@@ -180,12 +191,12 @@ public class Floor7Art : AssetPostprocessor
             go.transform.SetParent(wrap, false);
             go.transform.localPosition = -b.center;
             wrap.localScale = Vector3.one / Mathf.Max(b.size.x, b.size.y, b.size.z);
-            wrap.position = new Vector3(i % 8 * 1.25f, -(i / 8) * 1.25f, 0);
+            wrap.position = new Vector3(i % 14 * 1.25f, -(i / 14) * 1.25f, 0);
             wrap.rotation = Quaternion.Euler(-14, 205, 0);
         }
         AssetDatabase.SaveAssets();
         foreach (var l in report) Debug.Log(l);
-        Photograph("model", new Vector3(4.4f, -3.1f, -10), 3.9f, 1500, 1200);
+        Photograph("model", new Vector3(8.1f, -5.6f, -10), 6.4f, 2200, 1600);
         Object.DestroyImmediate(stage.gameObject);
     }
 

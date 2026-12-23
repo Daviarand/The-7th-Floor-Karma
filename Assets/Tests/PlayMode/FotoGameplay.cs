@@ -21,7 +21,7 @@ public class FotoGameplay
             if (!c.isRootCanvas) continue;
             c.renderMode = RenderMode.ScreenSpaceCamera;
             c.worldCamera = cam;
-            c.planeDistance = 0.1f;
+            c.planeDistance = cam.nearClipPlane + 0.05f;
         }
         var rt = new RenderTexture(1280, 720, 24);
         cam.targetTexture = rt;
@@ -42,6 +42,32 @@ public class FotoGameplay
         var datar = ke - dari; datar.y = 0;
         pemain.rotation = Quaternion.LookRotation(datar);
         Camera.main.transform.LookAt(ke);
+    }
+
+    [UnityTest]
+    public IEnumerator Menu()
+    {
+        yield return SceneManager.LoadSceneAsync("MainMenuScene");
+        yield return null;
+        yield return null;
+        Foto("menu-1-utama");
+        var menu = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).First(m => m.GetType().Name == "MainMenuManager");
+        menu.SendMessage("BukaSettings");
+        yield return null;
+        Foto("menu-2-pengaturan");
+        RunSession.NewGame(3);
+        yield return SceneManager.LoadSceneAsync("MainScene");
+        yield return new WaitForSeconds(9f);
+        GameObject.Find("PauseManager").SendMessage("PauseGame");
+        yield return null;
+        Foto("menu-3-jeda");
+        GameObject.Find("PauseManager").SendMessage("OpenOptions");
+        yield return null;
+        Foto("menu-4-jeda-pengaturan");
+        GameObject.Find("PauseManager").SendMessage("ResumeGame");
+        yield return SceneManager.LoadSceneAsync("OutroCutscene");
+        yield return new WaitForSeconds(6f);
+        Foto("menu-5-outro");
     }
 
     [UnityTest]
@@ -111,6 +137,26 @@ public class FotoGameplay
         Lihat(pemain, baterai + new Vector3(baterai.x > 0 ? -0.9f : 0.9f, 0, 1f), baterai);
         yield return new WaitForSeconds(0.3f);
         Foto("game-12-baterai");
+        // Bidikan koin, koin melayang, dan riak bunyinya.
+        for (int i = 0; i < 4; i++) RunSession.Current.TakeCoin();
+        Lihat(pemain, p, p + depan * 5f + Vector3.up * 0.6f);
+        var pelempar = pemain.GetComponent<CoinThrower>();
+        pelempar.key = KeyCode.None;
+        senter.Toggle();
+        yield return new WaitForSeconds(0.3f);
+        var tangan = pelempar.held.localPosition;
+        pelempar.held.localPosition = tangan + Vector3.up * 0.22f;
+        pelempar.held.gameObject.SetActive(true);
+        Assert.IsTrue(pelempar.BeginAim());
+        Foto("game-15-bidik");
+        pelempar.Cancel();
+        senter.Toggle();
+        yield return new WaitForSeconds(0.3f);
+        pelempar.Throw();
+        yield return new WaitForSeconds(0.14f);
+        Foto("game-16-lempar");
+        yield return new WaitForSeconds(0.65f);
+        Foto("game-17-riak");
         agen.enabled = false;
 
         RunSession.Current.TakeKey();

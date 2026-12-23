@@ -9,6 +9,10 @@ public class MainMenuManager : MonoBehaviour
     public AudioSource sumberSuara; // Tempat memutar suara
     public AudioClip suaraKlik;     // File suara tombolnya
 
+    [Header("Panel")]
+    public GameObject panelMenu;
+    public GameObject panelSettings;
+
     // Fungsi tombol PLAY (Sekarang memanggil Coroutine)
     public void MainkanGame()
     {
@@ -56,9 +60,13 @@ public class MainMenuManager : MonoBehaviour
         #endif
     }
 
-    public void BukaSettings()
+    public void BukaSettings() => TampilkanSettings(true);
+    public void TutupSettings() => TampilkanSettings(false);
+
+    void TampilkanSettings(bool buka)
     {
         if (sumberSuara != null && suaraKlik != null) sumberSuara.PlayOneShot(suaraKlik);
-        Debug.Log("Fitur Settings belum aktif.");
+        panelSettings.SetActive(buka);
+        panelMenu.SetActive(!buka);
     }
 }

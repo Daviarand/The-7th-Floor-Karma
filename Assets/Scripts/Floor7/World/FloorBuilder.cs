@@ -43,6 +43,11 @@ namespace SeventhFloor
         [Tooltip("Rantai dari plafon")] public CurseProp chainPrefab;
         [Tooltip("Dipakai di lorong; ruangan membawa prefabnya sendiri")] public GameObject lockerPrefab;
 
+        [Header("Perabot dinding")]
+        public WallSet[] corridorSets;
+        [Range(0, 1), Tooltip("Bagian dinding utuh yang diisi perabot")] public float roomFill = 0.92f;
+        [Range(0, 1)] public float corridorFill = 0.42f;
+
         [Header("Penyetelan")]
         public bool buildOnAwake;
         public int coinCount = 20;
@@ -55,6 +60,15 @@ namespace SeventhFloor
         Transform content;
         NavMeshSurface surface;
         readonly List<Light> lamps = new List<Light>();
+        /// <summary>Tinggi benda di tiap dinding; dinding yang tidak tercatat masih kosong.</summary>
+        readonly Dictionary<(Vector2Int cell, Vector2Int dir), WallUse> walls = new Dictionary<(Vector2Int, Vector2Int), WallUse>();
+        readonly List<Transform> lockers = new List<Transform>();
+
+        struct WallUse
+        {
+            public bool Tall;
+            public float Depth;
+        }
 
         public IReadOnlyList<Light> Lamps => lamps;
         public FloorLayout Layout { get; private set; }
@@ -79,6 +93,8 @@ namespace SeventhFloor
         {
             IsReady = false;
             Clear();
+            walls.Clear();
+            lockers.Clear();
             Layout = FloorLayoutGenerator.Generate(seed);
             content = new GameObject("Isi Lantai").transform;
             content.SetParent(transform, false);
@@ -86,8 +102,9 @@ namespace SeventhFloor
             BuildFloors();
             var rooms = BuildRooms();
             var liftEdge = BuildEdges(new Random(seed));
-            Decorate(liftEdge, new Random(unchecked(seed + 71)));
             PlaceLockers(rooms, new Random(unchecked(seed + 53)));
+            var photoEdge = FurnishWalls(rooms, liftEdge, new Random(unchecked(seed + 37)));
+            Decorate(liftEdge, photoEdge, new Random(unchecked(seed + 71)));
             BuildLamps();
             BakeNavMesh();
             ChooseSpawns(liftEdge);
@@ -232,10 +249,80 @@ namespace SeventhFloor
             return NavMesh.SamplePosition(world, out var hit, 2f, NavMesh.AllAreas) ? hit.position : world;
         }
 
-        /// <summary>Hiasan hanya di tengah dinding utuh; perabot dan pintu tidak pernah ada di sana.</summary>
-        void Decorate((Vector2Int cell, Vector2Int dir) lift, Random rng)
+        /// <summary>
+        /// Mengisi dinding tanpa pintu dengan perabot. Letak pintu berbeda di tiap denah,
+        /// jadi ini tidak bisa dirancang di dalam prefab ruangan.
+        /// </summary>
+        /// <returns>Dinding ruang keluarga yang disisakan untuk foto ibu.</returns>
+        (Vector2Int cell, Vector2Int dir) FurnishWalls(Dictionary<RoomType, RoomContent> rooms, (Vector2Int cell, Vector2Int dir) lift, Random rng)
         {
-            bool photoPlaced = false;
+            (Vector2Int cell, Vector2Int dir) photo = default;
+            foreach (var room in Layout.Rooms)
+            {
+                var edges = FreeWalls(c => room.Area.Contains(c), lift, rng);
+                if (room.Type == RoomType.RuangKeluarga && edges.Count > 0) photo = edges[0];
+                var sets = rooms[room.Type].wallSets;
+                Fill(edges, sets, roomFill, room.Type == RoomType.RuangKeluarga, rng);
+            }
+            Fill(FreeWalls(c => Layout.RoomAt(c) == null, lift, rng), corridorSets, corridorFill, false, rng);
+            return photo;
+        }
+
+        List<(Vector2Int cell, Vector2Int dir)> FreeWalls(System.Func<Vector2Int, bool> where, (Vector2Int, Vector2Int) lift, Random rng)
+        {
+            var edges = AllCells().Where(where).SelectMany(c => FloorLayout.Directions.Select(d => (cell: c, dir: d)))
+                .Where(e => Layout.GetEdge(e.cell, e.dir) == EdgeType.Wall && !e.Equals(lift) && !walls.ContainsKey(e)).ToList();
+            FloorLayoutGenerator.Shuffle(edges, rng);
+            return edges;
+        }
+
+        void Fill(List<(Vector2Int cell, Vector2Int dir)> edges, WallSet[] sets, float share, bool firstMustBeLow, Random rng)
+        {
+            if (sets == null || sets.Length == 0) return;
+            // Setiap set dipakai sekali dulu sebelum ada yang diulang.
+            var deck = new List<WallSet>();
+            for (int i = 0; i < edges.Count; i++)
+            {
+                bool low = firstMustBeLow && i == 0;
+                if (!low && rng.NextDouble() >= share) continue;
+                if (!deck.Any(s => !low || !s.Tall))
+                {
+                    var more = sets.ToList();
+                    FloorLayoutGenerator.Shuffle(more, rng);
+                    deck.AddRange(more);
+                }
+                var (cell, dir) = edges[i];
+                var set = deck.FirstOrDefault(s => (!low || !s.Tall) && !BlocksLocker(cell, dir, s));
+                if (set == null) continue;
+                deck.Remove(set);
+                Spawn(set.gameObject, WallFoot(cell, dir), Quaternion.LookRotation(new Vector3(-dir.x, 0, -dir.y)));
+                walls[(cell, dir)] = new WallUse { Tall = set.Tall, Depth = set.depth };
+            }
+        }
+
+        Vector3 WallFoot(Vector2Int cell, Vector2Int dir) =>
+            Layout.CellCenter(cell) + new Vector3(dir.x, 0, dir.y) * (FloorLayout.CellSize * 0.5f - 0.1f);
+
+        /// <summary>Tempat berdiri di depan loker harus tetap kosong.</summary>
+        bool BlocksLocker(Vector2Int cell, Vector2Int dir, WallSet set)
+        {
+            const float body = 0.45f;
+            var foot = WallFoot(cell, dir);
+            var side = new Vector3(-dir.y, 0, dir.x);
+            var inward = new Vector3(-dir.x, 0, -dir.y);
+            foreach (var l in lockers)
+                for (float d = 0.5f; d <= 1.3f; d += 0.4f)
+                {
+                    var p = transform.InverseTransformPoint(l.position + l.forward * d) - foot;
+                    float across = Mathf.Abs(Vector3.Dot(p, side)), into = Vector3.Dot(p, inward);
+                    if (across < set.width / 2 + body && into > -body && into < set.depth + body) return true;
+                }
+            return false;
+        }
+
+        /// <summary>Hiasan hanya di tengah dinding utuh yang tidak tertutup perabot tinggi.</summary>
+        void Decorate((Vector2Int cell, Vector2Int dir) lift, (Vector2Int cell, Vector2Int dir) photoEdge, Random rng)
+        {
             foreach (var cell in AllCells())
                 foreach (var dir in FloorLayout.Directions)
                 {
@@ -245,18 +332,15 @@ namespace SeventhFloor
                     var side = new Vector3(-dir.y, 0, dir.x);
                     var wall = Layout.CellCenter(cell) + outward * (FloorLayout.CellSize * 0.5f - 0.11f);
                     var facing = Quaternion.LookRotation(-outward);
-                    if (!photoPlaced && room?.Type == RoomType.RuangKeluarga)
-                    {
-                        photoPlaced = true;
-                        Spawn(photoPrefab, wall, facing);
-                    }
-                    // Lorong lebih sering kosong karena sebagian dindingnya dipakai loker.
-                    else if (rng.NextDouble() < (room != null ? 0.45 : 0.16))
+                    bool used = walls.TryGetValue((cell, dir), out var use);
+                    if (room?.Type == RoomType.RuangKeluarga && photoEdge.Equals((cell, dir))) Spawn(photoPrefab, wall, facing);
+                    else if (used && use.Tall) { }
+                    else if (rng.NextDouble() < DecorChance(room))
                         Spawn(wallDecor[rng.Next(wallDecor.Length)], wall, facing);
 
                     if (rng.NextDouble() < 0.5)
                     {
-                        var prop = Spawn(rubble[rng.Next(rubble.Length)].gameObject, wall + side * ((float)rng.NextDouble() * 1.4f - 0.7f), facing).GetComponent<CurseProp>();
+                        var prop = Spawn(rubble[rng.Next(rubble.Length)].gameObject, wall - outward * use.Depth + side * ((float)rng.NextDouble() * 1.4f - 0.7f), facing).GetComponent<CurseProp>();
                         prop.minStage = 1 + rng.Next(3);
                         prop.transform.localScale = Vector3.one * (0.7f + (float)rng.NextDouble() * 0.6f);
                         prop.gameObject.SetActive(false);
@@ -270,6 +354,10 @@ namespace SeventhFloor
                 }
         }
 
+        // Gudang, ruang listrik, dan kamar mandi jarang punya hiasan.
+        static double DecorChance(RoomPlacement? room) => room == null ? 0.35
+            : room.Value.Type == RoomType.Gudang || room.Value.Type == RoomType.RuangListrik || room.Value.Type == RoomType.KamarMandi ? 0.15 : 0.75;
+
         // Sebelum NavMesh dibuat, supaya jalur Angel memutari loker.
         void PlaceLockers(Dictionary<RoomType, RoomContent> rooms, Random rng)
         {
@@ -277,32 +365,24 @@ namespace SeventhFloor
             foreach (var room in rooms.Values)
                 foreach (var spot in room.lockerSpots)
                 {
-                    Instantiate(room.lockerPrefab, spot.position, spot.rotation, content);
+                    lockers.Add(Instantiate(room.lockerPrefab, spot.position, spot.rotation, content).transform);
                     placed.Add(transform.InverseTransformPoint(spot.position));
                 }
 
-            var walls = AllCells().Where(c => Layout.RoomAt(c) == null)
+            var free = AllCells().Where(c => Layout.RoomAt(c) == null)
                 .SelectMany(c => FloorLayout.Directions.Where(d => Layout.GetEdge(c, d) == EdgeType.Wall).Select(d => (c, d))).ToList();
-            FloorLayoutGenerator.Shuffle(walls, rng);
-            while (placed.Count < lockerCount && walls.Count > 0)
+            FloorLayoutGenerator.Shuffle(free, rng);
+            while (placed.Count < lockerCount && free.Count > 0)
             {
                 // Tersebar: pilih dinding yang paling jauh dari loker lain.
-                var (cell, dir) = walls.OrderByDescending(w => placed.Count == 0 ? 0
+                var (cell, dir) = free.OrderByDescending(w => placed.Count == 0 ? 0
                     : placed.Min(p => (p - Layout.CellCenter(w.c)).sqrMagnitude)).First();
                 var outward = new Vector3(dir.x, 0, dir.y);
                 var position = Layout.CellCenter(cell) + outward * (FloorLayout.CellSize * 0.5f - 0.45f);
-                RemoveDecorNear(position + Vector3.up * 1.5f);
-                Spawn(lockerPrefab, position, Quaternion.LookRotation(-outward));
+                lockers.Add(Spawn(lockerPrefab, position, Quaternion.LookRotation(-outward)).transform);
+                walls[(cell, dir)] = new WallUse { Tall = true, Depth = 0.7f };
                 placed.Add(position);
             }
-        }
-
-        void RemoveDecorNear(Vector3 position)
-        {
-            var world = transform.TransformPoint(position);
-            foreach (Transform t in content)
-                if (t.name.StartsWith("Hiasan") && Vector3.Distance(t.position + Vector3.up * 1.5f, world) < 1.1f)
-                    t.gameObject.SetActive(false);
         }
 
         List<string> PlaceKeys(Dictionary<RoomType, RoomContent> rooms, int keySeed, ISet<string> used)
