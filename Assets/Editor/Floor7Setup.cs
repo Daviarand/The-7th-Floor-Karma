@@ -41,7 +41,9 @@ public static partial class Floor7Setup
         var lift = SavePart("Lift", BuildLift);
         var key = SavePart("Kunci", BuildKey);
         var coin = SavePart("Koin", BuildCoin);
-        var rooms = CreateRooms();
+        var locker = SavePart("Loker", root => BuildLocker(root, Mat("LokerBesi", 0x4C5F63, 0.5f, 0.35f)));
+        var wardrobe = SavePart("Lemari Sembunyi", root => BuildLocker(root, Wood));
+        var rooms = CreateRooms(locker, wardrobe);
 
         var mapCell = SavePart("Peta Sel", root =>
             MapPiece(root, -2f, new Vector2(Cell, Cell), Unlit("PetaLorong", 0x2C3A44)));
@@ -66,7 +68,7 @@ public static partial class Floor7Setup
             b.mapDoorMaterial = Unlit("PetaPintu", 0xD8A040);
             b.wallPrefab = wall; b.postPrefab = post; b.floorPrefab = floor; b.ceilingPrefab = ceiling;
             b.lampPrefab = lamp; b.doorwayPrefab = doorway; b.liftPrefab = lift;
-            b.keyPrefab = key; b.coinPrefab = coin; b.roomPrefabs = rooms;
+            b.keyPrefab = key; b.coinPrefab = coin; b.lockerPrefab = locker; b.roomPrefabs = rooms;
         });
         AssetDatabase.SaveAssets();
         Debug.Log("Floor7: prefab selesai dibuat.");
@@ -223,6 +225,54 @@ public static partial class Floor7Setup
         door.audioSource = Speaker(root, 12f);
         door.rattleClip = Clip("Gagang.wav");
         door.openClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/Door Opening Sound Effect.mp3");
+    }
+
+    static void BuildLocker(Transform root, Material material)
+    {
+        const float w = 0.75f, h = 2f, d = 0.65f, t = 0.03f, slitLow = 1.47f, slitHigh = 1.63f;
+        var mod = root.gameObject.AddComponent<NavMeshModifier>();
+        mod.overrideArea = true;
+        mod.area = 1;
+        var inside = Mat("DalamLoker", 0x14110F);
+        Box(root, "Belakang", new Vector3(0, h / 2, -d / 2 + t / 2), new Vector3(w, h, t), material);
+        Box(root, "Kiri", new Vector3(-w / 2 + t / 2, h / 2, 0), new Vector3(t, h, d), material);
+        Box(root, "Kanan", new Vector3(w / 2 - t / 2, h / 2, 0), new Vector3(t, h, d), material);
+        Box(root, "Atas", new Vector3(0, h - t / 2, 0), new Vector3(w, t, d), material);
+        Box(root, "Alas", new Vector3(0, t / 2, 0), new Vector3(w, t, d), inside);
+
+        // Pintu dengan celah sungguhan setinggi mata, jadi pemain benar-benar mengintip lewat sana.
+        var hinge = Group(root, "Engsel", new Vector3(-w / 2, 0, d / 2));
+        void Panel(string name, float x, float y, float width, float height, float z, Material m)
+        {
+            var part = Box(hinge, name, new Vector3(x, y, z), new Vector3(width, height, t), m);
+            UnityEngine.Object.DestroyImmediate(part.GetComponent<Collider>());
+        }
+        Panel("Pintu Bawah", w / 2, slitLow / 2, w, slitLow, 0, material);
+        Panel("Pintu Atas", w / 2, (slitHigh + h) / 2, w, h - slitHigh, 0, material);
+        Panel("Tepi Kiri", 0.04f, (slitLow + slitHigh) / 2, 0.08f, slitHigh - slitLow, 0, material);
+        Panel("Tepi Kanan", w - 0.04f, (slitLow + slitHigh) / 2, 0.08f, slitHigh - slitLow, 0, material);
+        Panel("Gagang", w - 0.1f, 1.05f, 0.03f, 0.18f, t, Metal);
+        var leaf = hinge.gameObject.AddComponent<BoxCollider>();
+        leaf.center = new Vector3(w / 2, h / 2, 0);
+        leaf.size = new Vector3(w, h, t);
+
+        var scratches = Group(hinge, "Goresan");
+        var mark = Mat("Goresan", 0x0A0808);
+        for (int i = 0; i < 4; i++)
+        {
+            var s = Box(scratches, "Gores", new Vector3(0.22f + i * 0.1f, 1.05f + i * 0.05f, t / 2 + 0.002f), new Vector3(0.015f, 0.62f, 0.004f), mark);
+            s.transform.localRotation = Quaternion.Euler(0, 0, 14f);
+            UnityEngine.Object.DestroyImmediate(s.GetComponent<Collider>());
+        }
+
+        var locker = root.gameObject.AddComponent<Locker>();
+        locker.hinge = hinge;
+        locker.eye = Group(root, "Mata", new Vector3(0, 1.55f, 0.1f));
+        locker.exit = Group(root, "Titik Keluar", new Vector3(0, 0, 0.95f));
+        locker.scratches = scratches.gameObject;
+        locker.audioSource = Speaker(root, 14f);
+        locker.doorClip = Clip("Loker.wav");
+        locker.breakClip = Clip("LokerRusak.wav");
     }
 
     static void BuildLift(Transform root)

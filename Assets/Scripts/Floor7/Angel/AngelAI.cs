@@ -33,6 +33,7 @@ namespace SeventhFloor
         public float darkStopDistance = 1.4f;
         public float pointPoseDistance = 8f;
         public float attackPoseDistance = 2.5f;
+        [Tooltip("Sejauh mana ia memeriksa loker yang sudah rusak")] public float checkLockerDistance = 12f;
 
         [Header("Lampu padam")]
         public float blackoutDistance = 12f;
@@ -57,6 +58,8 @@ namespace SeventhFloor
         bool hunting, hasGoal;
         int keys;
         float doorTimer, stuckTimer, stareTimer, stareLimit;
+        Locker hidingPlace, target;
+        float sinceSeenOnEntry;
 
         public event Action<AngelState> StateChanged;
 
@@ -125,6 +128,7 @@ namespace SeventhFloor
             hasGoal = false;
             blockedBy = null;
             stuckTimer = 0f;
+            hidingPlace = target = null;
             brain.Reset();
         }
 
@@ -142,12 +146,13 @@ namespace SeventhFloor
             brain.Tick(Time.time, CanSeePlayer(), player.position, HasArrived());
             WatchStare(watched);
             Frozen = watched;
+            CheckLocker();
             // Pose tidak boleh berubah saat ditatap: ia patung.
             if (watched) { Halt(); return; }
 
             bool dark = BlackoutDirector.IsDark;
             SetPose();
-            if (!dark && DistanceToPlayer <= touchDistance && CanTouchPlayer())
+            if (!dark && !PlayerHidden && DistanceToPlayer <= touchDistance && CanTouchPlayer())
             {
                 Halt();
                 RunSession.Current.LoseLife(Time.time);
@@ -156,17 +161,51 @@ namespace SeventhFloor
             // Selama padam ia hanya mendekat, supaya pemain sempat melihatnya lagi.
             if (dark && DistanceToPlayer <= darkStopDistance) { Halt(); return; }
             if (WaitForDoor()) { Halt(); return; }
+            if (target != null && Flat(target.exit.position - transform.position).magnitude <= touchDistance)
+            {
+                Halt();
+                PullFromLocker();
+                return;
+            }
             Walk(dark);
         }
+
+        /// <summary>Menentukan apakah pemain di dalam loker ketahuan.</summary>
+        void CheckLocker()
+        {
+            var current = PlayerHidden ? PlayerHiding.Instance.Current : null;
+            if (current != hidingPlace)
+            {
+                hidingPlace = current;
+                target = null;
+                sinceSeenOnEntry = Time.time - brain.LastSeenTime;
+            }
+            if (current == null || target != null) return;
+            bool searching = State != AngelState.Patrol && DistanceToPlayer <= checkLockerDistance;
+            if (LockerRules.Finds(State == AngelState.Rage, sinceSeenOnEntry, current.Uses, searching)) target = current;
+        }
+
+        void PullFromLocker()
+        {
+            bool seen = sinceSeenOnEntry <= LockerRules.SeenWindow;
+            target = null;
+            if (!PlayerHiding.Instance.PullOut()) return;
+            RunSession.Current.LoseLife(Time.time);
+            if (NotificationUI.Instance != null)
+                NotificationUI.Instance.Show(seen ? "Ia melihatmu masuk ke loker" : "Ia sudah hafal loker itu");
+        }
+
+        static bool PlayerHidden => PlayerHiding.Instance != null && PlayerHiding.Instance.IsHidden;
 
         void Walk(bool dark)
         {
             agent.isStopped = false;
             agent.stoppingDistance = dark ? darkStopDistance : 0f;
+            var destination = target != null ? target.exit.position : brain.Destination;
             agent.speed = CurrentSpeed() * (dark ? darkBoost : 1f);
-            if (!hasGoal || (brain.Destination - goal).sqrMagnitude > 0.04f)
+            if (!hasGoal || (destination - goal).sqrMagnitude > 0.04f)
             {
-                goal = brain.Destination;
+                goal = destination;
                 hasGoal = agent.SetDestination(goal);
             }
             SetScrape(agent.velocity.magnitude);
@@ -181,15 +220,18 @@ namespace SeventhFloor
 
         float CurrentSpeed()
         {
+            if (target != null && State != AngelState.Rage) return ChaseSpeed;
             switch (State)
             {
                 case AngelState.Patrol: return patrolSpeed;
                 case AngelState.Search: return searchSpeed;
                 case AngelState.Investigate: return investigateSpeed;
                 case AngelState.Rage: return Mathf.Min(maxSpeed, rageSpeed + SpeedBonus);
-                default: return Mathf.Min(maxSpeed, chaseSpeeds[Mathf.Clamp(keys, 0, chaseSpeeds.Length - 1)] + SpeedBonus);
+                default: return ChaseSpeed;
             }
         }
+
+        float ChaseSpeed => Mathf.Min(maxSpeed, chaseSpeeds[Mathf.Clamp(keys, 0, chaseSpeeds.Length - 1)] + SpeedBonus);
 
         /// <summary>Sampai, atau tersangkut sehingga tujuan lain harus dipilih.</summary>
         bool HasArrived()
@@ -273,6 +315,7 @@ namespace SeventhFloor
 
         bool CanSeePlayer()
         {
+            if (PlayerHidden) return false;
             var eye = transform.position + Vector3.up * EyeHeight;
             var toPlayer = cam.transform.position - eye;
             if (toPlayer.sqrMagnitude > sightDistance * sightDistance) return false;
@@ -282,7 +325,8 @@ namespace SeventhFloor
 
         bool IsVisibleToPlayer()
         {
-            if (BlackoutDirector.IsDark) return false;
+            // Celah loker terlalu sempit untuk menahannya.
+            if (BlackoutDirector.IsDark || PlayerHidden) return false;
             var eye = cam.transform.position;
             if ((transform.position - eye).sqrMagnitude > freezeDistance * freezeDistance) return false;
             foreach (float h in BodyHeights)

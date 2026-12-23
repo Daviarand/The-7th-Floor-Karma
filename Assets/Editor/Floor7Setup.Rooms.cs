@@ -12,6 +12,7 @@ public static partial class Floor7Setup
     {
         public readonly List<Transform> Keys = new List<Transform>();
         public readonly List<Transform> Coins = new List<Transform>();
+        public readonly List<Transform> Lockers = new List<Transform>();
         readonly Transform root, furniture;
 
         public RoomSketch(Transform root)
@@ -36,28 +37,36 @@ public static partial class Floor7Setup
         }
 
         public void Key(float x, float y, float z) => Keys.Add(Group(root, $"Titik Kunci {Keys.Count + 1}", new Vector3(x, y, z)));
+        /// <param name="facing">Arah depan pintu dalam derajat: 0 ke +Z, 180 ke -Z.</param>
+        public void Locker(float x, float z, float facing)
+        {
+            var spot = Group(root, $"Titik Loker {Lockers.Count + 1}", new Vector3(x, 0, z));
+            spot.localRotation = Quaternion.Euler(0, facing, 0);
+            Lockers.Add(spot);
+        }
+
         public void Coin(float x, float z) => Coins.Add(Group(root, $"Titik Koin {Coins.Count + 1}", new Vector3(x, 0, z)));
     }
 
-    static RoomContent[] CreateRooms()
+    static RoomContent[] CreateRooms(GameObject locker, GameObject wardrobe)
     {
         var kayu = Mat("LantaiKayu", 0x6A4B32);
         var keramik = Mat("LantaiKeramik", 0x8E9794, 0, 0.5f);
         var beton = Mat("LantaiBeton", 0x55565A);
         return new[]
         {
-            Room(RoomType.Lobi, Mat("LantaiLobi", 0x5E2E2E), Lobby),
-            Room(RoomType.KamarAnak, kayu, ChildRoom),
-            Room(RoomType.KamarOrangTua, kayu, ParentsRoom),
-            Room(RoomType.Dapur, keramik, Kitchen),
-            Room(RoomType.RuangKeluarga, kayu, LivingRoom),
-            Room(RoomType.KamarMandi, keramik, Bathroom),
-            Room(RoomType.Gudang, beton, Storage),
-            Room(RoomType.RuangListrik, beton, Electrical),
+            Room(RoomType.Lobi, Mat("LantaiLobi", 0x5E2E2E), locker, Lobby),
+            Room(RoomType.KamarAnak, kayu, wardrobe, ChildRoom),
+            Room(RoomType.KamarOrangTua, kayu, wardrobe, ParentsRoom),
+            Room(RoomType.Dapur, keramik, locker, Kitchen),
+            Room(RoomType.RuangKeluarga, kayu, wardrobe, LivingRoom),
+            Room(RoomType.KamarMandi, keramik, locker, Bathroom),
+            Room(RoomType.Gudang, beton, locker, Storage),
+            Room(RoomType.RuangListrik, beton, locker, Electrical),
         };
     }
 
-    static RoomContent Room(RoomType type, Material floor, Action<RoomSketch> furnish) =>
+    static RoomContent Room(RoomType type, Material floor, GameObject locker, Action<RoomSketch> furnish) =>
         SavePart($"Ruang {type}", root =>
         {
             var sketch = new RoomSketch(root);
@@ -66,6 +75,8 @@ public static partial class Floor7Setup
             c.type = type;
             c.floorMaterial = floor;
             c.keySpots = sketch.Keys.ToArray();
+            c.lockerSpots = sketch.Lockers.ToArray();
+            c.lockerPrefab = locker;
             c.coinSpots = sketch.Coins.ToArray();
         }).GetComponent<RoomContent>();
 
@@ -90,6 +101,7 @@ public static partial class Floor7Setup
         r.Add("Kotak Mainan", 3.5f, 0, -3.5f, 0.7f, 0.45f, 0.6f, Mat("Mainan", 0x9A4A3A));
         r.Key(0.4f, 0.95f, -3.4f);
         r.Key(3.5f, 0.65f, -3.4f);
+        r.Locker(3.5f, 3.5f, 180);
         r.Coin(1.5f, 1.2f); r.Coin(-1.8f, -1.5f);
     }
 
@@ -106,6 +118,7 @@ public static partial class Floor7Setup
         r.Flat("Karpet", 0, 0, 3f, 2f, Mat("Karpet", 0x5B3A3A));
         r.Key(-1.7f, 1f, -3.5f);
         r.Key(5.4f, 0.8f, 3.4f);
+        r.Locker(5.5f, -3.5f, 0);
         r.Coin(0, -0.8f); r.Coin(-4f, 0);
     }
 
@@ -125,6 +138,7 @@ public static partial class Floor7Setup
         r.Add("Rak Bumbu", -3.6f, 0, -3.6f, 0.6f, 1.6f, 0.6f, Wood);
         r.Key(0.5f, 0.98f, -0.3f);
         r.Key(3.45f, 1.1f, 3.4f);
+        r.Locker(3.5f, -3.5f, 0);
         r.Coin(2.2f, 1.6f); r.Coin(-2f, -2f);
     }
 
@@ -144,6 +158,7 @@ public static partial class Floor7Setup
         r.Key(0.3f, 0.62f, 0);
         r.Key(5.4f, 1.1f, -2);
         r.Key(-5.4f, 0.8f, -5.4f);
+        r.Locker(5.5f, 5.5f, 180);
         r.Coin(3, 2.5f); r.Coin(-3.2f, 1); r.Coin(3, -3);
     }
 
@@ -157,6 +172,7 @@ public static partial class Floor7Setup
         r.Add("Keranjang", -1.6f, 0, -3.6f, 0.45f, 0.6f, 0.45f, Wood);
         r.Key(1.5f, 1.05f, -3.45f);
         r.Key(-1.3f, 0.75f, 0);
+        r.Locker(-1.5f, 3.5f, 180);
         r.Coin(0.5f, 1.2f);
     }
 
@@ -172,6 +188,8 @@ public static partial class Floor7Setup
         r.Add("Peti", -0.2f, 0, 0, 1.3f, 0.7f, 0.9f, Wood);
         r.Key(3.4f, 0.8f, -3.4f);
         r.Key(-0.2f, 0.9f, 0);
+        r.Locker(3.5f, 3.5f, 180);
+        r.Locker(-3.5f, -3.5f, 0);
         r.Coin(2, 1.5f); r.Coin(-2, -1.8f);
     }
 
@@ -185,6 +203,7 @@ public static partial class Floor7Setup
         r.Add("Meja Kerja", 3.55f, 0, 0, 0.7f, 0.85f, 1.4f, Wood);
         r.Key(-3.4f, 0.8f, -3.4f);
         r.Key(3.45f, 1.05f, 0);
+        r.Locker(3.5f, 3.5f, 180);
         r.Coin(-2, 1.5f); r.Coin(2, -2);
     }
 }

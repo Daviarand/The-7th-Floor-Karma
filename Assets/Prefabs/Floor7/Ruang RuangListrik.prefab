@@ -121,6 +121,7 @@ Transform:
   - {fileID: 1475651124222300440}
   - {fileID: 463213910739045385}
   - {fileID: 158461667481912007}
+  - {fileID: 2692496615829291339}
   - {fileID: 3008132067978606439}
   - {fileID: 9164446614323470190}
   m_Father: {fileID: 0}
@@ -142,6 +143,9 @@ MonoBehaviour:
   keySpots:
   - {fileID: 463213910739045385}
   - {fileID: 158461667481912007}
+  lockerSpots:
+  - {fileID: 2692496615829291339}
+  lockerPrefab: {fileID: 4715220890987300555, guid: e95a447751ef1344088ca9eeee80bffa, type: 3}
   coinSpots:
   - {fileID: 3008132067978606439}
   - {fileID: 9164446614323470190}
@@ -793,3 +797,34 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8451256870607484810
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2692496615829291339}
+  m_Layer: 0
+  m_Name: Titik Loker 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2692496615829291339
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8451256870607484810}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: 3.5, y: 0, z: 3.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8844177142562931043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

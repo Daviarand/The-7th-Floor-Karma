@@ -177,7 +177,7 @@ public class GameManager : MonoBehaviour
         nextChaseSting = Time.time + 8f;
         if (chaseExplained) return;
         chaseExplained = true;
-        NotificationUI.Instance.ShowNow("Ia melihatmu! Lari, atau tatap dia");
+        NotificationUI.Instance.ShowNow("Ia melihatmu! Lari, tatap dia, atau bersembunyi");
     }
 
     void OnBlackoutWarning()
@@ -210,6 +210,7 @@ public class GameManager : MonoBehaviour
         // Angel langsung mengamuk, jadi perintah lari harus tampil paling dulu.
         ui.ShowNow("Lift terbuka. LARI!", 3f);
         ui.Show("Ia mengamuk dan tahu di mana kau berada");
+        ui.Show("Tidak ada lagi tempat bersembunyi");
         ui.Show("Sinyal HP hilang");
         ui.SetObjective("Lari ke lift!");
     }

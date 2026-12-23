@@ -32,6 +32,9 @@ public class PlayerMovement : MonoBehaviour
     /// <summary>Pemain tidak bisa bergerak atau menoleh, misalnya saat transisi.</summary>
     public bool Frozen { get; set; }
 
+    /// <summary>Pemain berada di dalam loker; gerakannya diatur PlayerHiding.</summary>
+    public bool Hidden { get; set; }
+
     void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -45,6 +48,8 @@ public class PlayerMovement : MonoBehaviour
         transform.SetPositionAndRotation(floorPosition + Vector3.up * feet, rotation);
         controller.enabled = true;
         velocity = Vector3.zero;
+        verticalRotation = 0f;
+        GetComponentInChildren<Camera>().transform.localRotation = Quaternion.identity;
     }
 
     void Start()
@@ -72,9 +77,10 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        if (Frozen)
+        if (Frozen || Hidden)
         {
             if (footstepSource != null && footstepSource.isPlaying) footstepSource.Stop();
+            if (Hidden && !Frozen) { RestoreStamina(); ShowStamina(); }
             return;
         }
 
@@ -107,11 +113,7 @@ public class PlayerMovement : MonoBehaviour
             currentStamina -= maxStamina / sprintSeconds * Time.deltaTime;
             if (currentStamina <= 0) { currentStamina = 0; isExhausted = true; }
         }
-        else
-        {
-            if (currentStamina < maxStamina) currentStamina += staminaRegen * Time.deltaTime;
-            if (isExhausted && currentStamina > (maxStamina * 0.25f)) isExhausted = false;
-        }
+        else RestoreStamina();
 
         if (isMoving && controller.isGrounded && Time.time >= nextStepNoise)
         {
@@ -119,11 +121,7 @@ public class PlayerMovement : MonoBehaviour
             Noise.Emit(transform.position, isSprinting ? Noise.Run : Noise.Walk);
         }
 
-        if (staminaBar != null)
-        {
-            staminaBar.value = currentStamina;
-            if (staminaFillImage != null) staminaFillImage.color = isExhausted ? Color.red : Color.white;
-        }
+        ShowStamina();
 
         if (footstepSource != null && footstepClip != null)
         {
@@ -134,5 +132,18 @@ public class PlayerMovement : MonoBehaviour
             }
             else { if (footstepSource.isPlaying) footstepSource.Stop(); }
         }
+    }
+
+    void RestoreStamina()
+    {
+        currentStamina = Mathf.Min(maxStamina, currentStamina + staminaRegen * Time.deltaTime);
+        if (isExhausted && currentStamina > maxStamina * 0.25f) isExhausted = false;
+    }
+
+    void ShowStamina()
+    {
+        if (staminaBar == null) return;
+        staminaBar.value = currentStamina;
+        if (staminaFillImage != null) staminaFillImage.color = isExhausted ? Color.red : Color.white;
     }
 }

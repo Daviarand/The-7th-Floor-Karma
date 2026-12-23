@@ -34,10 +34,12 @@ namespace SeventhFloor
         [Header("Benda")]
         public GameObject keyPrefab;
         public GameObject coinPrefab;
+        [Tooltip("Dipakai di lorong; ruangan membawa prefabnya sendiri")] public GameObject lockerPrefab;
 
         [Header("Penyetelan")]
         public bool buildOnAwake;
         public int coinCount = 20;
+        public int lockerCount = 10;
         [Tooltip("Jumlah koin yang diletakkan di dalam ruangan")] public int coinsInRooms = 8;
         [Tooltip("Satu lampu untuk tiap sekian sel lorong")] public int corridorLampEvery = 3;
         public float minAngelDistance = 15f;
@@ -76,6 +78,7 @@ namespace SeventhFloor
             BuildFloors();
             var rooms = BuildRooms();
             var liftEdge = BuildEdges(new Random(seed));
+            PlaceLockers(rooms, new Random(unchecked(seed + 53)));
             BuildLamps();
             BakeNavMesh();
             ChooseSpawns(liftEdge);
@@ -210,6 +213,32 @@ namespace SeventhFloor
         {
             var world = transform.TransformPoint(localPosition);
             return NavMesh.SamplePosition(world, out var hit, 2f, NavMesh.AllAreas) ? hit.position : world;
+        }
+
+        // Sebelum NavMesh dibuat, supaya jalur Angel memutari loker.
+        void PlaceLockers(Dictionary<RoomType, RoomContent> rooms, Random rng)
+        {
+            var placed = new List<Vector3>();
+            foreach (var room in rooms.Values)
+                foreach (var spot in room.lockerSpots)
+                {
+                    Instantiate(room.lockerPrefab, spot.position, spot.rotation, content);
+                    placed.Add(transform.InverseTransformPoint(spot.position));
+                }
+
+            var walls = AllCells().Where(c => Layout.RoomAt(c) == null)
+                .SelectMany(c => FloorLayout.Directions.Where(d => Layout.GetEdge(c, d) == EdgeType.Wall).Select(d => (c, d))).ToList();
+            FloorLayoutGenerator.Shuffle(walls, rng);
+            while (placed.Count < lockerCount && walls.Count > 0)
+            {
+                // Tersebar: pilih dinding yang paling jauh dari loker lain.
+                var (cell, dir) = walls.OrderByDescending(w => placed.Count == 0 ? 0
+                    : placed.Min(p => (p - Layout.CellCenter(w.c)).sqrMagnitude)).First();
+                var outward = new Vector3(dir.x, 0, dir.y);
+                var position = Layout.CellCenter(cell) + outward * (FloorLayout.CellSize * 0.5f - 0.45f);
+                Spawn(lockerPrefab, position, Quaternion.LookRotation(-outward));
+                placed.Add(position);
+            }
         }
 
         void PlaceKeys(Dictionary<RoomType, RoomContent> rooms, int keySeed, ISet<string> used)

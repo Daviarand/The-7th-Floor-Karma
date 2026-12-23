@@ -39,6 +39,8 @@ namespace SeventhFloor
 
         IInteractable FindTarget()
         {
+            // Di dalam loker, satu-satunya pilihan adalah keluar.
+            if (PlayerHiding.Instance != null && PlayerHiding.Instance.IsHidden) return PlayerHiding.Instance.Current;
             int count = Physics.RaycastNonAlloc(view.position, view.forward, hits, range, ~0, QueryTriggerInteraction.Collide);
             Array.Sort(hits, 0, count, HitDistance.Instance);
             for (int i = 0; i < count; i++)

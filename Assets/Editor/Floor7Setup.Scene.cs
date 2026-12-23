@@ -71,6 +71,7 @@ public static partial class Floor7Setup
         cam.cullingMask = ~(1 << LayerMask.NameToLayer(MapLayer));
         Ensure<CameraShake>(cam.gameObject);
         Ensure<PlayerInteractor>(player).view = cam.transform;
+        Ensure<PlayerHiding>(player);
 
         var move = player.GetComponent<PlayerMovement>();
         move.walkSpeed = 3.5f;
