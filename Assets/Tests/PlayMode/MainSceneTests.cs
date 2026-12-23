@@ -192,6 +192,28 @@ public class MainSceneTests
     }
 
     [UnityTest]
+    public IEnumerator HudKoinSenterDanGangguanHp()
+    {
+        RunSession.NewGame(21);
+        yield return Muat();
+        RunSession.Current.TakeCoin();
+        Assert.IsTrue(Teks("KOIN KARMA: 1"));
+        RunSession.Current.UseCoin();
+        Assert.IsTrue(Teks("KOIN KARMA: 0"));
+        yield return null;
+        Assert.IsTrue(Teks("SENTER: 100%"));
+        var peta = Object.FindFirstObjectByType<MinimapCamera>();
+        Assert.AreEqual(0f, peta.Interference, "Angel mulai jauh, peta harus bersih");
+        var pemain = GameObject.FindGameObjectWithTag("Player").transform;
+        AngelAI.Instance.Relocate(FloorBuilder.Instance.RandomPointNear(pemain.position, 6f));
+        Object.FindFirstObjectByType<PhoneController>().SendMessage("TogglePhone");
+        yield return null;
+        yield return null;
+        Assert.Greater(peta.Interference, 0f);
+        yield return Tunggu(() => Teks("Sinyal terganggu"), 15f, "gangguan tidak dijelaskan");
+    }
+
+    [UnityTest]
     public IEnumerator PetaTidakMenampilkanKunci()
     {
         RunSession.NewGame(16);

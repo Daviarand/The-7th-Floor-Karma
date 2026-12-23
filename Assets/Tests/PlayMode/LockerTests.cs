@@ -65,7 +65,7 @@ public class LockerTests : AngelTestBase
         angel.BeginHunt();
         yield return null;
         Noise.Emit(loker.exit.position, 60f);
-        Time.timeScale = 4f;
+        Time.timeScale = 6f;
         bool sampai = false;
         for (float t = 0; t < 45; t += Time.deltaTime)
         {
@@ -123,7 +123,7 @@ public class LockerTests : AngelTestBase
         angel.BeginHunt();
         yield return null;
         Noise.Emit(loker.exit.position, 60f);
-        Time.timeScale = 3f;
+        Time.timeScale = 6f;
         yield return Sampai(() => RunSession.Current.Lives < 3, 40f);
         Assert.AreEqual(2, RunSession.Current.Lives);
         Assert.IsFalse(sembunyi.IsHidden);

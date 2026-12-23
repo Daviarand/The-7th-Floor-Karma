@@ -41,6 +41,8 @@ public static partial class Floor7Setup
         var lift = SavePart("Lift", BuildLift);
         var key = SavePart("Kunci", BuildKey);
         var coin = SavePart("Koin", BuildCoin);
+        var battery = SavePart("Baterai", BuildBattery);
+        SavePart("Koin Lempar", BuildThrownCoin);
         var locker = SavePart("Loker", root => BuildLocker(root, Mat("LokerBesi", 0x4C5F63, 0.5f, 0.35f)));
         var wardrobe = SavePart("Lemari Sembunyi", root => BuildLocker(root, Wood));
         var rooms = CreateRooms(locker, wardrobe);
@@ -68,7 +70,7 @@ public static partial class Floor7Setup
             b.mapDoorMaterial = Unlit("PetaPintu", 0xD8A040);
             b.wallPrefab = wall; b.postPrefab = post; b.floorPrefab = floor; b.ceilingPrefab = ceiling;
             b.lampPrefab = lamp; b.doorwayPrefab = doorway; b.liftPrefab = lift;
-            b.keyPrefab = key; b.coinPrefab = coin; b.lockerPrefab = locker; b.roomPrefabs = rooms;
+            b.keyPrefab = key; b.coinPrefab = coin; b.batteryPrefab = battery; b.lockerPrefab = locker; b.roomPrefabs = rooms;
         });
         AssetDatabase.SaveAssets();
         Debug.Log("Floor7: prefab selesai dibuat.");
@@ -361,6 +363,36 @@ public static partial class Floor7Setup
         glow.range = 1.3f;
         glow.intensity = 0.25f;
         glow.color = new Color(1f, 0.8f, 0.35f);
+    }
+
+    static void BuildBattery(Transform root)
+    {
+        var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        body.name = "Badan";
+        body.transform.SetParent(root, false);
+        body.transform.localScale = new Vector3(0.09f, 0.08f, 0.09f);
+        body.GetComponent<Renderer>().sharedMaterial = Mat("Baterai", 0x2F8F4A, 0.2f, 0.5f, 0.35f);
+        UnityEngine.Object.DestroyImmediate(body.GetComponent<Collider>());
+        var tip = Box(root, "Kutub", new Vector3(0, 0.09f, 0), new Vector3(0.035f, 0.025f, 0.035f), Metal);
+        UnityEngine.Object.DestroyImmediate(tip.GetComponent<Collider>());
+        var box = root.gameObject.AddComponent<BoxCollider>();
+        box.size = Vector3.one * 0.35f;
+        box.isTrigger = true;
+        root.gameObject.AddComponent<BatteryItem>().pickupClip = Clip("Baterai.wav");
+    }
+
+    static void BuildThrownCoin(Transform root)
+    {
+        Visual(root, "Assets/3D Models/Coins/lp.fbx", 0.12f);
+        var ball = root.gameObject.AddComponent<SphereCollider>();
+        ball.radius = 0.06f;
+        var rb = root.gameObject.AddComponent<Rigidbody>();
+        rb.mass = 0.1f;
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        var coin = root.gameObject.AddComponent<ThrownCoin>();
+        coin.source = Speaker(root, 25f);
+        coin.landClip = Clip("Koin.wav");
     }
 
     static void BuildCoin(Transform root)

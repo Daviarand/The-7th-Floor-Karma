@@ -82,7 +82,7 @@ public class GameManager : MonoBehaviour
 
     RunState run;
     BlackoutDirector blackout;
-    bool chaseExplained, blackoutExplained, coinExplained;
+    bool chaseExplained, blackoutExplained, coinExplained, throwExplained;
     float nextChaseSting;
 
     /// <summary>false selama layar tertutup transisi lift.</summary>
@@ -101,6 +101,7 @@ public class GameManager : MonoBehaviour
         run = RunSession.Current;
         run.KeyTaken += OnKeyTaken;
         run.CoinTaken += OnCoinTaken;
+        run.CoinUsed += ShowCoins;
         run.LifeLost += OnLifeLost;
         run.Died += OnDied;
         run.Finished += OnFinished;
@@ -110,6 +111,7 @@ public class GameManager : MonoBehaviour
     {
         run.KeyTaken -= OnKeyTaken;
         run.CoinTaken -= OnCoinTaken;
+        run.CoinUsed -= ShowCoins;
         run.LifeLost -= OnLifeLost;
         run.Died -= OnDied;
         run.Finished -= OnFinished;
@@ -124,7 +126,7 @@ public class GameManager : MonoBehaviour
             bgmSource.Play();
         }
         jumpscarePanel.SetActive(false);
-        textKarma.text = "KOIN KARMA: 0";
+        ShowCoins(0);
         textHealth.text = $"NYAWA: {run.Lives}";
         NotificationUI.Instance.SetObjective("Cari 3 kunci untuk membuka lift");
 
@@ -215,10 +217,17 @@ public class GameManager : MonoBehaviour
         ui.SetObjective("Lari ke lift!");
     }
 
+    void ShowCoins(int coins) => textKarma.text = $"KOIN KARMA: {coins}";
+
     void OnCoinTaken(int coins)
     {
         PlaySfx(sfxKoin);
-        textKarma.text = $"KOIN KARMA: {coins}";
+        ShowCoins(coins);
+        if (!throwExplained)
+        {
+            throwExplained = true;
+            NotificationUI.Instance.Show("G - Lempar koin untuk mengalihkannya", 4f);
+        }
         // Tidak memotong kenangan atau cerita yang sedang tampil.
         if (!coinExplained && LoopCount == 0 && !storyPanel.IsPlaying)
         {

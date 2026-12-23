@@ -34,12 +34,14 @@ namespace SeventhFloor
         [Header("Benda")]
         public GameObject keyPrefab;
         public GameObject coinPrefab;
+        public GameObject batteryPrefab;
         [Tooltip("Dipakai di lorong; ruangan membawa prefabnya sendiri")] public GameObject lockerPrefab;
 
         [Header("Penyetelan")]
         public bool buildOnAwake;
         public int coinCount = 20;
         public int lockerCount = 10;
+        public int batteryCount = 5;
         [Tooltip("Jumlah koin yang diletakkan di dalam ruangan")] public int coinsInRooms = 8;
         [Tooltip("Satu lampu untuk tiap sekian sel lorong")] public int corridorLampEvery = 3;
         public float minAngelDistance = 15f;
@@ -82,7 +84,8 @@ namespace SeventhFloor
             BuildLamps();
             BakeNavMesh();
             ChooseSpawns(liftEdge);
-            PlaceKeys(rooms, keySeed, usedKeySpots);
+            var keySpots = PlaceKeys(rooms, keySeed, usedKeySpots);
+            PlaceBatteries(rooms, keySpots, new Random(unchecked(keySeed + 29)));
             PlaceCoins(rooms, new Random(unchecked(keySeed + 17)));
             GetComponent<LightDistanceCuller>().SetLights(lamps);
             if (TryGetComponent<LampEffects>(out var effects)) effects.SetLamps(lamps);
@@ -241,7 +244,7 @@ namespace SeventhFloor
             }
         }
 
-        void PlaceKeys(Dictionary<RoomType, RoomContent> rooms, int keySeed, ISet<string> used)
+        List<string> PlaceKeys(Dictionary<RoomType, RoomContent> rooms, int keySeed, ISet<string> used)
         {
             var rng = new Random(keySeed);
             var chosen = new List<string>();
@@ -253,9 +256,25 @@ namespace SeventhFloor
                 chosen.Add($"{type}:{i}");
                 Instantiate(keyPrefab, spots[i].position, Quaternion.identity, content);
             }
-            if (used == null) return;
-            used.Clear();
-            used.UnionWith(chosen);
+            if (used != null)
+            {
+                used.Clear();
+                used.UnionWith(chosen);
+            }
+            return chosen;
+        }
+
+        // Memakai titik kunci yang kosong, paling banyak satu per ruangan supaya tersebar.
+        void PlaceBatteries(Dictionary<RoomType, RoomContent> rooms, List<string> keySpots, Random rng)
+        {
+            var types = rooms.Keys.Where(t => rooms[t].keySpots.Length > 0).OrderBy(t => t).ToList();
+            FloorLayoutGenerator.Shuffle(types, rng);
+            foreach (var type in types.Take(batteryCount))
+            {
+                var free = Enumerable.Range(0, rooms[type].keySpots.Length).Where(i => !keySpots.Contains($"{type}:{i}")).ToList();
+                if (free.Count == 0) continue;
+                Instantiate(batteryPrefab, rooms[type].keySpots[free[rng.Next(free.Count)]].position, Quaternion.identity, content);
+            }
         }
 
         void PlaceCoins(Dictionary<RoomType, RoomContent> rooms, Random rng)

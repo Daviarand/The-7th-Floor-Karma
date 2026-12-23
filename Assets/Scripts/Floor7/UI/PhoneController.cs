@@ -8,6 +8,8 @@ public class PhoneController : MonoBehaviour
 
     private bool isPhoneOpen = false; // Status apakah HP sedang dibuka
 
+    public bool IsOpen => isPhoneOpen;
+
     void Start()
     {
         // Pastikan HP tertutup saat awal game

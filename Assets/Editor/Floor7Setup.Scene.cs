@@ -79,6 +79,26 @@ public static partial class Floor7Setup
         move.sprintSeconds = 6f;
         move.staminaRegen = 10f;
 
+        var old = cam.transform.Find("Senter");
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+        var torch = Ensure<Flashlight>(player);
+        torch.lamp = Group(cam.transform, "Senter", new Vector3(0.18f, -0.16f, 0.05f)).gameObject.AddComponent<Light>();
+        torch.lamp.type = LightType.Spot;
+        torch.lamp.color = new Color(0.93f, 0.96f, 1f);
+        torch.lamp.innerSpotAngle = 20f;
+        torch.lamp.shadows = LightShadows.Soft;
+        torch.lamp.shadowNearPlane = 0.1f;
+        torch.lamp.enabled = false;
+        torch.clickClip = Clip("Senter.wav");
+        if (torch.source == null)
+        {
+            torch.source = player.AddComponent<AudioSource>();
+            torch.source.playOnAwake = false;
+        }
+        var thrower = Ensure<CoinThrower>(player);
+        thrower.view = cam.transform;
+        thrower.coinPrefab = AssetDatabase.LoadAssetAtPath<ThrownCoin>($"{PrefabDir}/Koin Lempar.prefab");
+
         var heart = Ensure<Heartbeat>(player);
         heart.beat = Clip("Jantung.wav");
         if (heart.source == null)
@@ -140,6 +160,12 @@ public static partial class Floor7Setup
         cam.orthographic = true;
         cam.cullingMask = 1 << layer;
         map.viewSize = 10f;
+        map.phone = Object.FindFirstObjectByType<PhoneController>();
+        map.staticSource = Ensure<AudioSource>(map.gameObject);
+        map.staticSource.clip = Clip("Statis.wav");
+        map.staticSource.loop = true;
+        map.staticSource.playOnAwake = true;
+        map.staticSource.volume = 0f;
         map.backgroundColor = new Color(0.04f, 0.06f, 0.08f);
 
         // Layar HP memakai UV terbalik, jadi gambarnya dibalik lagi supaya kiri tetap kiri.
@@ -181,13 +207,17 @@ public static partial class Floor7Setup
         game.hurtFlash = flash.gameObject.AddComponent<ScreenFlash>();
 
         var controls = Find(canvas, "ControlHUD").GetComponent<TMP_Text>();
-        controls.text = "KONTROL:\nWASD - Jalan\nShift - Lari\nE - Pakai / Ambil\nM - Peta HP\nEsc - Pause";
+        controls.text = "KONTROL:\nWASD - Jalan\nShift - Lari\nE - Pakai / Ambil\nF - Senter\nG - Lempar koin\nM - Peta HP\nEsc - Pause";
         controls.fontSize = 14;
         controls.gameObject.SetActive(false);
 
         PlaceLabel(Find(canvas, "CoinCounter"), new Vector2(0, 1), new Vector2(14, -12), TextAlignmentOptions.TopLeft);
         PlaceLabel(Find(canvas, "HealthCounter"), new Vector2(0, 1), new Vector2(14, -32), TextAlignmentOptions.TopLeft);
-        PlaceLabel(controls.transform, new Vector2(0, 1), new Vector2(14, -62), TextAlignmentOptions.TopLeft);
+        PlaceLabel(controls.transform, new Vector2(0, 1), new Vector2(14, -82), TextAlignmentOptions.TopLeft);
+        var torch = Object.FindFirstObjectByType<Flashlight>();
+        var health = Find(canvas, "HealthCounter").GetComponent<TMP_Text>();
+        torch.hud = Label("Senter", root, health.font, health.fontSize, new Vector2(0, 1), new Vector2(14, -52), new Vector2(240, 24), TextAlignmentOptions.TopLeft);
+        torch.hud.fontStyle = health.fontStyle;
     }
 
     static Transform Find(Transform root, string name) =>
