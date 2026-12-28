@@ -1,0 +1,419 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6735694463865116960
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8117591523151132782}
+  - component: {fileID: 6034028218221463615}
+  - component: {fileID: 1475427087676828087}
+  - component: {fileID: 6954784640451560961}
+  - component: {fileID: 5086000199889679649}
+  - component: {fileID: 6363161057765056662}
+  - component: {fileID: 188094615483649305}
+  - component: {fileID: 1418235485869175947}
+  - component: {fileID: 9074087035883767922}
+  - component: {fileID: 3307793529066463145}
+  - component: {fileID: 4371633067590771988}
+  m_Layer: 0
+  m_Name: Lantai7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8117591523151132782
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5736610691556531966}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6034028218221463615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 0
+  m_CollectObjects: 0
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_UseGeometry: 0
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 1
+  m_VoxelSize: 0.1
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 0}
+  m_BuildHeightMesh: 0
+--- !u!114 &1475427087676828087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2eb4ac49721078a409f9a8600b55a5de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.LightDistanceCuller
+  maxDistance: 18
+  interval: 0.25
+--- !u!114 &6954784640451560961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6bd57c5de6e62f499c714242304fe18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.MapFog
+  steps: 2
+  near:
+  - 1
+  - 0.82
+  - 0.5
+  remembered: 0.2
+  darkness: {r: 0.035, g: 0.04, b: 0.05, a: 1}
+  fadeSpeed: 2.5
+--- !u!114 &5086000199889679649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ec8c9223a0ad11489cafe318a0ba1ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.FloorBuilder
+  wallPrefab: {fileID: 8151789002324642518, guid: b2abed0db8ee1c1488e3699ec0b9a9f1, type: 3}
+  postPrefab: {fileID: 2506336939363523390, guid: a3af60ae6fef652468df632360dee33a, type: 3}
+  doorwayPrefab: {fileID: 8479627388370627342, guid: 3c01142ea48980c43913fe3339a819f1, type: 3}
+  liftPrefab: {fileID: 6684053235458532194, guid: a75a4c565bc60a74e9252b4978f7a746, type: 3}
+  floorPrefab: {fileID: 7557622148141047954, guid: ff4d841fd76105a49a1eab117fa88025, type: 3}
+  ceilingPrefab: {fileID: 1960106263361992451, guid: 46876bb8c7e06974d952681df420a389, type: 3}
+  lampPrefab: {fileID: 362065606262703159, guid: 2cd8c95e4d0a9c249b8ac60c1a90c9f3, type: 3}
+  roomPrefabs:
+  - {fileID: 7335308752080681180, guid: 5f1473b4f148a6f40af02ba6f4b7368e, type: 3}
+  - {fileID: 3235670543049917101, guid: 0bce6867a44f6fc4487e289253d9dde9, type: 3}
+  - {fileID: 4852160088968564749, guid: c41c02698b0c34744b1510276dc8e00c, type: 3}
+  - {fileID: 7116881544972230424, guid: 38e1619cfb26d3d4b85361e1d39888b0, type: 3}
+  - {fileID: 1944880304993265985, guid: 2a4b2e994ff8171428b10b4e5f8a26d2, type: 3}
+  - {fileID: 1728005762012502490, guid: 15422173c2a8c1c4bb974a02bb22d265, type: 3}
+  - {fileID: 7599918244698043722, guid: 254e56ea984ee6d47be02021f4f03ce2, type: 3}
+  - {fileID: 2216291614348908457, guid: 82d23e1f2e1534e49b682bea6d9e6437, type: 3}
+  mapCellPrefab: {fileID: 7264430458048526253, guid: 4275f517e2ae0ac42bd49239c2c16aaa, type: 3}
+  mapWallPrefab: {fileID: 8628883223438909195, guid: d17e0f4cf62737d4f88783fb6d28151b, type: 3}
+  mapRoomMaterial: {fileID: 2100000, guid: 2a32ef4e33bd6a3409f97932fa7e1259, type: 2}
+  mapLobbyMaterial: {fileID: 2100000, guid: f3cb07ee7c6999f4a964798735445b79, type: 2}
+  mapDoorMaterial: {fileID: 2100000, guid: e82a1800655f7ce49844b52e26f217b1, type: 2}
+  keyPrefab: {fileID: 1790478541330686867, guid: 59451e10bd0d70e429c7c4327f4cca84, type: 3}
+  coinPrefab: {fileID: 7076354547111301139, guid: e100bc94054b12546870f2dcd18bf457, type: 3}
+  batteryPrefab: {fileID: 9050580970969430017, guid: 0fe006193b2948d488cc42c18996652e, type: 3}
+  notePrefab: {fileID: 1609521250548170884, guid: adc8f3975edbae94fb11f6073e806f2d, type: 3}
+  wallDecor:
+  - {fileID: 6171007837586377211, guid: ccba27c3d5bb93f4d93bc9be782f7a06, type: 3}
+  - {fileID: 3830279608464406980, guid: 7b833c3ee69088b4089b3d9b9aa425c6, type: 3}
+  - {fileID: 2701317777843136029, guid: f29c74ab58bc2cf468cb61733a6ff3c9, type: 3}
+  - {fileID: 2353825333575457517, guid: 86e5d77a7ab09d74d95641ed77eaece3, type: 3}
+  - {fileID: 5620576370658076208, guid: e8f7fe219834f1840a27dfe605a989df, type: 3}
+  - {fileID: 8386393280459462434, guid: f5b5fb6be4ebd8b4cab7c1880424ea8a, type: 3}
+  photoPrefab: {fileID: 3628103663143171685, guid: 41f11f4f41d97954e80b091b724c1308, type: 3}
+  rubble:
+  - {fileID: 8673583225278478690, guid: 194fceaffcaed6f4f85041529e64ed1b, type: 3}
+  - {fileID: 4480688595389761833, guid: 9ab2d506e3e7c784ab85da204748ff12, type: 3}
+  - {fileID: 8711424332538372186, guid: d510890ad80c0d44f809d4d240bbc517, type: 3}
+  chainPrefab: {fileID: 8264391081513718788, guid: 2b663b4742529be49950edbf99998fb1, type: 3}
+  lockerPrefab: {fileID: 4715220890987300555, guid: e95a447751ef1344088ca9eeee80bffa, type: 3}
+  corridorSets:
+  - {fileID: 4478015649270280909, guid: 4f949c7f0cabce74cb1d6ddd456b16cc, type: 3}
+  - {fileID: 2229851780886032686, guid: 1cb4cb84b47763d45ad624710ec63c01, type: 3}
+  - {fileID: 3333750100632983000, guid: 1de7c5eb2e66f4549b152e3701ff5580, type: 3}
+  - {fileID: 3852711085408822534, guid: 2dca4d6fb329cd34bb73f70b9705ac37, type: 3}
+  - {fileID: 1266502448753710827, guid: 5f15895d0f7e63e42a72180c69fe11f4, type: 3}
+  - {fileID: 7523507134973756789, guid: ce5a1db3e4490f44b8f21a410045abed, type: 3}
+  - {fileID: 6333017990320025017, guid: 28eb276b418e5da45b8d3e13d0d7d17a, type: 3}
+  - {fileID: 2007785419716697521, guid: d4c886a3d39289846b9f8ca02c1ae4be, type: 3}
+  - {fileID: 1299059723318012433, guid: 7117c8d0547bf7846a22ffb6dc620bc0, type: 3}
+  - {fileID: 6423462320440919881, guid: fc102970605999044b5d02635db9b3a3, type: 3}
+  - {fileID: 5625892474716141418, guid: 44f489c0aa821ef47968ed128565fad2, type: 3}
+  - {fileID: 4970238436150068740, guid: 8aa9525626b429e4582025484c057a98, type: 3}
+  roomFill: 0.92
+  corridorFill: 0.42
+  buildOnAwake: 0
+  coinCount: 20
+  lockerCount: 10
+  noteCount: 4
+  coinsInFurniture: 5
+  coinsInRooms: 6
+  corridorLampEvery: 3
+  minAngelDistance: 15
+--- !u!114 &6363161057765056662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c9fe04675de1d4c9278466ccc9d812, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.LampEffects
+--- !u!114 &188094615483649305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172364f6c44448643b4bdddcec3b8aa2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.RoomScout
+  inset: 0.4
+--- !u!114 &1418235485869175947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4104c284c87b8a947be0344b3f1aba30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.CurseDirector
+  transitionSeconds: 3
+  grade: {fileID: 1587524149768478641}
+--- !u!114 &9074087035883767922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54c4cde0703cb49449267fd2cfbaff7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.Ambience
+  stages:
+  - loop: {fileID: 8300000, guid: ae0538adc0cbf684ab3bf6e8484eb695, type: 3}
+    volume: 0.35
+    accents:
+    - {fileID: 8300000, guid: ca476134616e9f94fb960460a2d958b9, type: 3}
+  - loop: {fileID: 8300000, guid: 6c94cfd0f7a5e024486ce2f61b99d04c, type: 3}
+    volume: 0.4
+    accents:
+    - {fileID: 8300000, guid: 03ca0b2756e6fdf4cbd3874ce637193a, type: 3}
+    - {fileID: 8300000, guid: 671d527c207c1634dbf1e1079bc0fb3f, type: 3}
+    - {fileID: 8300000, guid: ca476134616e9f94fb960460a2d958b9, type: 3}
+  - loop: {fileID: 8300000, guid: 0e0a36bfd1b40e24093fa4ff1c839ca2, type: 3}
+    volume: 0.5
+    accents:
+    - {fileID: 8300000, guid: 03ca0b2756e6fdf4cbd3874ce637193a, type: 3}
+    - {fileID: 8300000, guid: 05a8f66accdc9c34188614b6f48c745c, type: 3}
+    - {fileID: 8300000, guid: 671d527c207c1634dbf1e1079bc0fb3f, type: 3}
+  - loop: {fileID: 8300000, guid: 30ef528da0249cd4db61fb4aec8285ef, type: 3}
+    volume: 0.7
+    accents:
+    - {fileID: 8300000, guid: 03ca0b2756e6fdf4cbd3874ce637193a, type: 3}
+    - {fileID: 8300000, guid: 05a8f66accdc9c34188614b6f48c745c, type: 3}
+  accentInterval: {x: 9, y: 22}
+  fadeSeconds: 3
+--- !u!114 &3307793529066463145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d67da8940bbc904ba80cb4bf1978457, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.BlackoutDirector
+  audioSource: {fileID: 4371633067590771988}
+  warningClip: {fileID: 8300000, guid: be0a71f97f5a78b4b826b2c057b68c42, type: 3}
+--- !u!82 &4371633067590771988
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!1 &7190051401215865260
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5736610691556531966}
+  - component: {fileID: 1587524149768478641}
+  m_Layer: 0
+  m_Name: Tampilan Dungeon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5736610691556531966
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7190051401215865260}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8117591523151132782}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1587524149768478641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7190051401215865260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 1
+  blendDistance: 0
+  weight: 0
+  sharedProfile: {fileID: 11400000, guid: 6b0dea7406ddb484c81b35a03ba2c2ec, type: 2}

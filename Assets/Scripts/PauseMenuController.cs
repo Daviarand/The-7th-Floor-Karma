@@ -1,119 +1,4 @@
-// using UnityEngine;
-// using UnityEngine.SceneManagement;
-// using UnityEngine.UI;
-
-// public class PauseMenuController : MonoBehaviour
-// {
-//     [Header("UI Panels")]
-//     public GameObject pauseMenuUI;   
-//     public GameObject optionsPanel;  
-
-//     [Header("Player Reference")]
-//     // Referensi ke script pergerakan player agar bisa dimatikan saat pause
-//     // PENTING: Jika nama script kamu beda, ganti 'PlayerMovement' dengan nama script aslimu!
-//     public PlayerMovement playerScript; 
-
-//     [Header("Scene Names")]
-//     public string mainMenuScene = "IntroCutscene"; 
-
-//     public static bool GameIsPaused = false;
-
-//     void Start()
-//     {
-//         if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
-//         if (optionsPanel != null) optionsPanel.SetActive(false);
-        
-//         GameIsPaused = false;
-//         Time.timeScale = 1f; 
-//     }
-
-//     void Update()
-//     {
-//         if (Input.GetKeyDown(KeyCode.Escape))
-//         {
-//             if (GameIsPaused)
-//             {
-//                 ResumeGame();
-//             }
-//             else
-//             {
-//                 PauseGame();
-//             }
-//         }
-//     }
-
-//     public void ResumeGame()
-//     {
-//         if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
-//         if (optionsPanel != null) optionsPanel.SetActive(false);
-
-//         Time.timeScale = 1f; 
-//         GameIsPaused = false;
-
-//         // Kunci kursor lagi
-//         Cursor.lockState = CursorLockMode.Locked;
-//         Cursor.visible = false;
-
-//         // NYALAKAN lagi script player agar bisa gerak/nengok
-//         if (playerScript != null) playerScript.enabled = true;
-//     }
-
-//     void PauseGame()
-//     {
-//         if (pauseMenuUI != null) pauseMenuUI.SetActive(true);
-        
-//         Time.timeScale = 0f; 
-//         GameIsPaused = true;
-
-//         // Bebaskan kursor
-//         Cursor.lockState = CursorLockMode.None;
-//         Cursor.visible = true;
-
-//         // MATIKAN script player agar kamera diam
-//         if (playerScript != null) playerScript.enabled = false;
-//     }
-
-//     public void RestartLevel()
-//     {
-//         Time.timeScale = 1f; 
-//         GameIsPaused = false;
-//         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-//     }
-
-//     public void LoadMainMenu()
-//     {
-//         Time.timeScale = 1f;
-//         GameIsPaused = false;
-//         SceneManager.LoadScene(mainMenuScene);
-//     }
-
-//     public void QuitGame()
-//     {
-//         Debug.Log("Keluar dari Game...");
-//         Application.Quit();
-//     }
-    
-//     public void OpenOptions()
-//     {
-//         pauseMenuUI.SetActive(false); 
-//         optionsPanel.SetActive(true);
-//     }
-
-//     public void CloseOptions()
-//     {
-//         optionsPanel.SetActive(false);
-//         pauseMenuUI.SetActive(true);
-//     }
-// }
-
-
-
-
-
-
-
-
-
+using SeventhFloor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -123,6 +8,8 @@ public class PauseMenuController : MonoBehaviour
     [Header("UI Panels")]
     public GameObject pauseMenuUI;   
     public GameObject optionsPanel;  
+    public GameObject notesPanel;
+    [Tooltip("Disembunyikan selama jeda")] public CanvasGroup hud;
 
     [Header("Player Reference")]
     public PlayerMovement playerScript; 
@@ -136,6 +23,7 @@ public class PauseMenuController : MonoBehaviour
     {
         if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
         if (optionsPanel != null) optionsPanel.SetActive(false);
+        if (notesPanel != null) notesPanel.SetActive(false);
         
         GameIsPaused = false;
         Time.timeScale = 1f; 
@@ -146,13 +34,15 @@ public class PauseMenuController : MonoBehaviour
 
     void Update()
     {
+        // Selama membaca catatan, Esc hanya menutup catatannya.
+        if (NoteReader.IsOpen) return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (GameIsPaused)
             {
                 ResumeGame();
             }
-            else
+            else if (!RunSession.Current.IsOver)
             {
                 PauseGame();
             }
@@ -163,7 +53,9 @@ public class PauseMenuController : MonoBehaviour
     {
         if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
         if (optionsPanel != null) optionsPanel.SetActive(false);
+        if (notesPanel != null) notesPanel.SetActive(false);
 
+        if (hud != null) hud.alpha = 1f;
         Time.timeScale = 1f; 
         GameIsPaused = false;
 
@@ -180,7 +72,10 @@ public class PauseMenuController : MonoBehaviour
 
     void PauseGame()
     {
+        // Selama transisi, layar hitam menutupi menu ini.
+        if (GameManager.instance != null && !GameManager.instance.CanPause) return;
         if (pauseMenuUI != null) pauseMenuUI.SetActive(true);
+        if (hud != null) hud.alpha = 0f;
         
         Time.timeScale = 0f; 
         GameIsPaused = true;
@@ -203,6 +98,7 @@ public class PauseMenuController : MonoBehaviour
         GameIsPaused = false;
         AudioListener.pause = false; // PENTING: Nyalakan suara lagi sebelum restart
 
+        RunSession.Retry();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
@@ -225,6 +121,18 @@ public class PauseMenuController : MonoBehaviour
     {
         pauseMenuUI.SetActive(false); 
         optionsPanel.SetActive(true);
+    }
+
+    public void OpenNotes()
+    {
+        pauseMenuUI.SetActive(false);
+        notesPanel.SetActive(true);
+    }
+
+    public void CloseNotes()
+    {
+        notesPanel.SetActive(false);
+        pauseMenuUI.SetActive(true);
     }
 
     public void CloseOptions()

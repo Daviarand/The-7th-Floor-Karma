@@ -1,38 +1,4 @@
-// using UnityEngine;
-// using UnityEngine.SceneManagement;
-
-// #if UNITY_EDITOR
-// using UnityEditor; // Tambahan library khusus Editor
-// #endif
-
-// public class MainMenuManager : MonoBehaviour
-// {
-//     public void MainkanGame()
-//     {
-//         SceneManager.LoadScene("IntroCutscene");
-//     }
-
-//     public void KeluarGame()
-//     {
-//         Debug.Log("Game Ditutup!");
-
-//         // Logika: Jika di Editor, stop playing. Jika di Game asli, tutup aplikasi.
-//         #if UNITY_EDITOR
-//             EditorApplication.isPlaying = false;
-//         #else
-//             Application.Quit();
-//         #endif
-//     }
-
-//     public void BukaSettings()
-//     {
-//         Debug.Log("Fitur Settings belum aktif.");
-//     }
-// }
-
-
-
-
+using SeventhFloor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections; // Wajib ada untuk fitur 'Tunggu Sebentar'
@@ -43,14 +9,72 @@ public class MainMenuManager : MonoBehaviour
     public AudioSource sumberSuara; // Tempat memutar suara
     public AudioClip suaraKlik;     // File suara tombolnya
 
-    // Fungsi tombol PLAY (Sekarang memanggil Coroutine)
-    public void MainkanGame()
+    [Header("Panel")]
+    public GameObject panelMenu;
+    public GameObject panelSettings;
+    public GameObject panelKesulitan;
+    [Tooltip("Hanya tampil jika ada simpanan")] public GameObject tombolLanjutkan;
+    [Tooltip("Tidak ada di build expo")] public GameObject tombolDeveloper;
+    public GameObject tandaDeveloper;
+    [Tooltip("Pemberitahuan bahwa simpanan lama akan hilang")] public GameObject tandaSimpanan;
+
+    bool developer, dimulai;
+
+    void Start()
     {
-        StartCoroutine(JedaPindahScene());
+        DevMode.End();
+        tombolDeveloper.SetActive(DevMode.Available);
+        tombolLanjutkan.SetActive(SaveGame.Exists);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    /// <summary>Meneruskan simpanan: percobaan terakhir diulang dari lift.</summary>
+    public void Lanjutkan()
+    {
+        if (dimulai) return;
+        if (!SaveGame.Load())
+        {
+            // Simpanannya rusak, jadi tombolnya tidak ada gunanya lagi.
+            SaveGame.Delete();
+            tombolLanjutkan.SetActive(false);
+            return;
+        }
+        dimulai = true;
+        StartCoroutine(JedaPindahScene(RunSession.StoryDone ? "EndingScene" : "MainScene"));
+    }
+
+    // Tombol MULAI: pilih kesulitan dulu.
+    public void MainkanGame() => BukaKesulitan(false);
+
+    /// <summary>Langsung bermain tanpa cutscene, dengan panel F1.</summary>
+    public void ModeDeveloper() => BukaKesulitan(true);
+
+    void BukaKesulitan(bool untukDeveloper)
+    {
+        developer = untukDeveloper;
+        tandaDeveloper.SetActive(developer);
+        tandaSimpanan.SetActive(!developer && SaveGame.Exists);
+        Tampilkan(panelKesulitan);
+    }
+
+    public void Mudah() => Mulai(Difficulty.Easy);
+    public void Sedang() => Mulai(Difficulty.Medium);
+    public void Sulit() => Mulai(Difficulty.Hard);
+
+    void Mulai(Difficulty tingkat)
+    {
+        if (dimulai) return;
+        dimulai = true;
+        DevMode.End();
+        if (developer) DevMode.Begin();
+        // Permainan baru: denah baru dan cerita kembali ke putaran pertama.
+        RunSession.NewGame(Random.Range(1, int.MaxValue), tingkat);
+        StartCoroutine(JedaPindahScene(DevMode.Active ? "MainScene" : "IntroCutscene"));
     }
 
     // Ini fungsi khusus untuk memutar suara -> tunggu -> pindah
-    IEnumerator JedaPindahScene()
+    IEnumerator JedaPindahScene(string tujuan)
     {
         // 1. Cek apakah ada file suaranya?
         if (sumberSuara != null && suaraKlik != null)
@@ -69,7 +93,7 @@ public class MainMenuManager : MonoBehaviour
         }
 
         // 2. Setelah suara selesai 100%, baru pindah scene
-        SceneManager.LoadScene("IntroCutscene");
+        SceneManager.LoadScene(tujuan);
     }
 
     public void KeluarGame()
@@ -86,9 +110,13 @@ public class MainMenuManager : MonoBehaviour
         #endif
     }
 
-    public void BukaSettings()
+    public void BukaSettings() => Tampilkan(panelSettings);
+    public void KembaliKeMenu() => Tampilkan(panelMenu);
+
+    void Tampilkan(GameObject halaman)
     {
+        if (dimulai) return;
         if (sumberSuara != null && suaraKlik != null) sumberSuara.PlayOneShot(suaraKlik);
-        Debug.Log("Fitur Settings belum aktif.");
+        foreach (var p in new[] { panelMenu, panelSettings, panelKesulitan }) p.SetActive(p == halaman);
     }
 }

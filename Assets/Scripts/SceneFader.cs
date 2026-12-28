@@ -43,6 +43,8 @@ public class SceneFader : MonoBehaviour
     // Fungsi untuk pindah scene (Bening -> Hitam)
     public void PindahScene(string namaScene)
     {
+        // Hentikan FadeIn dulu, kalau tidak keduanya saling melawan.
+        StopAllCoroutines();
         StartCoroutine(FadeOut(namaScene));
     }
 

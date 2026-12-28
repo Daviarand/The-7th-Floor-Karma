@@ -1,120 +1,107 @@
-👻 The 7th Floor Karma
+# The 7th Floor Karma
 
-The 7th Floor Karma adalah game survival horror sudut pandang orang pertama (First-Person) yang dibuat dengan Unity. Pemain terjebak di dalam labirin prosedural dan harus mengumpulkan koin "Karma" untuk melarikan diri, sambil menghindari entitas mengerikan yang hanya bergerak ketika tidak terlihat.
+Game survival horror sudut pandang orang pertama yang dibuat dengan Unity. Seorang anak yang baru saja menyakiti ibunya masuk ke lift untuk pergi, tetapi lift itu berhenti di Lantai 7: tiruan rumahnya yang terdistorsi oleh rasa bersalah. Sesosok patung malaikat yang menangis memburunya setiap kali ia memalingkan muka.
 
-🌟 Fitur Utama
+## Cara bermain
 
-1. 🧠 Intelligent Enemy AI (Weeping Angel Mechanic)
+1. Pilih kesulitan, lalu kamu mulai di lobi. Lift terkunci dengan tiga lubang kunci.
+2. Cari 3 kunci. Letaknya selalu di dalam perabot yang bisa dibuka (laci, lemari, peti, kulkas), di tiga ruangan berbeda, dan berganti setiap permainan. Tiap laci dan tiap pintu dibuka sendiri-sendiri; laci terdengar lebih pelan daripada pintu lemari atau tutup peti.
+3. Angel membeku selama kamu menatapnya, dan bergerak saat kamu berpaling. Jangan terlalu lama: lampu bisa padam sekejap.
+4. Tepi layar memerah dari arah ia mendekat tanpa terlihat. Segera menoleh.
+5. Ia melihat ke depan dan mendengar. Lari dan pintu memancingnya. Berjalan jauh lebih sunyi, dan jongkok hampir tidak terdengar; di balik meja atau sofa, yang jongkok juga tidak ia lihat. Koin yang mengenainya membuat langkahnya melambat 6 detik.
+6. Bersembunyilah di loker atau lemari sebelum ia melihatmu. Setiap loker hanya aman dua kali.
+7. Setiap kunci membuat Angel semakin cepat, dan rumahnya sedikit demi sedikit berubah menjadi batu.
+8. Setelah kunci ketiga, HP-mu mati, semua loker rusak, dan lift terbuka. Lari!
 
-Musuh dalam game ini menggunakan mekanik "Don't Blink":
+Peta di HP mulai gelap. Hanya bagian di sekitarmu yang terang, dan peta tidak pernah menunjukkan letak kunci atau Angel. Di dalam perabot juga ada baterai, koin, dan tujuh catatan Ibu; catatan yang sudah ditemukan bisa dibaca lagi dari menu jeda.
 
-Patung: Saat masuk dalam pandangan kamera pemain, musuh akan mematung (diam).
+Jika nyawamu habis, lantai yang sama diulang dengan letak kunci baru.
 
-Pengejar: Saat pemain membuang muka atau terhalang tembok, musuh akan mengejar dengan kecepatan tinggi.
+### Tiga putaran
 
-Jumpscare: Jika musuh berhasil menyentuh pemain, game berakhir seketika.
+Lolos lewat lift bukan berarti bebas. Lift selalu kembali ke lantai 7 sampai putaran ketiga selesai, lalu ceritanya berakhir di kamar Ibu.
 
-2. 📱 Diegetic UI (Sistem HP & Minimap)
+| Putaran | Angel | Baterai | Lampu |
+|---|---|---|---|
+| 1 | Sesuai kesulitan | 5 | Semua hidup |
+| 2 | 10% lebih cepat | 4 | Semua hidup |
+| 3 | 20% lebih cepat | 3 | Seperempat mati sejak awal |
 
-Alih-alih UI konvensional di layar, navigasi dilakukan melalui smartphone 3D yang dipegang karakter:
+Permainan disimpan otomatis di awal tiap percobaan. Tombol LANJUTKAN di menu utama meneruskannya dari lift. Setelah ending tampil waktu bermain, jumlah mati, catatan yang ditemukan, dan rekor waktu untuk tiap kesulitan di komputer itu.
 
-Realtime Minimap: Menggunakan Render Texture untuk menampilkan denah labirin di layar HP.
+| Kesulitan | Nyawa | Angel | Peta | Petunjuk kunci |
+|---|---|---|---|---|
+| Mudah | 3 | Lebih lambat | Mengingat jalan yang dilewati | Diberi tahu jika ada kunci di ruangan |
+| Sedang | 3 | Normal | Mengingat jalan yang dilewati | Tidak ada |
+| Sulit | 2 | Lebih cepat | Melupakan jalan di belakangmu | Tidak ada |
 
-Player Tracking: Kamera minimap secara dinamis mengikuti pergerakan dan rotasi pemain.
+## Kontrol
 
-Fitur Buka/Tutup: Pemain dapat menekan tombol untuk melihat atau menyembunyikan HP.
+| Tombol | Fungsi |
+|---|---|
+| WASD / Mouse | Bergerak / melihat |
+| Shift | Lari (memakai stamina) |
+| Ctrl | Tahan untuk jongkok: lambat, hampir tanpa suara, dan tertutup meja atau sofa |
+| E | Ambil benda, buka pintu dan perabot, baca catatan, sembunyi, masuk lift |
+| F | Senter (baterainya terbatas) |
+| G | Tahan untuk membidik, lepas untuk melempar koin; klik kanan untuk batal |
+| M atau Tab | Angkat atau simpan HP |
+| Spasi | Lewati cutscene (tahan saat ending) |
+| Esc | Jeda dan pengaturan (volume, kepekaan mouse) |
 
-3. 🗺️ Procedural Maze Generation
+## Menjalankan project
 
-Setiap kali permainan dimulai, tata letak labirin dibuat secara acak (Procedural Generation), sehingga pengalaman bermain selalu unik dan tidak repetitif.
+1. Pasang Unity **6000.2.7f2** dan Git LFS.
+2. Clone repositori ini, lalu tambahkan foldernya di Unity Hub.
+3. Buka `Assets/Scenes/MainMenuScene.unity`, lalu tekan Play.
 
-4. ⚡ Fase Klimaks (Sinyal Hilang)
+Menu **Floor7** di editor:
 
-Saat pemain hampir menyelesaikan level (mengumpulkan 99 koin):
+| Menu | Fungsi |
+|---|---|
+| 1. Buat Prefab | Membuat ulang ruangan, dinding, pintu, dan benda di `Assets/Prefabs/Floor7` |
+| 2. Siapkan MainScene | Memasang lantai, UI, dan referensi di `MainScene` |
+| 3. Foto Lantai | Memotret denah dan ruangan ke `Library/Floor7Preview` |
+| 4. Build Windows | Membuat file `.exe` |
+| 4b. Build untuk Expo | Sama, tetapi tanpa tombol DEVELOPER, di folder terpisah |
+| 5. Siapkan Menu | Memasang menu utama |
+| 6. Siapkan Cutscene dan Ending | Membuat ulang `IntroCutscene`, `OutroCutscene`, dan `EndingScene` |
+| 7. Foto Adegan | Memotret tiap gerakan kamera cutscene ke `Library/Floor7Preview` |
 
-Sinyal HP akan hilang (Minimap mati/layar statis).
+`Floor7Art.Import` membuat ulang prefab model dari `Assets/Art/Models`. Menu 1, 2, 5, dan 6 menimpa perubahan manual pada prefab, UI, dan scene yang dibuatnya.
 
-Musuh menjadi lebih agresif (kecepatan bertambah).
+Nama tim untuk kredit ditulis di `Assets/Resources/Floor7/Tim.txt`, satu nama per baris, lalu jalankan menu 6. Selama masih kosong, bagian itu tidak tampil.
 
-Kunci pintu keluar akan muncul di lokasi acak.
+### Mode developer
 
-🎮 Kontrol Permainan
+Tombol DEVELOPER di pojok kanan bawah menu utama memulai permainan tanpa cutscene. Tekan F1 untuk membuka panel: kebal, koin dan baterai tidak habis, lari cepat, buka seluruh peta, hentikan Angel, pindah ke kunci, lift, atau ruangan mana pun, lompat ke putaran, cutscene, atau ending, dan mulai ulang dengan kesulitan lain. Mode ini tidak pernah menyentuh simpanan dan rekor.
 
-Tombol
+## Struktur script
 
-Fungsi
+| Lokasi | Isi |
+|---|---|
+| `Assets/Scripts/Floor7/Layout` | Denah acak, pemeriksa jalur, dan pemilihan ruangan kunci |
+| `Assets/Scripts/Floor7/Run` | Status putaran: kunci, nyawa, koin, aturan tiap kesulitan dan putaran cerita, simpanan, rekor |
+| `Assets/Scripts/Floor7/Cutscene` | Sutradara intro, adegan lift, dan ending yang bisa dimainkan |
+| `Assets/Scripts/Floor7/World` | Membangun lantai, isi perabot, lampu, peta gelap, dan tahap kutukan |
+| `Assets/Scripts/Floor7/Angel` | Otak, indra, gerakan Angel, dan jumpscare |
+| `Assets/Scripts/Floor7/Player` | Gerakan, senter, lemparan koin, bersembunyi |
+| `Assets/Scripts/Floor7/Interaction` | Pintu, perabot yang bisa dibuka, loker, kunci, koin, baterai, lift, tombol E |
+| `Assets/Scripts/Floor7/Notes` | Catatan Ibu: isi, pembaca, dan daftarnya |
+| `Assets/Scripts/Floor7/Dev` | Mode developer |
+| `Assets/Scripts/Floor7/UI` | HUD, HP, pesan, pengaturan, tombol menu, layar hasil, dan kredit |
+| `Assets/Scripts/GameManager.cs` | Alur permainan dan pemberitahuan ke pemain |
+| `Assets/Editor/Floor7Setup*.cs` | Pembuat prefab, scene, dan pasca-proses |
+| `Assets/Art` | Model, tekstur, material, dan shader `Floor7/Kutukan` |
+| `Tools/Blender`, `Tools/Tekstur` | Skrip pembuat model dan tekstur di `Assets/Art` |
+| `Assets/Tests` | Tes otomatis (Window > General > Test Runner) |
 
-W, A, S, D
+### Mengukur FPS
 
-Bergerak (Jalan)
+Jalankan hasil build dengan `The7thFloorKarma.exe -screen-width 1920 -screen-height 1080 -floor7fps hasil.txt`. Game berkeliling sendiri sekitar dua menit, memutar ending dan pembuka, menulis hasilnya, lalu keluar. Pada RTX 3050 Laptop 1080p rata-ratanya sekitar 80-125 FPS di labirin dan 140-170 FPS di cutscene.
 
-Mouse
+Build Windows sengaja memakai Direct3D 11. Dengan Direct3D 12 di Unity 6000.2.7f2, memori game naik terus selama di labirin.
 
-Mengarahkan Kamera (Look)
+## Teknologi dan aset
 
-M
-
-Buka / Tutup HP (Cek Peta)
-
-Shift
-
-Lari (Sprint)
-
-🛠️ Teknologi & Aset
-
-Engine: Unity 6 / 2022+ (Universal Render Pipeline - URP)
-
-Scripting: C#
-
-Aset 3D:
-
-Stylized Hand Painted Dungeon (Environment)
-
-Weeping Angel Model (Character)
-
-Mobile Phone Model (Props)
-
-Sistem Input: Unity New Input System
-
-📂 Struktur Script Penting
-
-GameManager.cs: Mengatur state permainan (Koin, Fase Klimaks, Game Over, Win Condition).
-
-EnemyAI.cs: Logika kecerdasan buatan musuh, deteksi visibilitas kamera (Frustum Culling & Raycast).
-
-MinimapCamera.cs: Mengontrol kamera kedua yang merender peta ke tekstur layar HP.
-
-PhoneController.cs: Mengatur animasi dan logika interaksi HP (buka/tutup/sinyal hilang).
-
-MazeGenerator.cs: Algoritma pembuatan labirin otomatis.
-
-PlayerMovement.cs: Kontrol pergerakan karakter utama.
-
-🚀 Cara Menjalankan Project (Installation)
-
-Pastikan kamu memiliki Unity Hub dan versi Editor yang sesuai (Unity 6 atau 2022 LTS disarankan).
-
-Clone repositori ini:
-
-git clone [https://github.com/username/The-7th-Floor-Karma.git](https://github.com/username/The-7th-Floor-Karma.git)
-
-
-Buka Unity Hub, klik Add, dan pilih folder project ini.
-
-Tunggu proses Import Assets selesai.
-
-Buka Scene utama di Assets/Scenes/SampleScene.unity.
-
-Tekan tombol ▶️ Play di editor.
-
-📝 Catatan Pengembang
-
-Game ini masih dalam tahap pengembangan aktif. Fitur yang akan datang meliputi:
-
-[ ] Penambahan efek suara (Audio SFX) untuk atmosfer yang lebih mencekam.
-
-[ ] Level bertingkat (Lantai 7, 6, dst).
-
-[ ] Variasi musuh dan jebakan.
-
-
+Unity 6 (URP), AI Navigation, TextMeshPro, Blender 5. Daftar aset dan lisensinya ada di [CREDITS.md](CREDITS.md).

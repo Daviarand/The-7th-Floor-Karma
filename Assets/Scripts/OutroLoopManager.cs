@@ -85,7 +85,24 @@ public class OutroLoopManager : MonoBehaviour
         if (dialogPanel != null) dialogPanel.SetActive(false); 
         textDisplay.text = ""; 
         
-        yield return StartCoroutine(FadeRoutine(0, 1, 2.5f));
+        yield return Selesai(0, 2.5f);
+    }
+
+    bool selesai;
+
+    // Dipanggil CutsceneSkip.
+    public void Lewati()
+    {
+        if (selesai) return;
+        StopAllCoroutines();
+        if (audioSource != null) audioSource.Stop();
+        StartCoroutine(Selesai(fadeOverlay != null ? fadeOverlay.alpha : 1f, 0.5f));
+    }
+
+    IEnumerator Selesai(float gelapAwal, float durasi)
+    {
+        selesai = true;
+        yield return StartCoroutine(FadeRoutine(gelapAwal, 1, durasi));
 
         // Kita tetap simpan data loop (siapa tau nanti mau bikin musuh makin susah)
         int currentLoop = PlayerPrefs.GetInt("LoopCount", 0);
