@@ -97,7 +97,9 @@ Tombol DEVELOPER di pojok kanan bawah menu utama memulai permainan tanpa cutscen
 
 ### Mengukur FPS
 
-Jalankan hasil build dengan `The7thFloorKarma.exe -screen-width 1920 -screen-height 1080 -floor7fps hasil.txt`. Game berkeliling sendiri sekitar satu menit, menulis hasilnya, lalu keluar. Pada RTX 3050 Laptop 1080p rata-ratanya sekitar 100-120 FPS.
+Jalankan hasil build dengan `The7thFloorKarma.exe -screen-width 1920 -screen-height 1080 -floor7fps hasil.txt`. Game berkeliling sendiri sekitar dua menit, memutar ending dan pembuka, menulis hasilnya, lalu keluar. Pada RTX 3050 Laptop 1080p rata-ratanya sekitar 80-125 FPS di labirin dan 160 FPS di cutscene.
+
+Build Windows sengaja memakai Direct3D 11. Dengan Direct3D 12 di Unity 6000.2.7f2, memori game naik terus selama di labirin.
 
 ## Teknologi dan aset
 
