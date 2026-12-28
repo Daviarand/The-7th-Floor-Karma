@@ -65,6 +65,97 @@ public static class Floor7Preview
         Debug.Log($"Floor7: foto disimpan di {Path.GetFullPath(OutputDir)}");
     }
 
+    /// <summary>Tiap gerakan kamera cutscene di akhir gerakannya, tanpa menjalankan ceritanya.</summary>
+    [MenuItem("Floor7/7. Foto Adegan")]
+    public static void CaptureScenes()
+    {
+        if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        Directory.CreateDirectory(OutputDir);
+        void Take(CutsceneDirector d, string shot, string file, bool start = false)
+        {
+            var m = d.shots.First(s => s.name == shot);
+            d.view.transform.SetPositionAndRotation(start ? m.from : m.to, start ? m.fromLook : m.toLook);
+            d.view.fieldOfView = m.fov;
+            d.screen.gameObject.SetActive(false);
+            Shoot(d.view, "set-" + file, 960, 540);
+        }
+
+        EditorSceneManager.OpenScene("Assets/Scenes/IntroCutscene.unity");
+        var intro = Object.FindFirstObjectByType<IntroDirector>();
+        intro.son.gameObject.SetActive(false);
+        intro.motherShadow.gameObject.SetActive(false);
+        intro.photoCrack.SetActive(false);
+        intro.corridorSet.SetActive(false);
+        Take(intro, "kamar", "01-kamar", true);
+        Take(intro, "kamar", "02-kamar");
+        Take(intro, "meja", "03-meja");
+        intro.photo.SetPositionAndRotation(intro.photoFallen.position, intro.photoFallen.rotation);
+        intro.photoCrack.SetActive(true);
+        intro.floorLight.enabled = true;
+        intro.sun.intensity *= 0.6f;
+        Take(intro, "lantai", "04-lantai");
+        intro.roomSet.SetActive(false);
+        intro.corridorSet.SetActive(true);
+        intro.hand.gameObject.SetActive(false);
+        Take(intro, "lorong", "05-lorong", true);
+        void Doors(LiftCabin c, float open)
+        {
+            c.leftDoor.localPosition += Vector3.left * (c.slideDistance * open);
+            c.rightDoor.localPosition += Vector3.right * (c.slideDistance * open);
+        }
+        Doors(intro.cabin, 1f);
+        Take(intro, "lorong", "06-lorong");
+        intro.hand.gameObject.SetActive(true);
+        intro.hand.SetPositionAndRotation(intro.handPress.position, intro.handPress.rotation);
+        intro.cabin.Press(true);
+        Take(intro, "tombol", "07-tombol");
+        intro.hand.SetPositionAndRotation(intro.handAway.position, intro.handAway.rotation);
+        Take(intro, "tombol", "08-tangan");
+        intro.hand.gameObject.SetActive(false);
+        Doors(intro.cabin, -0.8f);
+        Take(intro, "lift", "09-lift");
+        Doors(intro.cabin, -0.2f);
+        Take(intro, "angka", "10-angka");
+
+        EditorSceneManager.OpenScene("Assets/Scenes/OutroCutscene.unity");
+        var interlude = Object.FindFirstObjectByType<InterludeDirector>();
+        interlude.figure.gameObject.SetActive(false);
+        Take(interlude, "pintu", "11-pintu");
+        Shader.SetGlobalFloat("_F7Curse", 0.45f);
+        Shader.SetGlobalFloat("_F7Cracks", 0.55f);
+        interlude.figure.gameObject.SetActive(true);
+        for (int i = 0; i < interlude.figureSteps.Length; i++)
+        {
+            interlude.figure.SetPositionAndRotation(interlude.figureSteps[i].position, interlude.figureSteps[i].rotation);
+            Take(interlude, "sudut", $"1{i + 2}-sosok");
+        }
+        Shader.SetGlobalFloat("_F7Curse", 0f);
+        Shader.SetGlobalFloat("_F7Cracks", 0f);
+
+        EditorSceneManager.OpenScene("Assets/Scenes/EndingScene.unity");
+        var ending = Object.FindFirstObjectByType<EndingDirector>();
+        Doors(ending.cabin, 1f);
+        Take(ending, "lift", "15-kamar-malam");
+        void Look(Vector3 from, Vector3 to, string file)
+        {
+            PlaceAndLook(ending.view, from, to);
+            Shoot(ending.view, "set-" + file, 960, 540);
+        }
+        var her = ending.mother.transform.position + Vector3.up * 0.5f;
+        Look(new Vector3(0.95f, 1.58f, -2.0f), her, "16-malam");
+        Look(new Vector3(0.0f, 1.58f, 0.1f), her, "17-malam");
+        ending.mother.neck.Rotate(Vector3.up, ending.mother.turnAngle * 0.3f, Space.World);
+        ending.mother.head.Rotate(Vector3.up, ending.mother.turnAngle * 0.7f, Space.World);
+        Look(new Vector3(0.0f, 1.58f, 0.1f), her + Vector3.up * 0.2f, "18-menoleh");
+        Debug.Log("Floor7: foto adegan selesai.");
+    }
+
+    public static void RebuildAndCaptureScenes()
+    {
+        Floor7Setup.SetupCutscenes();
+        CaptureScenes();
+    }
+
     static void CaptureCorridors(Camera cam, FloorBuilder builder)
     {
         int n = 0;

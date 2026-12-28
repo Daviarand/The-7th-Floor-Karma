@@ -14,11 +14,16 @@ public static class Floor7Build
     [MenuItem("Floor7/4b. Build untuk Expo")]
     public static void Expo() => Build("Build The 7th Floor (Expo)", "FLOOR7_EXPO");
 
+    public static void SetScenes()
+    {
+        string[] order = { "MainMenuScene", "IntroCutscene", "MainScene", "OutroCutscene", "EndingScene" };
+        EditorBuildSettings.scenes = order.Select(n => new EditorBuildSettingsScene($"Assets/Scenes/{n}.unity", true)).ToArray();
+    }
+
     static void Build(string folder, params string[] defines)
     {
-        // Menu utama harus menjadi scene pertama agar permainan dimulai dari sana.
-        string[] order = { "MainMenuScene", "IntroCutscene", "MainScene", "OutroCutscene" };
-        EditorBuildSettings.scenes = order.Select(n => new EditorBuildSettingsScene($"Assets/Scenes/{n}.unity", true)).ToArray();
+        // Menu utama menjadi scene pertama agar permainan dimulai dari sana.
+        SetScenes();
 
         string dir = System.Environment.GetEnvironmentVariable("FLOOR7_BUILD_DIR");
         if (string.IsNullOrEmpty(dir)) dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", folder));

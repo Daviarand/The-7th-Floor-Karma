@@ -30,7 +30,7 @@ public class PhoneTests
     {
         Time.timeScale = 1f;
         MapFog.RevealAll = false;
-        PlayerPrefs.DeleteKey("LoopCount");
+        JagaSimpanan.Bersihkan();
         var kosong = SceneManager.CreateScene("Kosong " + System.Guid.NewGuid());
         var lama = SceneManager.GetActiveScene();
         SceneManager.SetActiveScene(kosong);

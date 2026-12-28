@@ -89,6 +89,26 @@ namespace SeventhFloor
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
+        /// <summary>Putaran 0, 1, 2 dari awal; angka berikutnya membuka ending.</summary>
+        public void GoToLoop(int loop)
+        {
+            RunSession.JumpTo(loop);
+            Open(RunSession.StoryDone ? "EndingScene" : SceneManager.GetActiveScene().name);
+        }
+
+        /// <summary>Cutscene yang diputar sebelum putaran kedua atau ketiga.</summary>
+        public void WatchInterlude(int loop)
+        {
+            RunSession.JumpTo(loop);
+            Open("OutroCutscene");
+        }
+
+        static void Open(string scene)
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(scene);
+        }
+
         void OnGUI()
         {
             float scale = Screen.height / 900f;
@@ -98,7 +118,7 @@ namespace SeventhFloor
             GUILayout.BeginArea(new Rect(14, 14, 330, 872), GUI.skin.box);
             scroll = GUILayout.BeginScrollView(scroll);
             var angel = AngelAI.Instance;
-            GUILayout.Label($"Denah {RunSession.Seed}   Percobaan {RunSession.Attempt + 1}   {RunSession.Rules.Name}\n{fps:0} FPS   Angel: {angel.State}, {angel.DistanceToPlayer:0.0} m");
+            GUILayout.Label($"Denah {RunSession.Seed}   Putaran {RunSession.Loop + 1}   Percobaan {RunSession.Attempt + 1}   {RunSession.Rules.Name}\n{fps:0} FPS   Angel: {angel.State}, {angel.DistanceToPlayer:0.0} m");
 
             DevMode.Invincible = GUILayout.Toggle(DevMode.Invincible, " Kebal");
             DevMode.Endless = GUILayout.Toggle(DevMode.Endless, " Koin dan baterai tidak habis");
@@ -123,6 +143,11 @@ namespace SeventhFloor
                 var b = rooms[i + 1].Type;
                 Row((RoomScout.NameOf(a), () => GoTo(a)), (RoomScout.NameOf(b), () => GoTo(b)));
             }
+
+            GUILayout.Space(8);
+            GUILayout.Label("Cerita");
+            Row(("Putaran 1", () => GoToLoop(0)), ("Putaran 2", () => GoToLoop(1)), ("Putaran 3", () => GoToLoop(2)));
+            Row(("Intro", () => Open("IntroCutscene")), ("Lift 1", () => WatchInterlude(1)), ("Lift 2", () => WatchInterlude(2)), ("Ending", () => GoToLoop(LoopRules.Count)));
 
             GUILayout.Space(8);
             GUILayout.Label("Mulai ulang");

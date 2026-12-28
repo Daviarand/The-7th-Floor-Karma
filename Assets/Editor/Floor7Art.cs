@@ -9,7 +9,7 @@ public class Floor7Art : AssetPostprocessor
 {
     public const string Root = "Assets/Art";
     public const string PrefabDir = Root + "/Prefabs";
-    const string MaterialDir = Root + "/Materials";
+    public const string MaterialDir = Root + "/Materials";
 
     void OnPreprocessTexture()
     {
@@ -39,7 +39,9 @@ public class Floor7Art : AssetPostprocessor
         if (!assetPath.StartsWith(Root)) return;
         var m = (ModelImporter)assetImporter;
         m.importAnimation = false;
-        m.animationType = ModelImporterAnimationType.None;
+        // Hanya Ibu yang bertulang: ia bernapas, terisak, dan menoleh.
+        m.animationType = assetPath.StartsWith(Root + "/Ibu/") ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
+        m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
         m.importCameras = m.importLights = false;
         m.importTangents = ModelImporterTangents.CalculateMikk;
         m.isReadable = false;
@@ -104,7 +106,7 @@ public class Floor7Art : AssetPostprocessor
         return mat;
     }
 
-    static Material Glass(string path)
+    public static Material Glass(string path)
     {
         var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (mat == null)

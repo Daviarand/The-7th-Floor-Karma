@@ -21,7 +21,8 @@ public class FotoGameplay
             if (!c.isRootCanvas || c.gameObject.layer == LayerMask.NameToLayer("Peta")) continue;
             c.renderMode = RenderMode.ScreenSpaceCamera;
             c.worldCamera = cam;
-            c.planeDistance = cam.nearClipPlane + 0.05f;
+            // Lebih jauh di cutscene: pada lensa sempit, tulisan yang terlalu dekat tidak ikut tergambar.
+            c.planeDistance = cam.nearClipPlane + (CutsceneDirector.Current != null ? 0.22f : 0.05f);
         }
         var rt = new RenderTexture(1280, 720, 24);
         cam.targetTexture = rt;
@@ -47,6 +48,8 @@ public class FotoGameplay
     [UnityTest]
     public IEnumerator Menu()
     {
+        RunSession.NewGame(3);
+        SaveGame.Write();
         yield return SceneManager.LoadSceneAsync("MainMenuScene");
         yield return null;
         yield return null;
@@ -58,11 +61,6 @@ public class FotoGameplay
         menu.SendMessage("BukaSettings");
         yield return null;
         Foto("menu-2-pengaturan");
-        yield return SceneManager.LoadSceneAsync("IntroCutscene");
-        // Di game UI selalu di atas video; di foto ini UI ikut kamera, jadi videonya dipindah ke belakang.
-        Object.FindFirstObjectByType<UnityEngine.Video.VideoPlayer>().renderMode = UnityEngine.Video.VideoRenderMode.CameraFarPlane;
-        yield return new WaitForSeconds(4f);
-        Foto("menu-6-intro");
         RunSession.NewGame(3);
         yield return SceneManager.LoadSceneAsync("MainScene");
         yield return new WaitForSeconds(9f);
@@ -83,9 +81,79 @@ public class FotoGameplay
         Foto("menu-9-catatan");
         NoteReader.Instance.Close();
         GameObject.Find("PauseManager").SendMessage("ResumeGame");
-        yield return SceneManager.LoadSceneAsync("OutroCutscene");
-        yield return new WaitForSeconds(6f);
-        Foto("menu-5-outro");
+    }
+
+    /// <summary>Memotret satu cutscene dari awal sampai pindah scene.</summary>
+    static IEnumerator Rekam(string scene, string nama, float jarak)
+    {
+        AudioListener.volume = 0f;
+        yield return SceneManager.LoadSceneAsync(scene);
+        Time.timeScale = 3f;
+        float berikut = Time.time + 0.6f;
+        for (int i = 0; CutsceneDirector.Current != null && !CutsceneDirector.Current.Leaving; )
+        {
+            if (Time.time >= berikut && CutsceneDirector.Current.screen.Black < 0.98f)
+            {
+                berikut = Time.time + jarak;
+                Foto($"adegan-{nama}-{i++:00}-{CutsceneDirector.Current.Moment}");
+            }
+            yield return null;
+        }
+        Time.timeScale = 1f;
+    }
+
+    [UnityTest, Timeout(300000)]
+    public IEnumerator Adegan()
+    {
+        foreach (var lama in Directory.Exists(Dir) ? Directory.GetFiles(Dir, "adegan-*.png") : new string[0]) File.Delete(lama);
+        RunSession.NewGame(3);
+        yield return Rekam("IntroCutscene", "a", 1.5f);
+        RunSession.Retry(escaped: true);
+        yield return Rekam("OutroCutscene", "b", 1.8f);
+        RunSession.Retry(escaped: true);
+        yield return Rekam("OutroCutscene", "c", 1.2f);
+    }
+
+    [UnityTest, Timeout(300000)]
+    public IEnumerator Akhir()
+    {
+        foreach (var lama in Directory.Exists(Dir) ? Directory.GetFiles(Dir, "akhir-*.png") : new string[0]) File.Delete(lama);
+        RunSession.NewGame(3);
+        for (int i = 0; i < 3; i++) RunSession.Retry(escaped: true);
+        RunSession.Elapsed = 1534f;
+        AudioListener.volume = 0f;
+        yield return SceneManager.LoadSceneAsync("EndingScene");
+        var akhir = (EndingDirector)CutsceneDirector.Current;
+        var jalan = akhir.walker;
+        float berikut = Time.time + 1.2f;
+        int n = 0;
+        while (!akhir.Leaving)
+        {
+            if (akhir.Playable)
+            {
+                var ke = akhir.mother.transform.position - jalan.transform.position;
+                ke.y = 0f;
+                // Keluar dari lift dulu, baru berbelok ke arah Ibu.
+                if (jalan.transform.position.z > -1.9f) jalan.transform.rotation = Quaternion.RotateTowards(jalan.transform.rotation, Quaternion.LookRotation(ke), 40f * Time.deltaTime);
+                jalan.Walk(Vector2.up, Time.deltaTime);
+            }
+            if (Time.time >= berikut && akhir.screen.Black < 0.98f)
+            {
+                berikut = Time.time + (akhir.mother.turn > 0f ? 0.4f : 1.1f);
+                Foto($"akhir-{n++:00}");
+            }
+            yield return null;
+        }
+        yield return new WaitForSeconds(2f);
+        Foto("akhir-50-angka");
+        while (!akhir.result.Shown) yield return null;
+        yield return new WaitForSeconds(5f);
+        Foto("akhir-51-hasil");
+        akhir.result.OpenCredits();
+        yield return new WaitForSeconds(9f);
+        Foto("akhir-52-kredit");
+        yield return new WaitForSeconds(9f);
+        Foto("akhir-53-kredit");
     }
 
     [UnityTest]

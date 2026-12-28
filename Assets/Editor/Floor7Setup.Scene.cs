@@ -21,6 +21,7 @@ public static partial class Floor7Setup
         CreatePrefabs();
         SetupMenus();
         SetupMainScene();
+        SetupCutscenes();
     }
 
     /// <summary>Untuk pemeriksaan otomatis: siapkan semuanya lalu potret.</summary>

@@ -32,7 +32,7 @@ public class MainSceneTests
     {
         Time.timeScale = 1f;
         AudioListener.pause = false;
-        PlayerPrefs.DeleteKey("LoopCount");
+        JagaSimpanan.Bersihkan();
         var kosong = SceneManager.CreateScene("Kosong " + System.Guid.NewGuid());
         var lama = SceneManager.GetActiveScene();
         SceneManager.SetActiveScene(kosong);

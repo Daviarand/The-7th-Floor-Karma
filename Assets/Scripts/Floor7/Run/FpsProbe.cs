@@ -36,6 +36,7 @@ namespace SeventhFloor
             Application.runInBackground = true;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
+            SaveGame.Locked = true;
             RunSession.NewGame(3);
             yield return SceneManager.LoadSceneAsync("MainScene");
             yield return new WaitForSeconds(9f);
@@ -44,9 +45,11 @@ namespace SeventhFloor
             var player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerMovement>();
             player.Frozen = true;
             var floor = FloorBuilder.Instance;
-            foreach (int stage in new[] { 0, 2, 3 })
+            var phone = FindFirstObjectByType<PhoneController>();
+            foreach (var (stage, map) in new[] { (0, false), (0, true), (2, false), (3, false) })
             {
                 CurseDirector.Instance.SetStage(stage, instant: true);
+                if (phone.IsOpen != map) phone.TogglePhone();
                 var frames = new List<float>();
                 for (int i = 0; i < Spots; i++)
                 {
@@ -61,11 +64,31 @@ namespace SeventhFloor
                         frames.Add(Time.unscaledDeltaTime);
                     }
                 }
-                var slow = frames.OrderByDescending(f => f).Take(Mathf.Max(1, frames.Count / 100)).Average();
-                lines.Add($"tahap {stage}: rata-rata {frames.Count / frames.Sum():F0} FPS, 1% terendah {1f / slow:F0} FPS, terlama {frames.Max() * 1000f:F0} ms");
+                lines.Add(Summary($"tahap {stage}{(map ? ", HP terbuka" : "")}", frames));
+            }
+            foreach (var scene in new[] { "EndingScene", "IntroCutscene" })
+            {
+                yield return SceneManager.LoadSceneAsync(scene);
+                yield return null;
+                // Ceritanya dipercepat, tetapi tiap bingkainya tetap digambar utuh.
+                Time.timeScale = 4f;
+                var film = CutsceneDirector.Current;
+                var frames = new List<float>();
+                for (float t = 0; t < 16f && film != null && !film.Leaving; t += Time.unscaledDeltaTime)
+                {
+                    yield return null;
+                    if (t > 0.5f && film != null && film.screen.Black < 0.5f) frames.Add(Time.unscaledDeltaTime);
+                }
+                lines.Add(Summary(scene, frames));
             }
             File.WriteAllLines(output, lines);
             Application.Quit();
+        }
+
+        static string Summary(string name, List<float> frames)
+        {
+            var slow = frames.OrderByDescending(f => f).Take(Mathf.Max(1, frames.Count / 100)).Average();
+            return $"{name}: rata-rata {frames.Count / frames.Sum():F0} FPS, 1% terendah {1f / slow:F0} FPS, terlama {frames.Max() * 1000f:F0} ms";
         }
     }
 }

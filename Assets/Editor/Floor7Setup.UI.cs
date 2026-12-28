@@ -404,8 +404,8 @@ public static partial class Floor7Setup
         page.gameObject.SetActive(false);
     }
 
-    /// <summary>Menu utama dan teks cutscene memakai huruf yang sama dengan permainan.</summary>
-    [MenuItem("Floor7/5. Siapkan Menu dan Cutscene")]
+    /// <summary>Menu utama memakai huruf yang sama dengan permainan.</summary>
+    [MenuItem("Floor7/5. Siapkan Menu")]
     public static void SetupMenus()
     {
         var scene = EditorSceneManager.OpenScene("Assets/Scenes/MainMenuScene.unity", OpenSceneMode.Single);
@@ -433,6 +433,8 @@ public static partial class Floor7Setup
 
         var manager = Object.FindFirstObjectByType<MainMenuManager>();
         var menu = Rect("Menu", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        // Di atas MULAI, di tempat yang kosong selama belum ada simpanan.
+        manager.tombolLanjutkan = TextButton("ContinueButton", menu, "LANJUTKAN", left, new Vector2(156, 16), manager.Lanjutkan, 44f).gameObject;
         TextButton("PlayButton", menu, "MULAI", left, new Vector2(156, -60), manager.MainkanGame, 44f);
         TextButton("SettingsButton", menu, "PENGATURAN", left, new Vector2(156, -136), manager.BukaSettings, 44f);
         TextButton("ExitButton", menu, "KELUAR", left, new Vector2(156, -212), manager.KeluarGame, 44f);
@@ -453,6 +455,7 @@ public static partial class Floor7Setup
         TextButton("Kembali", pick, "KEMBALI", left, new Vector2(156, -362), manager.KembaliKeMenu, 34f);
         manager.panelKesulitan = pick.gameObject;
         manager.tandaDeveloper = Text("Tanda Developer", pick, Sans, 26, new Color(1f, 0.78f, 0.3f), left, new Vector2(520, 22), new Vector2(600, 34), TextAlignmentOptions.Left, "MODE DEVELOPER: tanpa cutscene, F1 membuka panel", 1f).gameObject;
+        manager.tandaSimpanan = Text("Tanda Simpanan", pick, Sans, 26, new Color(1f, 0.78f, 0.3f), left, new Vector2(520, 22), new Vector2(700, 34), TextAlignmentOptions.Left, "Permainan yang tersimpan akan diganti", 1f).gameObject;
         pick.gameObject.SetActive(false);
 
         var developer = TextButton("DeveloperButton", menu, "DEVELOPER", new Vector2(1, 0), new Vector2(-210, 58), manager.ModeDeveloper, 24f);
@@ -463,53 +466,7 @@ public static partial class Floor7Setup
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
 
-        foreach (var name in new[] { "IntroCutscene", "OutroCutscene" })
-        {
-            scene = EditorSceneManager.OpenScene($"Assets/Scenes/{name}.unity", OpenSceneMode.Single);
-            foreach (var t in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                t.font = SerifItalic;
-                t.fontSharedMaterial = SerifItalic.material;
-                t.fontSize = 54;
-                t.enableAutoSizing = false;
-                t.fontStyle = FontStyles.Normal;
-                t.color = Bone;
-                t.text = "";
-                t.alignment = TextAlignmentOptions.Center;
-                t.rectTransform.sizeDelta = new Vector2(1300, 220);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(t);
-                EditorUtility.SetDirty(t);
-            }
-            SetupSkip();
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-        }
-        Debug.Log("Floor7: menu dan cutscene siap.");
-    }
-
-    /// <summary>Petunjuk "Spasi: Lewati" di pojok kanan bawah, di atas layar hitam sekalipun.</summary>
-    static void SetupSkip()
-    {
-        const string name = "Lewati Cutscene";
-        var old = GameObject.Find(name);
-        if (old != null) Object.DestroyImmediate(old);
-        var root = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
-        var canvas = root.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 1000;
-        ScaleTo1080(root);
-        var corner = new Vector2(1, 0);
-        var shade = Picture("Alas", root.transform, "bayangan", new Color(0, 0, 0, 0.8f), corner, Vector2.zero, new Vector2(620, 260));
-        shade.rectTransform.pivot = Vector2.one * 0.5f;
-        shade.rectTransform.anchoredPosition = new Vector2(-150, 66);
-        KeyCap("Kotak", root.transform, "Spasi", corner, new Vector2(-146, 48), 84f);
-        Text("Tulisan", root.transform, Sans, 27, Bone, corner, new Vector2(-56, 48), new Vector2(80, 38), TextAlignmentOptions.Right, "Lewati", 1f);
-
-        var skip = root.AddComponent<CutsceneSkip>();
-        skip.hint = root.GetComponent<CanvasGroup>();
-        var intro = Object.FindFirstObjectByType<CutsceneManager>();
-        var outro = Object.FindFirstObjectByType<OutroLoopManager>();
-        UnityEventTools.AddPersistentListener(skip.onSkip, intro != null ? intro.Lewati : (UnityAction)outro.Lewati);
+        Debug.Log("Floor7: menu siap.");
     }
 
     /// <summary>Logam mengilap tampak hitam di ruangan gelap, jadi koin karma sedikit berpendar sendiri.</summary>

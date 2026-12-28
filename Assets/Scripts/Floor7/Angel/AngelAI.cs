@@ -76,8 +76,8 @@ namespace SeventhFloor
         public bool OpeningDoor => blockedBy != null;
         /// <summary>1 tepat setelah terkena koin, turun sampai 0 saat ia kembali normal.</summary>
         public float Slowness => Mathf.Clamp01(slowLeft / slowSeconds);
-        /// <summary>Tambahan kecepatan mengejar pada putaran berikutnya.</summary>
-        public float SpeedBonus { get; set; }
+        /// <summary>Pengali kecepatan mengejar pada putaran berikutnya.</summary>
+        public float SpeedScale { get; set; } = 1f;
         public float DistanceToPlayer => player == null ? float.PositiveInfinity : Flat(player.position - transform.position).magnitude;
 
         /// <summary>0 sampai 1: seberapa dekat ia dengan pemain yang tidak sedang melihatnya.</summary>
@@ -283,12 +283,12 @@ namespace SeventhFloor
                 case AngelState.Patrol: return patrolSpeed;
                 case AngelState.Search: return searchSpeed;
                 case AngelState.Investigate: return investigateSpeed;
-                case AngelState.Rage: return Mathf.Min(maxSpeed, rageSpeed + SpeedBonus);
+                case AngelState.Rage: return Mathf.Min(maxSpeed, rageSpeed * SpeedScale);
                 default: return ChaseSpeed;
             }
         }
 
-        float ChaseSpeed => Mathf.Min(maxSpeed, chaseSpeeds[Mathf.Clamp(keys, 0, chaseSpeeds.Length - 1)] + SpeedBonus);
+        float ChaseSpeed => Mathf.Min(maxSpeed, chaseSpeeds[Mathf.Clamp(keys, 0, chaseSpeeds.Length - 1)] * SpeedScale);
 
         /// <summary>Sampai, atau tersangkut sehingga tujuan lain harus dipilih.</summary>
         bool HasArrived()

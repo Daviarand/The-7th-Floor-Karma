@@ -10,7 +10,7 @@ namespace SeventhFloor
         static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         List<CurseLamp> lamps = new List<CurseLamp>();
-        Material glow;
+        Material glow, darkGlass;
         Color glowColor, ambient;
         float flickerUntil, nextChange, flickerLevel = 1f, applied = 1f;
 
@@ -22,6 +22,7 @@ namespace SeventhFloor
         void OnDestroy()
         {
             if (glow != null) Destroy(glow);
+            if (darkGlass != null) Destroy(darkGlass);
         }
 
         public void SetLamps(IEnumerable<Light> lights)
@@ -33,6 +34,20 @@ namespace SeventhFloor
             glowColor = glow.GetColor(EmissionColor);
             foreach (var l in lamps) l.glow.sharedMaterial = glow;
             applied = 1f;
+        }
+
+        /// <summary>Mematikan sebagian lampu untuk seterusnya; yang terdekat dengan tempat mulai tetap hidup.</summary>
+        public void Kill(float share, Vector3 start, int seed)
+        {
+            if (share <= 0f) return;
+            if (darkGlass == null)
+            {
+                darkGlass = new Material(glow);
+                darkGlass.SetColor(EmissionColor, Color.black);
+            }
+            var rng = new System.Random(seed);
+            foreach (var l in lamps.OrderBy(l => (l.transform.position - start).sqrMagnitude).Skip(1).OrderBy(_ => rng.Next()).Take(Mathf.RoundToInt(lamps.Count * share)).ToList())
+                l.Kill(darkGlass);
         }
 
         public void Flicker(float seconds) => flickerUntil = Mathf.Max(flickerUntil, Time.time + seconds);

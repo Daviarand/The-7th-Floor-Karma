@@ -17,7 +17,7 @@ public static partial class Floor7Setup
 
     static Material WallMat => Floor7Art.Surface("Dinding", "decrepit_wallpaper", new Color(0.72f, 0.72f, 0.66f), 2.4f, true, "castle_wall_slates");
     static Material Skirting => Floor7Art.Surface("LisDinding", "wood_cabinet_worn_long", new Color(0.42f, 0.38f, 0.36f), 1.2f, true, "castle_wall_slates");
-    static Material CabinMetal => Floor7Art.Surface("DindingLift", "metal_plate_02", new Color(0.55f, 0.58f, 0.6f), 1.5f, true, "castle_wall_slates");
+    static Material CabinMetal => Floor7Art.Surface("DindingLift", "baja_sikat", new Color(0.86f, 0.87f, 0.88f), 1.1f, true, "castle_wall_slates");
     static Material Wood => Custom("kayu");
     static Material DarkWood => Custom("kayu_gelap");
     static Material Metal => Custom("logam");
@@ -43,6 +43,16 @@ public static partial class Floor7Setup
             case "seprai": return M("rough_linen", 0xCFC8BA, 0.5f);
             case "selimut": return M("gingham_check", 0x7F93B8, 0.6f);
             case "batu": return M("rough_plasterbrick_05", 0x9A9C9E, 0.8f);
+            case "lift": return CabinMetal;
+            case "lantai_lift": return Floor7Art.Surface("LantaiLift", "concrete_floor_worn_001", new Color(0.32f, 0.31f, 0.30f), 1.2f, true, "cobblestone_floor_08");
+            case "tombol": return Mat("TombolLift", 0xB9B3A6, 0, 0.45f);
+            case "tirai": return M("rough_linen", 0xC4AE8C, 0.5f);
+            case "rotan": return M("rough_linen", 0xC79A55, 0.07f);
+            case "rotan_tua": return M("rough_linen", 0x8A5A2C, 0.05f);
+            case "nasi": return M("plastered_wall_04", 0xFFFBF0, 0.05f);
+            case "kaca": return Floor7Art.Glass($"{Floor7Art.MaterialDir}/Kaca.mat");
+            case "air": return Floor7Art.Glass($"{Floor7Art.MaterialDir}/Kaca.mat");
+            case "amber": return Mat("Amber", 0x6E2E0C, 0, 0.88f);
             case "buku_a": return M("rough_linen", 0x6E2F2A, 0.4f);
             case "buku_b": return M("rough_linen", 0x2F4A3C, 0.4f);
             case "buku_c": return M("rough_linen", 0x8A7748, 0.4f);

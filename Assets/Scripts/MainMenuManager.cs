@@ -13,12 +13,36 @@ public class MainMenuManager : MonoBehaviour
     public GameObject panelMenu;
     public GameObject panelSettings;
     public GameObject panelKesulitan;
+    [Tooltip("Hanya tampil jika ada simpanan")] public GameObject tombolLanjutkan;
     [Tooltip("Tidak ada di build expo")] public GameObject tombolDeveloper;
     public GameObject tandaDeveloper;
+    [Tooltip("Pemberitahuan bahwa simpanan lama akan hilang")] public GameObject tandaSimpanan;
 
     bool developer, dimulai;
 
-    void Start() => tombolDeveloper.SetActive(DevMode.Available);
+    void Start()
+    {
+        DevMode.End();
+        tombolDeveloper.SetActive(DevMode.Available);
+        tombolLanjutkan.SetActive(SaveGame.Exists);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    /// <summary>Meneruskan simpanan: percobaan terakhir diulang dari lift.</summary>
+    public void Lanjutkan()
+    {
+        if (dimulai) return;
+        if (!SaveGame.Load())
+        {
+            // Simpanannya rusak, jadi tombolnya tidak ada gunanya lagi.
+            SaveGame.Delete();
+            tombolLanjutkan.SetActive(false);
+            return;
+        }
+        dimulai = true;
+        StartCoroutine(JedaPindahScene(RunSession.StoryDone ? "EndingScene" : "MainScene"));
+    }
 
     // Tombol MULAI: pilih kesulitan dulu.
     public void MainkanGame() => BukaKesulitan(false);
@@ -30,6 +54,7 @@ public class MainMenuManager : MonoBehaviour
     {
         developer = untukDeveloper;
         tandaDeveloper.SetActive(developer);
+        tandaSimpanan.SetActive(!developer && SaveGame.Exists);
         Tampilkan(panelKesulitan);
     }
 
@@ -45,13 +70,11 @@ public class MainMenuManager : MonoBehaviour
         if (developer) DevMode.Begin();
         // Permainan baru: denah baru dan cerita kembali ke putaran pertama.
         RunSession.NewGame(Random.Range(1, int.MaxValue), tingkat);
-        PlayerPrefs.SetInt("LoopCount", 0);
-        PlayerPrefs.Save();
-        StartCoroutine(JedaPindahScene());
+        StartCoroutine(JedaPindahScene(DevMode.Active ? "MainScene" : "IntroCutscene"));
     }
 
     // Ini fungsi khusus untuk memutar suara -> tunggu -> pindah
-    IEnumerator JedaPindahScene()
+    IEnumerator JedaPindahScene(string tujuan)
     {
         // 1. Cek apakah ada file suaranya?
         if (sumberSuara != null && suaraKlik != null)
@@ -70,7 +93,7 @@ public class MainMenuManager : MonoBehaviour
         }
 
         // 2. Setelah suara selesai 100%, baru pindah scene
-        SceneManager.LoadScene(DevMode.Active ? "MainScene" : "IntroCutscene");
+        SceneManager.LoadScene(tujuan);
     }
 
     public void KeluarGame()

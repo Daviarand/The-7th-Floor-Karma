@@ -18,6 +18,8 @@ namespace SeventhFloor
         float electricIntensity, electricHeight, seed;
 
         public bool IsFire { get; private set; }
+        /// <summary>Sudah mati sejak awal putaran dan tidak pernah menyala lagi.</summary>
+        public bool Dead { get; private set; }
         /// <summary>0 padam, 1 normal. Diatur LampEffects untuk kedipan dan pemadaman.</summary>
         public float Level { get; set; } = 1f;
 
@@ -28,6 +30,12 @@ namespace SeventhFloor
             electricHeight = source.transform.localPosition.y;
             seed = Random.value * 100f;
             fire.SetActive(false);
+        }
+
+        public void Kill(Material darkGlass)
+        {
+            Dead = true;
+            glow.sharedMaterial = darkGlass;
         }
 
         public void SetFire(bool on)
@@ -42,12 +50,12 @@ namespace SeventhFloor
 
         void LateUpdate()
         {
-            float level = Level;
+            float level = Dead ? 0f : Level;
             if (IsFire) level *= 0.72f + 0.28f * Mathf.PerlinNoise(Time.time * 6f, seed) + 0.12f * Mathf.PerlinNoise(Time.time * 17f, seed);
             source.intensity = (IsFire ? fireIntensity : electricIntensity) * level;
             if (!IsFire) return;
             // Api ikut hilang saat padam atau saat lampu dimatikan karena jauh.
-            bool burning = source.enabled && Level > 0.05f;
+            bool burning = source.enabled && !Dead && Level > 0.05f;
             if (burning != flames.isEmitting)
             {
                 if (burning) flames.Play();

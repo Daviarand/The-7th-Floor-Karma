@@ -45,7 +45,8 @@ public class GameManager : MonoBehaviour
     public float bellDuration = 1.5f;
     public float fadeDuration = 2f;
     [Tooltip("Layar hitam sesudah jumpscare")] public float blackAfterJumpscare = 1.4f;
-    public string outroScene = "OutroCutscene";
+    public string interludeScene = "OutroCutscene";
+    public string endingScene = "EndingScene";
 
     [Header("Cerita")]
     [TextArea(2, 5)] public string[] introLoop0 =
@@ -91,7 +92,7 @@ public class GameManager : MonoBehaviour
     /// <summary>false selama layar tertutup transisi lift.</summary>
     public bool CanPause { get; private set; }
 
-    static int LoopCount => PlayerPrefs.GetInt("LoopCount", 0);
+    static int Loop => RunSession.Loop;
 
     void Awake()
     {
@@ -100,6 +101,7 @@ public class GameManager : MonoBehaviour
         AudioListener.pause = false;
         // Terjadi saat MainScene dimainkan langsung dari editor, tanpa lewat menu.
         if (!RunSession.Started) RunSession.NewGame(Random.Range(1, int.MaxValue));
+        SaveGame.Write();
         RunSession.BeginRun();
         run = RunSession.Current;
         run.KeyTaken += OnKeyTaken;
@@ -118,6 +120,13 @@ public class GameManager : MonoBehaviour
         run.LifeLost -= OnLifeLost;
         run.Died -= OnDied;
         run.Finished -= OnFinished;
+        // Kembali ke menu atau menutup game: waktunya ikut tersimpan, percobaannya diulang dari lift.
+        SaveGame.Write();
+    }
+
+    void Update()
+    {
+        if (CanPause && !run.IsOver) RunSession.Elapsed += Time.deltaTime;
     }
 
     void Start()
@@ -135,9 +144,11 @@ public class GameManager : MonoBehaviour
 
         if (DevMode.Active) gameObject.AddComponent<DevPanel>();
         angel.Use(RunSession.Rules);
-        angel.SpeedBonus = 0.25f * LoopCount;
+        var loop = RunSession.LoopRules;
+        angel.SpeedScale = loop.AngelSpeed;
         // Rumah ini tidak pulih sepenuhnya dari putaran sebelumnya.
-        CurseDirector.Instance.SetResidue(0.14f * LoopCount);
+        CurseDirector.Instance.SetResidue(loop.Residue);
+        FloorBuilder.Instance.GetComponent<LampEffects>().Kill(loop.DeadLamps, FloorBuilder.Instance.PlayerSpawn, RunSession.Seed);
         angel.StateChanged += OnAngelState;
         angel.Slowed += OnAngelSlowed;
         blackout = FloorBuilder.Instance.GetComponent<BlackoutDirector>();
@@ -162,11 +173,13 @@ public class GameManager : MonoBehaviour
         CanPause = true;
         playerScript.Frozen = false;
         if (!DevMode.AngelStopped) angel.BeginHunt();
-        controlsHUD.Show(RunSession.Attempt == 0 && LoopCount == 0);
+        controlsHUD.Show(RunSession.Attempt == 0 && Loop == 0);
         NotificationUI.Instance.Show("Cari 3 kunci untuk membuka lift", 5f);
+        string loopNotice = RunSession.LoopRules.Notice;
         if (RunSession.Attempt == 0) NotificationUI.Instance.Show("Kuncinya disembunyikan di dalam perabot. Periksa laci dan lemari di tiap ruangan.", 6f);
         if (RunSession.Attempt > 0) NotificationUI.Instance.Show("Letak kunci berubah", 4f);
-        storyPanel.Play(RunSession.RepeatingLoop ? retryLines : LoopCount == 0 ? introLoop0 : LoopCount == 1 ? introLoop1 : introLoop2);
+        if (loopNotice != "" && !RunSession.RepeatingLoop) NotificationUI.Instance.Show(loopNotice, 5f);
+        storyPanel.Play(RunSession.RepeatingLoop ? retryLines : Loop == 0 ? introLoop0 : Loop == 1 ? introLoop1 : introLoop2);
     }
 
     IEnumerator Fade(float from, float to)
@@ -252,7 +265,7 @@ public class GameManager : MonoBehaviour
             NotificationUI.Instance.Show("Tahan G untuk membidik, lepas untuk melempar. Koin memperlambat Angel", 5f);
         }
         // Tidak memotong kenangan atau cerita yang sedang tampil.
-        if (!coinExplained && LoopCount == 0 && !storyPanel.IsPlaying)
+        if (!coinExplained && Loop == 0 && !storyPanel.IsPlaying)
         {
             coinExplained = true;
             storyPanel.Play(new[] { "Koin emas? Rasanya hangat... seperti genggaman tangan Ibu." });
@@ -305,6 +318,7 @@ public class GameManager : MonoBehaviour
     {
         if (grabbing != null) StopCoroutine(grabbing);
         grab.Abort(canvasTransition);
+        RunSession.CountDeath();
         playerScript.Frozen = true;
         CanPause = false;
         angel.StopHunt();
@@ -336,9 +350,9 @@ public class GameManager : MonoBehaviour
     {
         PlaySfx(sfxElevatorDown);
         yield return Fade(0f, 1f);
-        // Setelah outro, pemain kembali ke denah yang sama dengan letak kunci baru.
+        // Pemain kembali ke denah yang sama dengan letak kunci baru, sampai putaran terakhir.
         RunSession.Retry(escaped: true);
-        SceneManager.LoadScene(outroScene);
+        SceneManager.LoadScene(RunSession.StoryDone ? endingScene : DevMode.Active ? SceneManager.GetActiveScene().name : interludeScene);
     }
 
     void PlaySfx(AudioClip clip)

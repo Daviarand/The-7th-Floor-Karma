@@ -57,7 +57,7 @@ public class PhoneController : MonoBehaviour
         if (Time.timeScale > 0f && (Input.GetKeyDown(key) || Input.GetKeyDown(otherKey))) TogglePhone();
     }
 
-    void TogglePhone()
+    public void TogglePhone()
     {
         if (RunSession.Current.IsOver) return;
         if (isSignalLost)

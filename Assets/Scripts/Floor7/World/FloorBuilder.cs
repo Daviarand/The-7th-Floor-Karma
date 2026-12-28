@@ -53,7 +53,6 @@ namespace SeventhFloor
         public bool buildOnAwake;
         public int coinCount = 20;
         public int lockerCount = 10;
-        public int batteryCount = 5;
         [Tooltip("Catatan ibu pada tiap percobaan")] public int noteCount = 4;
         [Tooltip("Bagian dari coinCount yang disimpan di dalam perabot")] public int coinsInFurniture = 5;
         [Tooltip("Jumlah koin yang tergeletak di lantai ruangan")] public int coinsInRooms = 6;
@@ -420,7 +419,7 @@ namespace SeventhFloor
                 names.Add($"{f.Room}:{furniture.Take(names.Count).Count(o => o.Room == f.Room)}");
             }
             var avoid = used == null ? null : new HashSet<int>(Enumerable.Range(0, names.Count).Where(i => used.Contains(names[i])));
-            var plan = LootPlanner.Plan(furniture.Select(f => f.Room).ToList(), KeyRooms, NoteLibrary.Pick(noteCount, RunSession.NotesFound, rng), batteryCount, coinsInFurniture, avoid, rng);
+            var plan = LootPlanner.Plan(furniture.Select(f => f.Room).ToList(), KeyRooms, NoteLibrary.Pick(noteCount, RunSession.NotesFound, rng), RunSession.LoopRules.Batteries, coinsInFurniture, avoid, rng);
             used?.Clear();
             for (int i = 0; i < plan.Length; i++)
             {

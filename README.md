@@ -17,6 +17,18 @@ Peta di HP mulai gelap. Hanya bagian di sekitarmu yang terang, dan peta tidak pe
 
 Jika nyawamu habis, lantai yang sama diulang dengan letak kunci baru.
 
+### Tiga putaran
+
+Lolos lewat lift bukan berarti bebas. Lift selalu kembali ke lantai 7 sampai putaran ketiga selesai, lalu ceritanya berakhir di kamar Ibu.
+
+| Putaran | Angel | Baterai | Lampu |
+|---|---|---|---|
+| 1 | Sesuai kesulitan | 5 | Semua hidup |
+| 2 | 10% lebih cepat | 4 | Semua hidup |
+| 3 | 20% lebih cepat | 3 | Seperempat mati sejak awal |
+
+Permainan disimpan otomatis di awal tiap percobaan. Tombol LANJUTKAN di menu utama meneruskannya dari lift. Setelah ending tampil waktu bermain, jumlah mati, catatan yang ditemukan, dan rekor waktu untuk tiap kesulitan di komputer itu.
+
 | Kesulitan | Nyawa | Angel | Peta | Petunjuk kunci |
 |---|---|---|---|---|
 | Mudah | 3 | Lebih lambat | Mengingat jalan yang dilewati | Diberi tahu jika ada kunci di ruangan |
@@ -33,7 +45,7 @@ Jika nyawamu habis, lantai yang sama diulang dengan letak kunci baru.
 | F | Senter (baterainya terbatas) |
 | G | Tahan untuk membidik, lepas untuk melempar koin; klik kanan untuk batal |
 | M atau Tab | Angkat atau simpan HP |
-| Spasi | Lewati cutscene |
+| Spasi | Lewati cutscene (tahan saat ending) |
 | Esc | Jeda dan pengaturan (volume, kepekaan mouse) |
 
 ## Menjalankan project
@@ -51,27 +63,32 @@ Menu **Floor7** di editor:
 | 3. Foto Lantai | Memotret denah dan ruangan ke `Library/Floor7Preview` |
 | 4. Build Windows | Membuat file `.exe` |
 | 4b. Build untuk Expo | Sama, tetapi tanpa tombol DEVELOPER, di folder terpisah |
-| 5. Siapkan Menu dan Cutscene | Memasang menu utama dan huruf cutscene |
+| 5. Siapkan Menu | Memasang menu utama |
+| 6. Siapkan Cutscene dan Ending | Membuat ulang `IntroCutscene`, `OutroCutscene`, dan `EndingScene` |
+| 7. Foto Adegan | Memotret tiap gerakan kamera cutscene ke `Library/Floor7Preview` |
 
-`Floor7Art.Import` membuat ulang prefab model dari `Assets/Art/Models`. Menu 1 dan 2 menimpa perubahan manual pada prefab dan UI yang dibuatnya.
+`Floor7Art.Import` membuat ulang prefab model dari `Assets/Art/Models`. Menu 1, 2, 5, dan 6 menimpa perubahan manual pada prefab, UI, dan scene yang dibuatnya.
+
+Nama tim untuk kredit ditulis di `Assets/Resources/Floor7/Tim.txt`, satu nama per baris, lalu jalankan menu 6. Selama masih kosong, bagian itu tidak tampil.
 
 ### Mode developer
 
-Tombol DEVELOPER di pojok kanan bawah menu utama memulai permainan tanpa cutscene. Tekan F1 untuk membuka panel: kebal, koin dan baterai tidak habis, lari cepat, buka seluruh peta, hentikan Angel, pindah ke kunci, lift, atau ruangan mana pun, dan mulai ulang dengan kesulitan lain.
+Tombol DEVELOPER di pojok kanan bawah menu utama memulai permainan tanpa cutscene. Tekan F1 untuk membuka panel: kebal, koin dan baterai tidak habis, lari cepat, buka seluruh peta, hentikan Angel, pindah ke kunci, lift, atau ruangan mana pun, lompat ke putaran, cutscene, atau ending, dan mulai ulang dengan kesulitan lain. Mode ini tidak pernah menyentuh simpanan dan rekor.
 
 ## Struktur script
 
 | Lokasi | Isi |
 |---|---|
 | `Assets/Scripts/Floor7/Layout` | Denah acak, pemeriksa jalur, dan pemilihan ruangan kunci |
-| `Assets/Scripts/Floor7/Run` | Status putaran: kunci, nyawa, koin, dan aturan tiap kesulitan |
+| `Assets/Scripts/Floor7/Run` | Status putaran: kunci, nyawa, koin, aturan tiap kesulitan dan putaran cerita, simpanan, rekor |
+| `Assets/Scripts/Floor7/Cutscene` | Sutradara intro, adegan lift, dan ending yang bisa dimainkan |
 | `Assets/Scripts/Floor7/World` | Membangun lantai, isi perabot, lampu, peta gelap, dan tahap kutukan |
 | `Assets/Scripts/Floor7/Angel` | Otak, indra, gerakan Angel, dan jumpscare |
 | `Assets/Scripts/Floor7/Player` | Gerakan, senter, lemparan koin, bersembunyi |
 | `Assets/Scripts/Floor7/Interaction` | Pintu, perabot yang bisa dibuka, loker, kunci, koin, baterai, lift, tombol E |
 | `Assets/Scripts/Floor7/Notes` | Catatan Ibu: isi, pembaca, dan daftarnya |
 | `Assets/Scripts/Floor7/Dev` | Mode developer |
-| `Assets/Scripts/Floor7/UI` | HUD, HP, pesan, pengaturan, dan tombol menu |
+| `Assets/Scripts/Floor7/UI` | HUD, HP, pesan, pengaturan, tombol menu, layar hasil, dan kredit |
 | `Assets/Scripts/GameManager.cs` | Alur permainan dan pemberitahuan ke pemain |
 | `Assets/Editor/Floor7Setup*.cs` | Pembuat prefab, scene, dan pasca-proses |
 | `Assets/Art` | Model, tekstur, material, dan shader `Floor7/Kutukan` |

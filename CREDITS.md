@@ -14,7 +14,8 @@ Peta AO, kekasaran, dan logam digabung menjadi satu file `*_mask.jpg`.
 
 Dari paket `human-base-meshes-bundle-v1.4.1`, https://www.blender.org/download/demo-files/#assets:
 
-- Tangan yang memegang HP dipotong dari `GEO-body_male_realistic`. Pose, tekstur, dan lengan bajunya dibuat oleh `Tools/Blender/buat_tangan.py`, HP-nya oleh `buat_hp.py` dan `gambar_retak.py`.
+- Tangan yang memegang HP dipotong dari `GEO-body_male_realistic`. Pose, tekstur, dan lengan bajunya dibuat oleh `Tools/Blender/buat_tangan.py`, HP-nya oleh `buat_hp.py` dan `gambar_retak.py`. Tangan yang menekan tombol lift di cutscene memakai sumber yang sama (`buat_tunjuk.py`).
+- Ibu di cutscene berasal dari `GEO-body_female_realistic`. Pose, daster, selendang, dan teksturnya dibuat oleh `Tools/Blender/buat_ibu.py`.
 
 ## Font (SIL Open Font License 1.1)
 
@@ -28,9 +29,10 @@ Dari paket `human-base-meshes-bundle-v1.4.1`, https://www.blender.org/download/d
 - `Assets/Art/Surfaces/kutukan_noise.png` dan shader `Floor7/Kutukan`.
 - Tekstur batu Angel di `Assets/Art/Angel`, diolah dari tekstur asli model Weeping Angel dengan `Tools/Tekstur/angel.py`. Lisensinya mengikuti model aslinya.
 - Ikon antarmuka di `Assets/Art/UI` dan gambar krayon anak di `Assets/Art/Surfaces/gambar`, dibuat dengan `Tools/Tekstur/ui.py`.
-- Suara sintetis: `Koin`, `KoinLempar`, `KoinJatuh`, `KoinPutar`, `Kunci`, `Gempa`, `Terluka`, `Gesek`, `Jantung`, `Listrik`, `Gagang`, `Ketahuan`, `Loker`, `LokerRusak`, `Statis`, `Senter`, `Baterai`, `Latar0`-`Latar3`, `Isak`, `Bisik`, `Retak`, `Tetes`, `BukaKayu`, `TutupKayu`, `BukaLogam`, `BukaKardus`, `BukaKulkas`, `HP`, `Getar`, `Kertas`.
+- Suara sintetis: `Koin`, `KoinLempar`, `KoinJatuh`, `KoinPutar`, `Kunci`, `Gempa`, `Terluka`, `Gesek`, `Jantung`, `Listrik`, `Gagang`, `Ketahuan`, `Loker`, `LokerRusak`, `Statis`, `Senter`, `Baterai`, `Latar0`-`Latar3`, `Isak`, `Bisik`, `Retak`, `Tetes`, `BukaKayu`, `TutupKayu`, `BukaLogam`, `BukaKardus`, `BukaKulkas`, `HP`, `Getar`, `Kertas`, `Denging`, `PecahKaca`, `TombolLift`, `PintuLift`, `MotorLift`, `Napas`, `KamarSenja`, `KamarMalam`.
+- Langit di luar jendela, baja lift, foto Ibu bersama anaknya, dan retakan kacanya (`Assets/Art/Surfaces/langit`, `baja_sikat`, `foto/foto_berdua.jpg`, `foto/retak_foto.png`), dibuat dengan `Tools/Tekstur/cutscene.py`.
 - Foto ibu di `Assets/Art/Surfaces/foto`, diolah dari satu adegan video intro project ini.
 
 ## Bawaan project lama
 
-Weeping Angel, Mobile Phone, Exit Key, koin, Stylized Hand Painted Dungeon, video, musik, dan suara lain sudah ada sebelum pengerjaan ini. Lisensinya perlu dicek oleh pemilik project sebelum game disebarkan.
+Model Son dan Mother beserta animasi berdebatnya (bayangan di dinding pada intro), Weeping Angel, Mobile Phone, Exit Key, koin, Stylized Hand Painted Dungeon, video, musik, dan suara lain sudah ada sebelum pengerjaan ini. Lisensinya perlu dicek oleh pemilik project sebelum game disebarkan.
