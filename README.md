@@ -8,7 +8,7 @@ Game survival horror sudut pandang orang pertama yang dibuat dengan Unity. Seora
 2. Cari 3 kunci. Letaknya selalu di dalam perabot yang bisa dibuka (laci, lemari, peti, kulkas), di tiga ruangan berbeda, dan berganti setiap permainan. Tiap laci dan tiap pintu dibuka sendiri-sendiri; laci terdengar lebih pelan daripada pintu lemari atau tutup peti.
 3. Angel membeku selama kamu menatapnya, dan bergerak saat kamu berpaling. Jangan terlalu lama: lampu bisa padam sekejap.
 4. Tepi layar memerah dari arah ia mendekat tanpa terlihat. Segera menoleh.
-5. Ia melihat ke depan dan mendengar. Lari dan pintu memancingnya. Berjalan pelan jauh lebih sunyi. Koin yang mengenainya membuat langkahnya melambat 6 detik.
+5. Ia melihat ke depan dan mendengar. Lari dan pintu memancingnya. Berjalan jauh lebih sunyi, dan jongkok hampir tidak terdengar; di balik meja atau sofa, yang jongkok juga tidak ia lihat. Koin yang mengenainya membuat langkahnya melambat 6 detik.
 6. Bersembunyilah di loker atau lemari sebelum ia melihatmu. Setiap loker hanya aman dua kali.
 7. Setiap kunci membuat Angel semakin cepat, dan rumahnya sedikit demi sedikit berubah menjadi batu.
 8. Setelah kunci ketiga, HP-mu mati, semua loker rusak, dan lift terbuka. Lari!
@@ -41,6 +41,7 @@ Permainan disimpan otomatis di awal tiap percobaan. Tombol LANJUTKAN di menu uta
 |---|---|
 | WASD / Mouse | Bergerak / melihat |
 | Shift | Lari (memakai stamina) |
+| Ctrl | Tahan untuk jongkok: lambat, hampir tanpa suara, dan tertutup meja atau sofa |
 | E | Ambil benda, buka pintu dan perabot, baca catatan, sembunyi, masuk lift |
 | F | Senter (baterainya terbatas) |
 | G | Tahan untuk membidik, lepas untuk melempar koin; klik kanan untuk batal |

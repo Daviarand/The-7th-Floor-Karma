@@ -254,13 +254,13 @@ public static partial class Floor7Setup
     {
         // Jangkarnya di kiri bawah, jadi daftar ini mengecil ke arah ikon lilin.
         var left = Vector2.zero;
-        var list = Rect("ControlHUD", hud, left, left, Vector2.zero, new Vector2(380, 340));
+        var list = Rect("ControlHUD", hud, left, left, Vector2.zero, new Vector2(380, 390));
         list.pivot = left;
         list.anchoredPosition = new Vector2(52, 192);
         list.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
         var rows = new[]
         {
-            ("WASD", "Jalan"), ("Shift", "Lari"), ("E", "Pakai / ambil"), ("F", "Senter"),
+            ("WASD", "Jalan"), ("Shift", "Lari"), ("Ctrl", "Jongkok"), ("E", "Pakai / ambil"), ("F", "Senter"),
             ("G", "Tahan: bidik koin, lepas: lempar"), ("M", "Peta di HP"), ("Esc", "Jeda"),
         };
         for (int i = 0; i < rows.Length; i++)

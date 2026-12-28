@@ -302,7 +302,7 @@ public static partial class Floor7Setup
             Box(root, "Lis Tengah", new Vector3(s * (half - 0.008f), 0.98f, mid), new Vector3(0.02f, 0.05f, length), Skirting);
             Box(root, "Sisi Lift", new Vector3(s * (0.58f + (half - 0.58f) / 2), top / 2, 0.05f), new Vector3(half - 0.58f, top, 0.1f), wall);
         }
-        Box(root, "Atas Lift", new Vector3(0, (top + 2.06f) / 2, 0.05f), new Vector3(1.2f, top - 2.06f, 0.1f), wall);
+        Box(root, "Atas Lift", new Vector3(0, (top + 2.06f) / 2, 0.05f), new Vector3(1.16f, top - 2.06f, 0.1f), wall);
         int number = 0;
         foreach (float z in new[] { -1.9f, -4.7f, -7.5f })
             foreach (int s in new[] { -1, 1 })

@@ -10,6 +10,17 @@ namespace SeventhFloor
 
         void Awake() => origin = transform.localPosition;
 
+        /// <summary>Letak kamera saat tidak bergetar.</summary>
+        public Vector3 Rest
+        {
+            get => origin;
+            set
+            {
+                origin = value;
+                if (remaining <= 0f) transform.localPosition = value;
+            }
+        }
+
         public void Shake(float seconds, float amount)
         {
             duration = remaining = seconds;

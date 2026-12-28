@@ -41,6 +41,8 @@ namespace SeventhFloor
             Current = locker;
             movement.Hidden = true;
             body.enabled = false;
+            // Badannya diturunkan sebanyak kamera naik, supaya pandangan tidak meloncat.
+            transform.position += Vector3.down * movement.StandUp();
             yaw = pitch = 0f;
             locker.MarkUsed();
             entering = StartCoroutine(MoveInside(locker));

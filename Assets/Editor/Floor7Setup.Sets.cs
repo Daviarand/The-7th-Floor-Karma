@@ -48,7 +48,8 @@ public static partial class Floor7Setup
             var b = LocalBounds(go, holder);
             float touching = b.size.z / 2 + 0.03f;
             if (float.IsNaN(z) || againstWall && z < touching) z = touching;
-            holder.localPosition = new Vector3(x, y, z);
+            // Kertas yang persis setinggi alasnya akan berkedip bergantian dengan alas itu.
+            holder.localPosition = new Vector3(x, b.size.y < 0.005f ? y + 0.002f : y, z);
             go.transform.localPosition -= new Vector3(b.center.x, b.min.y, b.center.z);
 
             float size = Mathf.Max(b.size.x, b.size.y, b.size.z);

@@ -9,6 +9,13 @@ public class PlayerMovement : MonoBehaviour
     public float runSpeed = 6f; 
     public float mouseSensitivity = 2f;
     public float gravity = -9.81f; 
+
+    [Header("Jongkok")]
+    public KeyCode crouchKey = KeyCode.LeftControl;
+    public float crouchSpeed = 1.75f;
+    [Tooltip("Tinggi badan saat jongkok (m)")] public float crouchHeight = 1.15f;
+    [Tooltip("Sejauh mana mata turun (m)")] public float crouchDrop = 0.72f;
+    public float crouchSeconds = 0.22f;
     
     [Header("Stamina Settings")]
     public float maxStamina = 100f;
@@ -28,6 +35,9 @@ public class PlayerMovement : MonoBehaviour
     private Image staminaFillImage; 
     private Vector3 velocity; 
     private float nextStepNoise;
+    private CameraShake shake;
+    private float standHeight, standEye, crouch, stepVolume = 1f;
+    private readonly Collider[] above = new Collider[8];
 
     /// <summary>Pemain tidak bisa bergerak atau menoleh, misalnya saat transisi.</summary>
     public bool Frozen { get; set; }
@@ -35,12 +45,20 @@ public class PlayerMovement : MonoBehaviour
     /// <summary>Pengali kecepatan untuk mode developer; di atas 1 juga tidak pernah lelah.</summary>
     public float Boost { get; set; } = 1f;
 
+    /// <summary>Sudah lebih rendah daripada setengah jalan ke jongkok.</summary>
+    public bool Crouching => crouch > 0.5f;
+
     /// <summary>Pemain berada di dalam loker; gerakannya diatur PlayerHiding.</summary>
     public bool Hidden { get; set; }
 
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        // Nilai bawaannya mengabaikan langkah kecil, sehingga jongkok melambat di FPS yang sangat tinggi.
+        controller.minMoveDistance = 0f;
+        cameraTransform = GetComponentInChildren<Camera>().transform;
+        standHeight = controller.height;
+        standEye = cameraTransform.localPosition.y;
     }
 
     /// <summary>Memindahkan pemain; posisi yang diberikan adalah titik di lantai.</summary>
@@ -67,8 +85,6 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         Cursor.lockState = CursorLockMode.Locked; 
-        cameraTransform = GetComponentInChildren<Camera>().transform;
-        
         currentStamina = maxStamina;
         if (staminaBar != null)
         {
@@ -79,6 +95,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         if (footstepSource == null) footstepSource = GetComponent<AudioSource>();
+        if (footstepSource != null) stepVolume = footstepSource.volume;
         if (footstepSource != null && footstepClip != null)
         {
             footstepSource.clip = footstepClip;
@@ -104,34 +121,39 @@ public class PlayerMovement : MonoBehaviour
         cameraTransform.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
         transform.Rotate(Vector3.up * mouseX);
 
-        float x = Input.GetAxis("Horizontal"); 
-        float z = Input.GetAxis("Vertical"); 
+        Walk(new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")), Input.GetKey(KeyCode.LeftShift), Input.GetKey(crouchKey), Time.deltaTime);
+    }
+
+    /// <summary>Satu langkah gerakan dari tombol yang sedang ditekan.</summary>
+    public void Walk(Vector2 input, bool isRunningInput, bool wantsCrouch, float dt)
+    {
+        SetCrouch(Mathf.MoveTowards(crouch, wantsCrouch || crouch > 0f && !RoomToStand() ? 1f : 0f, dt / crouchSeconds));
+        float x = input.x, z = input.y;
         bool isMoving = (x != 0 || z != 0);
-        bool isRunningInput = Input.GetKey(KeyCode.LeftShift);
-        bool canRun = currentStamina > 0 && !isExhausted; 
+        bool canRun = currentStamina > 0 && !isExhausted && !wantsCrouch && !Crouching; 
         bool isSprinting = isMoving && isRunningInput && canRun;
-        float currentSpeed = (isSprinting ? runSpeed : walkSpeed) * Boost;
+        float currentSpeed = (isSprinting ? runSpeed : Mathf.Lerp(walkSpeed, crouchSpeed, crouch)) * Boost;
 
         // Dibatasi supaya berjalan miring tidak lebih cepat.
         Vector3 move = Vector3.ClampMagnitude(transform.right * x + transform.forward * z, 1f);
         move *= currentSpeed; 
 
         if (controller.isGrounded && velocity.y < 0) velocity.y = -2f; 
-        velocity.y += gravity * Time.deltaTime;
+        velocity.y += gravity * dt;
         move.y = velocity.y; 
-        controller.Move(move * Time.deltaTime);
+        controller.Move(move * dt);
 
         if (isSprinting)
         {
-            if (Boost <= 1f) currentStamina -= maxStamina / sprintSeconds * Time.deltaTime;
+            if (Boost <= 1f) currentStamina -= maxStamina / sprintSeconds * dt;
             if (currentStamina <= 0) { currentStamina = 0; isExhausted = true; }
         }
         else RestoreStamina();
 
         if (isMoving && controller.isGrounded && Time.time >= nextStepNoise)
         {
-            nextStepNoise = Time.time + 0.35f;
-            Noise.Emit(transform.position, isSprinting ? Noise.Run : Noise.Walk);
+            nextStepNoise = Time.time + (Crouching ? 0.6f : 0.35f);
+            Noise.Emit(transform.position, isSprinting ? Noise.Run : Crouching ? Noise.Sneak : Noise.Walk);
         }
 
         ShowStamina();
@@ -141,10 +163,44 @@ public class PlayerMovement : MonoBehaviour
             if (isMoving && controller.isGrounded)
             {
                 if (!footstepSource.isPlaying) footstepSource.Play();
-                footstepSource.pitch = isSprinting ? 1.5f : 1.0f;
+                footstepSource.pitch = isSprinting ? 1.5f : Crouching ? 0.6f : 1.0f;
+                footstepSource.volume = stepVolume * (Crouching ? 0.22f : 1f);
             }
             else { if (footstepSource.isPlaying) footstepSource.Stop(); }
         }
+    }
+
+    void SetCrouch(float amount)
+    {
+        if (Mathf.Approximately(amount, crouch)) return;
+        crouch = amount;
+        float k = Mathf.SmoothStep(0f, 1f, amount);
+        // Kakinya tetap di tempat; hanya puncak badannya yang turun.
+        controller.height = Mathf.Lerp(standHeight, crouchHeight, k);
+        controller.center = new Vector3(0f, (controller.height - standHeight) / 2f, 0f);
+        var eye = cameraTransform.localPosition;
+        eye.y = standEye - crouchDrop * k;
+        if (shake == null) cameraTransform.TryGetComponent(out shake);
+        if (shake != null) shake.Rest = new Vector3(shake.Rest.x, eye.y, shake.Rest.z);
+        else cameraTransform.localPosition = eye;
+    }
+
+    bool RoomToStand()
+    {
+        float r = controller.radius * 0.9f;
+        var top = transform.position + Vector3.up * (standHeight / 2f - r);
+        int count = Physics.OverlapCapsuleNonAlloc(transform.position, top, r, above, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++) if (!above[i].transform.IsChildOf(transform)) return false;
+        return true;
+    }
+
+    /// <summary>Langsung berdiri, misalnya saat masuk loker.</summary>
+    /// <returns>Seberapa jauh kameranya naik.</returns>
+    public float StandUp()
+    {
+        float before = cameraTransform.localPosition.y;
+        SetCrouch(0f);
+        return cameraTransform.localPosition.y - before;
     }
 
     void RestoreStamina()

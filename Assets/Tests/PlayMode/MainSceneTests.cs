@@ -186,6 +186,7 @@ public class MainSceneTests
         yield return TungguTiba();
         var daftar = Object.FindFirstObjectByType<ControlsHint>();
         Assert.Greater(daftar.transform.localScale.x, 0.95f);
+        Assert.IsTrue(daftar.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text == "Jongkok"));
         AngelAI.Instance.StopHunt();
         Time.timeScale = 10f;
         yield return new WaitForSeconds(13f);

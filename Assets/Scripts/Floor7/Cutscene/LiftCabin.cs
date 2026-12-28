@@ -10,7 +10,7 @@ namespace SeventhFloor
         static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         public Transform leftDoor, rightDoor;
-        public float slideDistance = 0.55f;
+        [Tooltip("Sampai tepi daunnya masuk ke dalam kusen; bila persis rata, keduanya berkedip")] public float slideDistance = 0.56f;
         public TMP_Text indicator;
         public Renderer groundButton;
         public Material litButton;

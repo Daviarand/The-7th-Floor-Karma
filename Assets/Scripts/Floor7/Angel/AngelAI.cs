@@ -52,7 +52,7 @@ namespace SeventhFloor
         public AudioSource scrapeSource;
 
         static readonly float[] BodyHeights = { 0.3f, 1.1f, 1.8f };
-        const float EyeHeight = 1.7f, ArriveDistance = 0.7f, StuckSeconds = 2f;
+        const float EyeHeight = 1.7f, CrouchedChest = 0.45f, ArriveDistance = 0.7f, StuckSeconds = 2f;
 
         NavMeshAgent agent;
         AngelBrain brain;
@@ -377,6 +377,9 @@ namespace SeventhFloor
             var toPlayer = cam.transform.position - eye;
             if (toPlayer.sqrMagnitude > sightDistance * sightDistance) return false;
             if (Vector3.Angle(transform.forward, Flat(toPlayer)) > sightHalfAngle) return false;
+            // Yang jongkok cukup tertutup badannya: kepala yang mengintip di atas meja tidak ia sadari.
+            if (player.TryGetComponent<PlayerMovement>(out var body) && body.Crouching)
+                return ClearLine(eye, cam.transform.position + Vector3.down * CrouchedChest);
             return ClearLine(eye, cam.transform.position) || ClearLine(eye, player.position);
         }
 

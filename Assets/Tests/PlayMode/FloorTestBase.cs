@@ -52,7 +52,7 @@ public abstract class FloorTestBase
     protected static Vector3 Tengah(Searchable perabot) => perabot.Aim;
 
     /// <summary>Letak mata yang terjangkau dan tatapannya mengenai perabot ini lebih dulu; null bila tidak ada.</summary>
-    protected Vector3? TempatMembuka(Searchable perabot)
+    protected Vector3? TempatMembuka(Searchable perabot, float tinggi = 1.58f)
     {
         var tengah = Tengah(perabot);
         var jalur = new NavMeshPath();
@@ -61,7 +61,7 @@ public abstract class FloorTestBase
             {
                 var kaki = new Vector3(tengah.x, 0, tengah.z) + Quaternion.Euler(0, i * 15f, 0) * Vector3.forward * r;
                 if (!NavMesh.SamplePosition(kaki, out var pijak, 0.15f, NavMesh.AllAreas) || Builder.Layout.RoomAt(Sel(pijak.position))?.Type != perabot.Room) continue;
-                var mata = new Vector3(pijak.position.x, 1.58f, pijak.position.z);
+                var mata = new Vector3(pijak.position.x, tinggi, pijak.position.z);
                 if (Sasaran(mata, tengah) != perabot) continue;
                 NavMesh.CalculatePath(Builder.PlayerSpawn, pijak.position, NavMesh.AllAreas, jalur);
                 if (jalur.status == NavMeshPathStatus.PathComplete) return mata;

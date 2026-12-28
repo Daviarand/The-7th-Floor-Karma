@@ -288,6 +288,63 @@ public class FotoGameplay
             yield return Geledah(jenis, $"cari-{jenis.body.name}-{jenis.label}");
     }
 
+    /// <summary>Berdiri dan jongkok di depan peti, meja, dan saat Angel mencari di seberang meja.</summary>
+    [UnityTest]
+    public IEnumerator Jongkok()
+    {
+        RunSession.NewGame(3);
+        Time.timeScale = 6f;
+        yield return SceneManager.LoadSceneAsync("MainScene");
+        yield return new WaitForSeconds(9f);
+        Time.timeScale = 1f;
+        var angel = AngelAI.Instance;
+        angel.StopHunt();
+        var lantai = FloorBuilder.Instance;
+        var pemain = GameObject.FindGameObjectWithTag("Player").transform;
+        var gerak = pemain.GetComponent<PlayerMovement>();
+        gerak.enabled = false;
+        Foto("jongkok-0-tombol");
+        pemain.GetComponent<Flashlight>().Toggle();
+        IEnumerator Badan(bool jongkok)
+        {
+            pemain.GetComponent<CharacterController>().enabled = true;
+            for (float t = 0; t < 0.4f; t += Time.deltaTime) { gerak.Walk(Vector2.zero, false, jongkok, Time.deltaTime); yield return null; }
+        }
+        foreach (var peti in lantai.Furniture.Where(f => f.slots.Min(t => t.point.position.y) < 0.4f).OrderBy(f => f.label.Contains("laci")).GroupBy(f => f.body.name).Select(g => g.First()).Take(6).ToArray())
+        {
+            Hadapi(pemain, peti);
+            peti.Interact();
+            yield return new WaitForSeconds(peti.seconds + 0.2f);
+            var isi = peti.slots.OrderBy(t => t.point.position.y).First().point.position;
+            foreach (bool jongkok in new[] { false, true })
+            {
+                yield return Badan(jongkok);
+                Camera.main.transform.LookAt(isi);
+                Foto($"jongkok-1-{peti.body.name}-{(jongkok ? "jongkok" : "berdiri")}");
+            }
+            yield return Badan(false);
+        }
+        // Meja kerja di Lobi: Angel di satu sisi, pemain di sisi lainnya.
+        var meja = lantai.Layout.AreaCenter(lantai.Layout.Room(RoomType.Lobi).Area);
+        var sini = lantai.NearestWalkable(meja + Vector3.back * 0.95f);
+        gerak.Teleport(sini, Quaternion.identity);
+        angel.Relocate(lantai.NearestWalkable(meja + Vector3.forward * 1.9f));
+        angel.transform.rotation = Quaternion.LookRotation(Vector3.back);
+        foreach (bool jongkok in new[] { false, true })
+        {
+            yield return Badan(jongkok);
+            Camera.main.transform.LookAt(angel.transform.position + Vector3.up * (jongkok ? 1.2f : 1.5f));
+            yield return null;
+            Foto($"jongkok-2-meja-{(jongkok ? "jongkok" : "berdiri")}");
+        }
+        // Tertangkap selagi jongkok.
+        angel.Relocate(lantai.NearestWalkable(sini + Vector3.back * 1.3f));
+        gerak.enabled = true;
+        RunSession.Current.LoseLife(Time.time);
+        yield return new WaitForSeconds(0.7f);
+        Foto("jongkok-3-tertangkap");
+    }
+
     /// <summary>Koin di lantai, dari ketinggian mata, dengan dan tanpa senter.</summary>
     [UnityTest]
     public IEnumerator Koin()

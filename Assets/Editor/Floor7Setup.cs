@@ -108,7 +108,8 @@ public static partial class Floor7Setup
         var post = SavePart("Tiang", root =>
         {
             Box(root, "Tiang", new Vector3(0, WallHeight / 2, 0), new Vector3(WallThickness, WallHeight, WallThickness), WallMat);
-            foreach (var (y, tall, wide) in new[] { (0.075f, 0.15f, 0.04f), (WallHeight - 0.05f, 0.1f, 0.06f) })
+            // Sedikit lebih besar daripada lis dinding: permukaan yang berhimpitan persis akan berkedip.
+            foreach (var (y, tall, wide) in new[] { (0.077f, 0.154f, 0.048f), (WallHeight - 0.052f, 0.104f, 0.068f) })
                 UnityEngine.Object.DestroyImmediate(Box(root, "Lis", new Vector3(0, y, 0),
                     new Vector3(WallThickness + wide, tall, WallThickness + wide), Skirting).GetComponent<Collider>());
         });
