@@ -485,7 +485,9 @@ public static partial class Floor7Setup
             mat.EnableKeyword("_EMISSION");
             mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             mat.SetTexture("_EmissionMap", mat.GetTexture("_BaseMap"));
-            mat.SetColor("_EmissionColor", new Color(1f, 0.74f, 0.34f) * 0.45f);
+            // Warnanya digeser dari hijau kusam ke emas tua.
+            mat.SetColor("_BaseColor", new Color(1f, 0.83f, 0.52f));
+            mat.SetColor("_EmissionColor", new Color(1f, 0.66f, 0.24f) * 0.9f);
             EditorUtility.SetDirty(mat);
             r.sharedMaterial = mat;
         }

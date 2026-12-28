@@ -481,8 +481,20 @@ def hidangan():
         v = Matrix.Rotation(.5, 3, 'Z') @ Vector((-.029 + (i % 5)*.0145, -.0075 + (i//5)*.015, 0)); q.append(lathe('pil', 'cat', ((0, .0035), (.0035, .003), (.0048, .0005), (.0048, 0)), (.075 + v.x, -.012 + v.y, .0027), seg=12))
     join('Obat', q); export('hidangan')
 
+def baterai():
+    """Satu baterai senter yang rebah di sepanjang sumbu X."""
+    r, L, e = .019, .07, .0022
+    turn = Matrix.Translation((-L/2, 0, r)) @ Matrix.Rotation(math.radians(90), 4, 'Y')
+    q = [lathe('badan', 'baterai', ((0, .0006), (r*.86, .0006), (r - e, .0002), (r, e), (r, L*.70)), seg=40),
+         lathe('cincin', 'baterai_cincin', ((r + .00025, L*.70), (r + .00025, L - .006), (r - e, L - .0035), (r*.80, L - .0032)), seg=40),
+         lathe('tutup', 'logam', ((r*.80, L - .0036), (r*.42, L - .0036), (r*.40, L - .001), (r*.36, L), (0, L)), seg=32),
+         lathe('alas', 'logam', ((0, 0), (r*.72, 0), (r*.80, .0012)), seg=32)]
+    for o in q: o.matrix_world = turn
+    bpy.context.view_layer.update()
+    join('Baterai', q); export('baterai')
+
 reset()
-ALL = (loker, lemari, pintu, kulkas, lemari_cermin, lemari_kecil, kardus, wastafel_dapur, wastafel, kloset, bak_mandi, kasur, lampu, puing, rantai, lift, buku, bingkai, kabin, jendela, tirai, hidangan)
+ALL = (loker, lemari, pintu, kulkas, lemari_cermin, lemari_kecil, kardus, wastafel_dapur, wastafel, kloset, bak_mandi, kasur, lampu, puing, rantai, lift, buku, bingkai, kabin, jendela, tirai, hidangan, baterai)
 only = sys.argv[sys.argv.index('--') + 2:]                       # nama model tertentu saja, kalau disebut
 for f in ALL:
     if not only or f.__name__ in only: f()

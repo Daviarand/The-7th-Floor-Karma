@@ -56,6 +56,8 @@ public static partial class Floor7Setup
             case "buku_a": return M("rough_linen", 0x6E2F2A, 0.4f);
             case "buku_b": return M("rough_linen", 0x2F4A3C, 0.4f);
             case "buku_c": return M("rough_linen", 0x8A7748, 0.4f);
+            case "baterai": return Mat("Baterai", 0x1C1F22, 0.35f, 0.62f, 0.12f);
+            case "baterai_cincin": return Mat("Baterai Cincin", 0xC9783A, 0.55f, 0.6f, 0.16f);
             case "lampu": return Mat("LampuNyala", 0xFFE2B0, 0, 0.2f, 1.5f);
             default: return Mat("Gelap", 0x0E0C0B);
         }
@@ -91,6 +93,7 @@ public static partial class Floor7Setup
     [MenuItem("Floor7/1. Buat Prefab")]
     public static void CreatePrefabs()
     {
+        clutterSeed = 0;
         Directory.CreateDirectory(PrefabDir);
         Directory.CreateDirectory(MaterialDir);
         AssetDatabase.Refresh();
@@ -556,34 +559,41 @@ public static partial class Floor7Setup
         return b;
     }
 
+    /// <summary>Merebahkan model: sisi tertipisnya ke atas, sisi terpanjangnya di sumbu X, dan alasnya tepat di titik asal.</summary>
+    static Transform Lay(Transform parent, string modelPath, float length)
+    {
+        var turn = Group(parent, "Rebah");
+        Visual(turn, modelPath, length);
+        var size = RenderBounds(turn.gameObject).size;
+        if (size.x <= size.y && size.x <= size.z) turn.localRotation = Quaternion.Euler(0, 0, 90);
+        else if (size.z <= size.y) turn.localRotation = Quaternion.Euler(90, 0, 0);
+        size = RenderBounds(turn.gameObject).size;
+        if (size.z > size.x) turn.localRotation = Quaternion.Euler(0, 90, 0) * turn.localRotation;
+        var b = RenderBounds(turn.gameObject);
+        turn.position += parent.position - new Vector3(b.center.x, b.min.y, b.center.z);
+        return turn;
+    }
+
     static void BuildKey(Transform root)
     {
-        Visual(root, "Assets/3D Models/ExitKey/ExitKey.fbx", 0.35f);
+        Lay(root, "Assets/3D Models/ExitKey/ExitKey.fbx", 0.17f);
         var box = root.gameObject.AddComponent<BoxCollider>();
-        box.size = Vector3.one * 0.45f;
+        box.size = Vector3.one * 0.3f;
         box.isTrigger = true;
-        root.gameObject.AddComponent<KeyItem>().model = root.GetChild(0);
+        root.gameObject.AddComponent<KeyItem>();
         // Kilau kecil supaya kunci bisa ditemukan di ruangan gelap.
-        var glow = Group(root, "Kilau", Vector3.up * 0.2f).gameObject.AddComponent<Light>();
+        var glow = Group(root, "Kilau", Vector3.up * 0.12f).gameObject.AddComponent<Light>();
         glow.type = LightType.Point;
-        glow.range = 1.3f;
-        glow.intensity = 0.25f;
+        glow.range = 0.6f;
+        glow.intensity = 0.14f;
         glow.color = new Color(1f, 0.8f, 0.35f);
     }
 
+    /// <summary>Dua baterai senter yang tergeletak bersebelahan.</summary>
     static void BuildBattery(Transform root)
     {
-        var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        body.name = "Badan";
-        body.transform.SetParent(root, false);
-        body.transform.localScale = new Vector3(0.06f, 0.055f, 0.06f);
-        body.GetComponent<Renderer>().sharedMaterial = Mat("Baterai", 0x2F8F4A, 0.2f, 0.5f, 0.35f);
-        UnityEngine.Object.DestroyImmediate(body.GetComponent<Collider>());
-        var tip = Box(root, "Kutub", new Vector3(0, 0.06f, 0), new Vector3(0.022f, 0.018f, 0.022f), Metal);
-        UnityEngine.Object.DestroyImmediate(tip.GetComponent<Collider>());
-        var box = root.gameObject.AddComponent<BoxCollider>();
-        box.size = Vector3.one * 0.35f;
-        box.isTrigger = true;
+        Part("baterai", null, root, new Vector3(0, 0, -0.022f), 3);
+        Part("baterai", null, root, new Vector3(0.012f, 0, 0.024f), 172);
         root.gameObject.AddComponent<BatteryItem>().pickupClip = Clip("Baterai.wav");
     }
 
@@ -718,12 +728,56 @@ public static partial class Floor7Setup
 
     static void BuildCoin(Transform root)
     {
-        Visual(Group(root, "Putar", new Vector3(0, 0.9f, 0)), CoinModel, 0.3f);
+        Lay(root, CoinModel, 0.1f);
         ShineCoin(root);
         var ball = root.gameObject.AddComponent<SphereCollider>();
-        ball.center = new Vector3(0, 0.9f, 0);
+        ball.center = new Vector3(0, 0.5f, 0);
         ball.radius = 0.6f;
         ball.isTrigger = true;
-        root.gameObject.AddComponent<CoinItem>().model = root.GetChild(0);
+        root.gameObject.AddComponent<CoinItem>().glint = Glint(root);
+    }
+
+    /// <summary>Kilatan kecil sesekali, supaya koin yang tergeletak di lantai gelap tertangkap mata dari jauh.</summary>
+    static GameObject Glint(Transform root)
+    {
+        var group = Group(root, "Kilau").gameObject;
+        var pool = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        pool.name = "Pendar";
+        UnityEngine.Object.DestroyImmediate(pool.GetComponent<Collider>());
+        pool.transform.SetParent(group.transform, false);
+        pool.transform.localPosition = new Vector3(0, 0.012f, 0);
+        pool.transform.localRotation = Quaternion.Euler(90, 0, 0);
+        pool.transform.localScale = Vector3.one * 0.7f;
+        var glow = pool.GetComponent<MeshRenderer>();
+        glow.sharedMaterial = Glowing("Pendar Koin", "Assets/Art/UI/pendar.png", new Color(1f, 0.66f, 0.26f, 0.3f));
+        glow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var p = Group(group.transform, "Kilat", new Vector3(0, 0.05f, 0)).gameObject.AddComponent<ParticleSystem>();
+        var main = p.main;
+        main.duration = 2.2f;
+        main.loop = true;
+        main.prewarm = true;
+        main.startLifetime = 0.9f;
+        main.startSpeed = 0f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.34f, 0.5f);
+        main.startRotation = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
+        main.startColor = new Color(1f, 0.86f, 0.55f, 0.9f);
+        main.maxParticles = 3;
+        var emission = p.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 1), new ParticleSystem.Burst(0.55f, 1) });
+        var shape = p.shape;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 0.03f;
+        shape.rotation = new Vector3(90, 0, 0);
+        var size = p.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0, 0), new Keyframe(0.4f, 1), new Keyframe(1, 0)));
+        var spin = p.rotationOverLifetime;
+        spin.enabled = true;
+        spin.z = 0.8f;
+        var r = p.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = Glowing("Kilat Koin", "Assets/Art/UI/kilat.png", new Color(2.6f, 2.2f, 1.5f));
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return group;
     }
 }

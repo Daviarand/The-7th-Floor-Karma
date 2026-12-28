@@ -63,8 +63,7 @@ public static partial class Floor7Setup
             }
             if (solid)
             {
-                Hidden(Box(furniture, model, new Vector3(x, y + b.size.y / 2, z), b.size, DarkWood));
-                MakeSearchable(model, holder, go, new Vector3(x, y + b.size.y / 2, z), b.size);
+                MakeSearchable(model, holder, go, Hidden(Box(furniture, model, new Vector3(x, y + b.size.y / 2, z), b.size, DarkWood)));
             }
             return y + b.size.y;
         }

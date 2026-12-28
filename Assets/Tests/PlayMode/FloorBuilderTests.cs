@@ -29,7 +29,7 @@ public class FloorBuilderTests : FloorTestBase
             yield return null;
             Assert.AreEqual(3, Builder.KeysLeft.Count(), $"seed {s}");
             foreach (var room in Builder.Layout.Rooms.Where(r => r.Type != RoomType.Lobi))
-                Assert.GreaterOrEqual(Builder.Furniture.Count(f => f.Room == room.Type), 3, $"seed {s} {room.Type}: perabot yang bisa dibuka terlalu sedikit");
+                Assert.GreaterOrEqual(Builder.Furniture.Where(f => f.Room == room.Type).Select(f => f.body).Distinct().Count(), 3, $"seed {s} {room.Type}: perabot yang bisa dibuka terlalu sedikit");
             var lift = Object.FindObjectsByType<LiftExit>(FindObjectsSortMode.None).Single();
             PastikanTercapai(Builder.PlayerSpawn, lift.transform.position, $"seed {s} lift", false);
             PastikanTercapai(Builder.PlayerSpawn, Builder.AngelSpawn, $"seed {s} angel");
@@ -57,7 +57,7 @@ public class FloorBuilderTests : FloorTestBase
                 if (!lewat) gagal.Add($"seed {s} pintu {t.position}");
             }
             foreach (var f in Builder.Furniture)
-                if (TempatMembuka(f) == null) gagal.Add($"seed {s} {f.Room}/{f.transform.parent.name}/{f.name} {f.transform.position}");
+                if (TempatMembuka(f) == null) gagal.Add($"seed {s} {f.Room}/{f.body.parent.name}/{f.body.name}/{f.name} {f.Aim}");
         }
         Assert.IsEmpty(gagal, string.Join("\n", gagal));
     }
@@ -71,7 +71,7 @@ public class FloorBuilderTests : FloorTestBase
         Assert.AreEqual(0, Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None).Length, "kunci terlihat sebelum perabotnya dibuka");
         var koin = Object.FindObjectsByType<CoinItem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         Assert.AreEqual(20, koin.Length);
-        Assert.AreEqual(5, koin.Count(k => k.stored));
+        Assert.AreEqual(5, koin.Count(k => k.Stored));
         Assert.AreEqual(8, Object.FindObjectsByType<RoomContent>(FindObjectsSortMode.None).Length);
         Assert.IsTrue(Builder.IsReady);
     }

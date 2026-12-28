@@ -181,7 +181,7 @@ public class FotoGameplay
     /// <summary>Berdiri di depan perabot dan menatap isinya.</summary>
     static void Hadapi(Transform pemain, Searchable perabot)
     {
-        var tengah = perabot.transform.Find("Area Tatap").GetComponent<BoxCollider>().bounds.center;
+        var tengah = perabot.Aim;
         var depan = perabot.front.forward;
         var pilihan = Enumerable.Range(0, 24).SelectMany(i => new[] { 1.1f, 1.4f, 1.7f }.Select(r => Quaternion.Euler(0, i * 15f, 0) * depan * r))
             .Where(d => UnityEngine.AI.NavMesh.SamplePosition(new Vector3(tengah.x, 0, tengah.z) + d, out _, 0.12f, UnityEngine.AI.NavMesh.AllAreas))
@@ -256,27 +256,66 @@ public class FotoGameplay
         var pemain = GameObject.FindGameObjectWithTag("Player").transform;
         pemain.GetComponent<PlayerMovement>().enabled = false;
         pemain.GetComponent<Flashlight>().Toggle();
+        // Dari dekat, menunduk ke isinya seperti orang yang sedang menggeledah.
+        IEnumerator Geledah(Searchable tempat, string nama)
+        {
+            Hadapi(pemain, tempat);
+            yield return new WaitForSeconds(0.2f);
+            if (!tempat.IsOpen) tempat.Interact();
+            yield return new WaitForSeconds(tempat.seconds + 0.2f);
+            var isi = tempat.slots.OrderByDescending(s => s.point.childCount).First().point.position;
+            Lihat(pemain, Camera.main.transform.position, isi);
+            yield return null;
+            Foto(nama);
+        }
         foreach (var kunci in lantai.KeysLeft.ToArray())
         {
             var tempat = kunci.GetComponentInParent<Searchable>();
-            Hadapi(pemain, tempat);
-            yield return new WaitForSeconds(0.3f);
-            Foto($"cari-kunci-{tempat.label}-a");
-            tempat.Interact();
-            yield return new WaitForSeconds(tempat.seconds + 0.2f);
-            Foto($"cari-kunci-{tempat.label}-b");
+            yield return Geledah(tempat, $"cari-kunci-{tempat.body.name}");
         }
-        var surat = lantai.GetComponentInChildren<NoteItem>(true).GetComponentInParent<Searchable>();
-        Hadapi(pemain, surat);
-        surat.Interact();
-        yield return new WaitForSeconds(surat.seconds + 0.2f);
-        Foto("cari-catatan");
-        foreach (var jenis in lantai.Furniture.Where(f => !f.IsOpen).GroupBy(f => f.label).Select(g => g.OrderByDescending(f => f.Stored).First()).ToArray())
+        yield return Geledah(lantai.GetComponentInChildren<NoteItem>(true).GetComponentInParent<Searchable>(), "cari-catatan");
+        foreach (var koin in lantai.GetComponentsInChildren<CoinItem>(true).Where(k => k.Stored).Take(3))
         {
-            Hadapi(pemain, jenis);
-            jenis.Interact();
-            yield return new WaitForSeconds(jenis.seconds + 0.2f);
-            Foto($"cari-{jenis.label}");
+            var tempat = koin.GetComponentInParent<Searchable>();
+            yield return Geledah(tempat, $"cari-koin-{tempat.body.name}-{tempat.name}");
+        }
+        foreach (var baterai in lantai.GetComponentsInChildren<BatteryItem>(true).Take(2))
+        {
+            var tempat = baterai.GetComponentInParent<Searchable>();
+            yield return Geledah(tempat, $"cari-baterai-{tempat.body.name}-{tempat.name}");
+        }
+        foreach (var jenis in lantai.Furniture.Where(f => !f.IsOpen).GroupBy(f => f.body.name + f.label).Select(g => g.First()).ToArray())
+            yield return Geledah(jenis, $"cari-{jenis.body.name}-{jenis.label}");
+    }
+
+    /// <summary>Koin di lantai, dari ketinggian mata, dengan dan tanpa senter.</summary>
+    [UnityTest]
+    public IEnumerator Koin()
+    {
+        RunSession.NewGame(3);
+        Time.timeScale = 6f;
+        yield return SceneManager.LoadSceneAsync("MainScene");
+        yield return new WaitForSeconds(9f);
+        Time.timeScale = 1f;
+        AngelAI.Instance.StopHunt();
+        var lantai = FloorBuilder.Instance;
+        var pemain = GameObject.FindGameObjectWithTag("Player").transform;
+        pemain.GetComponent<PlayerMovement>().enabled = false;
+        Debug.Log("Floor7 isi: " + string.Join(", ", lantai.Furniture.GroupBy(f => f.Room).Select(g => $"{g.Key} {g.Select(f => f.body).Distinct().Count()} perabot/{g.Count()} bagian")));
+        var koin = lantai.GetComponentsInChildren<CoinItem>().Where(k => !k.Stored).ToArray();
+        for (int i = 0; i < 2; i++)
+        {
+            var p = koin[i * 9].transform.position;
+            var mata = new[] { Vector3.forward, Vector3.right, Vector3.back, Vector3.left }.Select(d => lantai.NearestWalkable(p + d * 3.2f) + Vector3.up * 1.58f)
+                .OrderBy(m => Physics.Linecast(m, p + Vector3.up * 0.1f, ~0, QueryTriggerInteraction.Ignore) ? 1 : 0).First();
+            Lihat(pemain, mata, p + Vector3.up * 0.5f);
+            for (int k = 0; k < 3; k++)
+            {
+                if (k == 2) pemain.GetComponent<Flashlight>().Toggle();
+                yield return new WaitForSeconds(0.45f);
+                Foto($"koin-{i}-{k}");
+            }
+            pemain.GetComponent<Flashlight>().Toggle();
         }
     }
 

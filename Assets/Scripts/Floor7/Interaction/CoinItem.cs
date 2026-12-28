@@ -5,20 +5,23 @@ namespace SeventhFloor
     /// <summary>Koin karma: di lantai diambil dengan disentuh, di dalam perabot dengan E.</summary>
     public class CoinItem : MonoBehaviour, IInteractable
     {
-        public Transform model;
-        public float spinSpeed = 90f;
+        [Tooltip("Kilau sesekali supaya koin di lantai gelap terlihat")] public GameObject glint;
 
-        [Tooltip("Berada di dalam perabot")] public bool stored;
+        bool stored, taken;
 
-        bool taken;
+        /// <summary>Berada di dalam perabot.</summary>
+        public bool Stored
+        {
+            get => stored;
+            set
+            {
+                stored = value;
+                glint.SetActive(!value);
+            }
+        }
 
         public string Prompt => "E - Ambil koin";
         public bool CanInteract => stored && !taken;
-
-        void Update()
-        {
-            if (model != null && !stored) model.Rotate(0, spinSpeed * Time.deltaTime, 0, Space.World);
-        }
 
         void OnTriggerEnter(Collider other)
         {

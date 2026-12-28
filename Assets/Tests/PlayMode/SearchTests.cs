@@ -56,7 +56,7 @@ public class SearchTests : FloorTestBase
     {
         yield return SiapkanPemain();
         Assert.AreEqual(Builder.Furniture.Count, Searchable.All.Count);
-        foreach (var jenis in Builder.Furniture.GroupBy(f => f.label).Select(g => g.First()))
+        foreach (var jenis in Builder.Furniture.GroupBy(f => f.body.name + f.name).Select(g => g.First()))
         {
             var awal = jenis.parts.Select(p => (p.hinge.localPosition, p.hinge.localRotation)).ToArray();
             jenis.seconds = 0.05f;
@@ -87,26 +87,83 @@ public class SearchTests : FloorTestBase
         Assert.IsFalse(perabot.IsOpen);
     }
 
+    /// <summary>Satu laci dibuka sendiri; laci lain di perabot yang sama tetap tertutup.</summary>
     [UnityTest]
-    public IEnumerator SemuaIsiBerukuranWajarDanDekatPerabotnya()
+    public IEnumerator LaciDibukaSatuPerSatu()
+    {
+        yield return SiapkanPemain();
+        var bufet = Builder.Furniture.Where(f => f.Room != null).GroupBy(f => f.body).First(g => g.Count(f => f.label == "laci") >= 3).ToList();
+        foreach (var laci in bufet)
+        {
+            var tertutup = bufet.Select(f => f.parts[0].hinge.localPosition).ToArray();
+            yield return Hadapi(laci);
+            Assert.IsTrue(interactor.TryInteract());
+            yield return new WaitForSeconds(laci.seconds + 0.1f);
+            for (int i = 0; i < bufet.Count; i++)
+            {
+                bool ini = bufet[i] == laci;
+                Assert.AreEqual(ini, bufet[i].IsOpen, bufet[i].name);
+                Assert.AreEqual(ini, Vector3.Distance(tertutup[i], bufet[i].parts[0].hinge.localPosition) > 0.1f, bufet[i].name);
+            }
+            // Ditutup lagi supaya tidak menghalangi laci di bawahnya.
+            if (laci.IsOpen) laci.Toggle();
+            yield return new WaitForSeconds(laci.seconds + 0.1f);
+        }
+    }
+
+    static Bounds Ukuran(Component benda) =>
+        benda.GetComponentsInChildren<MeshRenderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
+
+    /// <summary>Kunci, koin, baterai, dan catatan harus rebah di alasnya: tidak melayang, tidak tenggelam, dan tidak kebesaran.</summary>
+    [UnityTest]
+    public IEnumerator SemuaIsiTergeletakDiAlasnya()
     {
         yield return null;
-        for (int s = 0; s < 6; s++)
+        var gagal = new System.Collections.Generic.List<string>();
+        var jenis = new System.Collections.Generic.HashSet<string>();
+        for (int s = 0; s < 8; s++)
         {
             Builder.Build(s, s);
             yield return null;
             foreach (var perabot in Builder.Furniture.Where(f => f.Stored > 0))
             {
                 perabot.Toggle();
-                foreach (var kunci in perabot.GetComponentsInChildren<KeyItem>())
+                // Alas yang sebenarnya, dari bentuk modelnya; tutup dan daun pintu bukan alas.
+                var daun = Builder.Furniture.Where(f => f.body == perabot.body).SelectMany(f => f.parts).Where(p => p.turn != Vector3.zero).Select(p => p.hinge).ToList();
+                var alas = perabot.body.GetComponentsInChildren<MeshFilter>()
+                    .Where(m => (m.GetComponentInParent<IInteractable>() is Searchable || m.GetComponentInParent<IInteractable>() == null) && !daun.Any(d => m.transform.IsChildOf(d)))
+                    .Select(m => { var c = m.gameObject.AddComponent<MeshCollider>(); c.sharedMesh = m.sharedMesh; return c; }).ToList();
+                Physics.SyncTransforms();
+                foreach (var benda in perabot.GetComponentsInChildren<MonoBehaviour>().Where(b => b is IInteractable && !(b is Searchable)))
                 {
-                    var r = kunci.GetComponentsInChildren<Renderer>().Select(x => x.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
-                    Assert.That(Mathf.Max(r.size.x, r.size.y, r.size.z), Is.InRange(0.08f, 0.3f), $"seed {s} {perabot.label}");
-                    var area = perabot.transform.Find("Area Tatap").GetComponent<BoxCollider>().bounds;
-                    area.Expand(0.25f);
-                    Assert.IsTrue(area.Contains(r.center), $"seed {s} {perabot.label}: kunci di luar perabot");
+                    var r = Ukuran(benda);
+                    string nama = $"seed {s} {perabot.body.name}/{perabot.name}/{benda.GetType().Name}";
+                    jenis.Add(benda.GetType().Name);
+                    float besar = Mathf.Max(r.size.x, r.size.y, r.size.z);
+                    if (besar < 0.05f || besar > 0.26f) gagal.Add($"{nama}: ukuran {besar:F2} m");
+                    var kena = alas.Select(c => c.Raycast(new Ray(new Vector3(r.center.x, r.max.y + 0.05f, r.center.z), Vector3.down), out var h, 2f) ? h.distance : 9f).Min();
+                    float celah = r.min.y - (r.max.y + 0.05f - kena);
+                    if (Mathf.Abs(celah) > 0.012f) gagal.Add($"{nama}: {celah * 100f:F1} cm dari alasnya");
                 }
+                foreach (var c in alas) Object.Destroy(c);
             }
+        }
+        Assert.AreEqual(4, jenis.Count, string.Join(", ", jenis));
+        Assert.IsEmpty(gagal, string.Join("\n", gagal));
+    }
+
+    [UnityTest]
+    public IEnumerator KoinDiLantaiTidakMelayang()
+    {
+        Builder.Build(2, 2);
+        yield return null;
+        var koin = Builder.GetComponentsInChildren<CoinItem>();
+        Assert.AreEqual(15, koin.Length);
+        foreach (var k in koin)
+        {
+            var r = Ukuran(k);
+            Assert.That(r.min.y, Is.InRange(-0.002f, 0.025f), $"{k.transform.position}");
+            Assert.Less(r.size.y, 0.03f, "koin tidak rebah");
         }
     }
 }

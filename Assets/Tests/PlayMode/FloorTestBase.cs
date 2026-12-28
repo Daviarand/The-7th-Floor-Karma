@@ -49,7 +49,7 @@ public abstract class FloorTestBase
         Mathf.RoundToInt(p.x / FloorLayout.CellSize + (FloorLayout.Size - 1) * 0.5f),
         Mathf.RoundToInt(p.z / FloorLayout.CellSize + (FloorLayout.Size - 1) * 0.5f));
 
-    protected static Vector3 Tengah(Searchable perabot) => perabot.transform.Find("Area Tatap").GetComponent<BoxCollider>().bounds.center;
+    protected static Vector3 Tengah(Searchable perabot) => perabot.Aim;
 
     /// <summary>Letak mata yang terjangkau dan tatapannya mengenai perabot ini lebih dulu; null bila tidak ada.</summary>
     protected Vector3? TempatMembuka(Searchable perabot)

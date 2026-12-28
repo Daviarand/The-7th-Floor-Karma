@@ -58,11 +58,18 @@ public static partial class Floor7Setup
             var b = LocalBounds(go, holder);
             float max = Mathf.Max(top, h);
             float fit = Mathf.Min(w / b.size.x, max / b.size.y, d / b.size.z);
+            if (solid && Openings.ContainsKey(model))
+            {
+                // Skala seragam supaya isinya tidak ikut gepeng; punggung perabotnya tetap merapat ke belakang.
+                holder.localScale = Vector3.one * fit;
+                var back = Quaternion.Euler(0, yaw, 0) * Vector3.back;
+                holder.localPosition += new Vector3(back.x * (w - b.size.x * fit), 0, back.z * (d - b.size.z * fit)) / 2;
+            }
             // Sedikit peregangan per sumbu boleh, supaya model mengisi collidernya.
-            holder.localScale = new Vector3(
+            else holder.localScale = new Vector3(
                 Mathf.Min(w / b.size.x, fit * 1.2f), Mathf.Min(max / b.size.y, fit * 1.2f), Mathf.Min(d / b.size.z, fit * 1.2f));
             body.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
-            if (solid) MakeSearchable(model, holder, go, new Vector3(x, y + h / 2, z), new Vector3(w, h, d));
+            if (solid) MakeSearchable(model, holder, go, box);
         }
 
         /// <summary>Hiasan kecil tanpa collider.</summary>
@@ -92,6 +99,18 @@ public static partial class Floor7Setup
         {
             var go = Box(root, name, new Vector3(x, 0.01f, z), new Vector3(w, 0.02f, d), m);
             UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+            rugs.Add((new Rect(x - w / 2, z - d / 2, w, d), 0.02f));
+        }
+
+        readonly List<(Rect area, float top)> rugs = new List<(Rect, float)>();
+
+        /// <summary>Tempat koin, dinaikkan ke atas karpet bila ada.</summary>
+        public Transform[] CoinSpots()
+        {
+            foreach (var t in Coins)
+                foreach (var (area, top) in rugs)
+                    if (area.Contains(new Vector2(t.localPosition.x, t.localPosition.z))) t.localPosition = new Vector3(t.localPosition.x, top, t.localPosition.z);
+            return Coins.ToArray();
         }
 
         /// <param name="facing">Arah depan pintu dalam derajat: 0 ke +Z, 180 ke -Z.</param>
@@ -137,7 +156,7 @@ public static partial class Floor7Setup
             c.floorMaterial = floor;
             c.lockerSpots = sketch.Lockers.ToArray();
             c.lockerPrefab = locker;
-            c.coinSpots = sketch.Coins.ToArray();
+            c.coinSpots = sketch.CoinSpots();
             c.wallSets = SetsFor(type);
         }).GetComponent<RoomContent>();
 

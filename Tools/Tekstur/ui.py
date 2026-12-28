@@ -71,6 +71,8 @@ X, Y = np.meshgrid(np.linspace(-1, 1, 512), np.linspace(-1, 1, 512)); R = np.hyp
 alpha('cincin', np.exp(-((R - .9) / .035) ** 2) + .22 * np.exp(-((R - .9) / .12) ** 2) * (R < .92))
 alpha('putih', np.ones((8, 8)))
 alpha('titik', halus((1 - R) * 3))
+alpha('kilat', cv2.resize(np.clip(.9 * np.exp(-np.abs(X) * 60 - np.abs(Y) * 5) * (1 - np.abs(Y)) + .9 * np.exp(-np.abs(Y) * 60 - np.abs(X) * 5) * (1 - np.abs(X)) + .55 * np.exp(-(R / .10) ** 2), 0, 1), (128, 128), interpolation=cv2.INTER_AREA))  # kilatan koin
+alpha('pendar', cv2.resize(np.exp(-(R * 2.1) ** 2) * np.clip(1 - R, 0, 1), (128, 128), interpolation=cv2.INTER_AREA))  # pendar lembut di sekitar koin
 b = np.hypot(np.maximum(np.abs(X) - .62, 0), np.maximum(np.abs(Y) - .62, 0)); alpha('kotak_tombol', cv2.resize(halus((.045 - np.abs(b - .28)) / .02), (128, 128), interpolation=cv2.INTER_AREA))
 
 # Gambar krayon: garis bergetar di atas kertas kusam.

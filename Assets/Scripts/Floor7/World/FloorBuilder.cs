@@ -411,38 +411,39 @@ namespace SeventhFloor
             var rng = new Random(keySeed);
             KeyRooms = KeyPlanner.Pick(Layout, keySeed);
             furniture.AddRange(content.GetComponentsInChildren<Searchable>());
+            // Isinya dibagi per perabot, baru dipilih lacinya. Bufet berlaci banyak tidak lebih sering berisi daripada peti.
+            var bodies = furniture.GroupBy(f => f.body).Select(g => g.ToList()).ToList();
             // Nama tetap untuk denah yang sama, supaya tempat kunci sebelumnya bisa dihindari.
             var names = new List<string>();
-            foreach (var f in furniture)
+            foreach (var parts in bodies)
             {
-                f.Room = Layout.RoomAt(FloorLayout.CellAt(transform.InverseTransformPoint(f.transform.position)))?.Type;
-                names.Add($"{f.Room}:{furniture.Take(names.Count).Count(o => o.Room == f.Room)}");
+                var room = Layout.RoomAt(FloorLayout.CellAt(transform.InverseTransformPoint(parts[0].body.position)))?.Type;
+                foreach (var f in parts) f.Room = room;
+                names.Add($"{room}:{bodies.Take(names.Count).Count(o => o[0].Room == room)}");
             }
             var avoid = used == null ? null : new HashSet<int>(Enumerable.Range(0, names.Count).Where(i => used.Contains(names[i])));
-            var plan = LootPlanner.Plan(furniture.Select(f => f.Room).ToList(), KeyRooms, NoteLibrary.Pick(noteCount, RunSession.NotesFound, rng), RunSession.LoopRules.Batteries, coinsInFurniture, avoid, rng);
+            var plan = LootPlanner.Plan(bodies.Select(b => b[0].Room).ToList(), KeyRooms, NoteLibrary.Pick(noteCount, RunSession.NotesFound, rng), RunSession.LoopRules.Batteries, coinsInFurniture, avoid, rng);
             used?.Clear();
             for (int i = 0; i < plan.Length; i++)
             {
-                var slots = furniture[i].slots.ToList();
-                FloorLayoutGenerator.Shuffle(slots, rng);
-                for (int n = 0; n < plan[i].Count; n++) Store(furniture[i], slots[n % slots.Count], plan[i][n], rng);
+                var parts = bodies[i];
+                FloorLayoutGenerator.Shuffle(parts, rng);
+                for (int n = 0; n < plan[i].Count; n++) Store(parts[n % parts.Count], plan[i][n], rng);
                 if (plan[i].Contains(Loot.Key)) used?.Add(names[i]);
             }
         }
 
-        void Store(Searchable place, Transform slot, Loot kind, Random rng)
+        void Store(Searchable place, Loot kind, Random rng)
         {
             var prefab = kind == Loot.Key ? keyPrefab : kind == Loot.Battery ? batteryPrefab : kind == Loot.Note ? notePrefab : coinPrefab;
-            var body = Instantiate(prefab, content);
-            if (body.TryGetComponent<KeyItem>(out var key))
+            var item = Instantiate(prefab, content);
+            if (item.TryGetComponent<KeyItem>(out var key))
             {
-                key.Settle();
                 key.Room = place.Room.Value;
                 keys.Add(key);
             }
-            if (body.TryGetComponent<CoinItem>(out var coin)) coin.stored = true;
-            if (body.TryGetComponent<NoteItem>(out var note)) note.Room = place.Room.Value;
-            place.Put(body, slot);
+            if (item.TryGetComponent<NoteItem>(out var note)) note.Room = place.Room.Value;
+            place.Put(item, rng);
         }
 
         void PlaceCoins(Dictionary<RoomType, RoomContent> rooms, Random rng)

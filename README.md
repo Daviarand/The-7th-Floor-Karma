@@ -5,7 +5,7 @@ Game survival horror sudut pandang orang pertama yang dibuat dengan Unity. Seora
 ## Cara bermain
 
 1. Pilih kesulitan, lalu kamu mulai di lobi. Lift terkunci dengan tiga lubang kunci.
-2. Cari 3 kunci. Letaknya selalu di dalam perabot yang bisa dibuka (laci, lemari, peti, kulkas), di tiga ruangan berbeda, dan berganti setiap permainan.
+2. Cari 3 kunci. Letaknya selalu di dalam perabot yang bisa dibuka (laci, lemari, peti, kulkas), di tiga ruangan berbeda, dan berganti setiap permainan. Tiap laci dan tiap pintu dibuka sendiri-sendiri; laci terdengar lebih pelan daripada pintu lemari atau tutup peti.
 3. Angel membeku selama kamu menatapnya, dan bergerak saat kamu berpaling. Jangan terlalu lama: lampu bisa padam sekejap.
 4. Tepi layar memerah dari arah ia mendekat tanpa terlihat. Segera menoleh.
 5. Ia melihat ke depan dan mendengar. Lari dan pintu memancingnya. Berjalan pelan jauh lebih sunyi. Koin yang mengenainya membuat langkahnya melambat 6 detik.

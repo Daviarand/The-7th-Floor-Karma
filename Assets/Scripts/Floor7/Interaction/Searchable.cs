@@ -1,12 +1,13 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace SeventhFloor
 {
     /// <summary>
-    /// Perabot yang bisa dibuka: semua pintu, laci, dan tutupnya bergerak bersama. Isinya baru terlihat
+    /// Satu bagian perabot yang dibuka sendiri: satu laci, sepasang pintu, atau satu tutup. Isinya baru terlihat
     /// dan bisa diambil setelah terbuka. Yang sudah dibuka tetap terbuka sampai pemain menutupnya.
     /// </summary>
     public class Searchable : MonoBehaviour, IInteractable
@@ -19,6 +20,13 @@ namespace SeventhFloor
             [Tooltip("Putaran saat terbuka penuh")] public Vector3 turn;
         }
 
+        [Serializable]
+        public struct Slot
+        {
+            [Tooltip("Tepat di permukaan alasnya")] public Transform point;
+            [Tooltip("Separuh lebar dan kedalaman bidang yang datar, dalam meter")] public Vector2 space;
+        }
+
         public static readonly List<Searchable> All = new List<Searchable>();
 
         /// <summary>Isi baru bisa diambil setelah terbuka sejauh ini.</summary>
@@ -26,15 +34,19 @@ namespace SeventhFloor
 
         public string label = "lemari";
         public Part[] parts;
-        [Tooltip("Tempat isinya diletakkan")] public Transform[] slots;
+        [Tooltip("Tempat isinya diletakkan")] public Slot[] slots;
+        [Tooltip("Perabot tempat bagian ini berada; laci-laci satu bufet punya badan yang sama")] public Transform body;
+        [Tooltip("Daerah yang ditatap pemain")] public BoxCollider gaze;
+        [Tooltip("Barang remeh di dalamnya, hanya digambar selama terbuka")] public GameObject[] clutter = { };
         public float seconds = 0.9f;
+        [Tooltip("Jarak terdengarnya oleh Angel")] public float noise = Noise.Search;
         public AudioSource audioSource;
         public AudioClip openClip, closeClip;
         [Tooltip("Sumbu Z-nya menunjuk ke arah bukaan")] public Transform front;
         [Tooltip("Pintu dan laci hanya bisa dibuka dari depan, tutup peti dari mana saja")] public bool frontOnly;
         [Tooltip("Boleh kosong; menyala selama terbuka, misalnya di kulkas")] public Light inner;
 
-        readonly List<(GameObject body, IInteractable item)> loot = new List<(GameObject, IInteractable)>();
+        readonly List<(GameObject thing, IInteractable item)> loot = new List<(GameObject, IInteractable)>();
         Vector3[] shutPositions;
         Quaternion[] shutRotations;
         float opened, innerPower;
@@ -51,6 +63,9 @@ namespace SeventhFloor
         public int Stored => loot.Count;
 
         public bool CanInteract => true;
+
+        /// <summary>Titik yang ditatap untuk membukanya: muka laci atau pintunya, atau tengah petinya.</summary>
+        public Vector3 Aim => gaze.transform.TransformPoint(gaze.center + (frontOnly ? Vector3.forward * (gaze.size.z * 0.5f - 0.01f) : Vector3.zero));
 
         /// <summary>Dari belakang, pintu dan lacinya tidak terlihat.</summary>
         public bool CanOpenFrom(Vector3 eye) => !frontOnly || Vector3.Dot(eye - front.position, front.forward) > 0f;
@@ -81,27 +96,47 @@ namespace SeventhFloor
 
         void Awake() => Prepare();
 
-        /// <summary>Menyimpan benda di dalam. Benda itu tidak terlihat sampai perabotnya dibuka.</summary>
-        public void Put(GameObject body, Transform slot)
+        /// <summary>
+        /// Meletakkan benda di alasnya, dengan letak dan arah acak. Benda itu tidak terlihat sampai tempatnya dibuka.
+        /// Titik asal benda harus di sisi bawahnya, dengan sisi panjang di sumbu X.
+        /// </summary>
+        public void Put(GameObject item, System.Random rng)
         {
-            foreach (var c in body.GetComponentsInChildren<Collider>()) c.enabled = false;
-            body.transform.SetPositionAndRotation(slot.position, slot.rotation);
+            // Rak yang masih kosong didahulukan, supaya isinya tidak bertumpuk.
+            int least = slots.Min(s => Resting(s));
+            var free = slots.Where(s => Resting(s) == least).ToArray();
+            var slot = free[rng.Next(free.Length)];
+            if (item.TryGetComponent<CoinItem>(out var coin)) coin.Stored = true;
+            foreach (var c in item.GetComponentsInChildren<Collider>()) c.enabled = false;
+            item.transform.rotation = Quaternion.identity;
+            var size = item.GetComponentInChildren<MeshRenderer>().bounds;
+            foreach (var r in item.GetComponentsInChildren<MeshRenderer>()) size.Encapsulate(r.bounds);
+            float reach = new Vector2(size.extents.x, size.extents.z).magnitude;
+            float Spread() => (float)rng.NextDouble() * 2f - 1f;
+            // Di tempat sempit, benda panjang diletakkan melintang supaya tidak menembus dinding laci.
+            bool roomy = reach <= Mathf.Min(slot.space.x, slot.space.y);
+            float yaw = roomy ? Spread() * 180f : Spread() * 12f;
+            float side = Mathf.Max(0f, slot.space.x - (roomy ? reach : size.extents.x)), depth = Mathf.Max(0f, slot.space.y - (roomy ? reach : size.extents.z));
+            var at = slot.point;
+            item.transform.SetPositionAndRotation(at.position + at.right * (Spread() * side) + at.forward * (Spread() * depth), at.rotation * Quaternion.Euler(0, yaw, 0));
             // Mengikuti laci yang ditarik, tanpa ikut mengecil bersama perabotnya.
-            body.transform.SetParent(slot, true);
-            loot.Add((body, body.GetComponent<IInteractable>()));
-            body.SetActive(false);
+            item.transform.SetParent(at, true);
+            loot.Add((item, item.GetComponent<IInteractable>()));
+            item.SetActive(false);
         }
+
+        static int Resting(Slot s) => s.point.childCount;
 
         IInteractable Next()
         {
-            foreach (var (body, item) in loot)
-                if (body != null && item.CanInteract && !(item is BatteryItem && BatteryItem.Full)) return item;
+            foreach (var (thing, item) in loot)
+                if (thing != null && item.CanInteract && !(item is BatteryItem && BatteryItem.Full)) return item;
             return null;
         }
 
         bool LeftBattery()
         {
-            foreach (var (body, item) in loot) if (body != null && item is BatteryItem && item.CanInteract) return true;
+            foreach (var (thing, item) in loot) if (thing != null && item is BatteryItem && item.CanInteract) return true;
             return false;
         }
 
@@ -125,11 +160,16 @@ namespace SeventhFloor
             Checked = true;
             if (IsOpen)
             {
-                Noise.Emit(transform.position, Noise.Search);
-                foreach (var (body, _) in loot) if (body != null) body.SetActive(true);
+                Noise.Emit(Aim, noise);
+                ShowContents(true);
             }
             var clip = IsOpen ? openClip : closeClip;
-            if (audioSource != null && clip != null) audioSource.PlayOneShot(clip);
+            if (audioSource != null && clip != null)
+            {
+                // Laci yang dibuka berurutan tidak terdengar persis sama.
+                audioSource.pitch = UnityEngine.Random.Range(0.92f, 1.08f);
+                audioSource.PlayOneShot(clip);
+            }
             motion = StartCoroutine(Move(IsOpen ? 1f : 0f));
         }
 
@@ -141,8 +181,14 @@ namespace SeventhFloor
                 Pose(opened);
                 yield return null;
             }
-            if (target <= 0f) foreach (var (body, _) in loot) if (body != null) body.SetActive(false);
+            if (target <= 0f) ShowContents(false);
             motion = null;
+        }
+
+        void ShowContents(bool on)
+        {
+            foreach (var (item, _) in loot) if (item != null) item.SetActive(on);
+            foreach (var c in clutter) c.SetActive(on);
         }
 
         void Pose(float amount)
