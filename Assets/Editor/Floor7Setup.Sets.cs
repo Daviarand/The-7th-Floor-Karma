@@ -22,10 +22,10 @@ public static partial class Floor7Setup
         public float Real(string model, float x, float y, float z, float yaw = 0f, float scale = 1f, bool solid = true) =>
             Real(model, x, y, z, Quaternion.Euler(0, yaw, 0), scale, solid);
 
-        public float Real(string model, float x, float y, float z, Quaternion turn, float scale = 1f, bool solid = true)
+        public float Real(string model, float x, float y, float z, Quaternion turn, float scale = 1f, bool solid = true, string note = "")
         {
             var name = model.Split('#');
-            var holder = Group(root, model, new Vector3(x, y, 0));
+            var holder = Group(root, model + note, new Vector3(x, y, 0));
             GameObject go;
             if (AssetDatabase.LoadAssetAtPath<GameObject>($"{Floor7Art.Root}/Custom/{name[0]}.fbx") != null) go = Whole(name[0], holder);
             else
@@ -46,6 +46,13 @@ public static partial class Floor7Setup
             go.transform.localRotation = turn;
             go.transform.localScale *= scale;
             var b = LocalBounds(go, holder);
+            // Kotak benda miring harus dihitung dari titik-titiknya, kalau tidak benda itu mengambang di atas alasnya.
+            if ((turn * Vector3.up).y < 0.999f)
+            {
+                var points = go.GetComponentsInChildren<MeshFilter>().SelectMany(f => f.sharedMesh.vertices.Select(p => holder.InverseTransformPoint(f.transform.TransformPoint(p)))).ToArray();
+                b = new Bounds(points[0], Vector3.zero);
+                foreach (var p in points) b.Encapsulate(p);
+            }
             float touching = b.size.z / 2 + 0.03f;
             if (float.IsNaN(z) || againstWall && z < touching) z = touching;
             // Kertas yang persis setinggi alasnya akan berkedip bergantian dengan alas itu.
@@ -62,19 +69,44 @@ public static partial class Floor7Setup
                 lod.SetLODs(new[] { new LOD(size < 0.25f ? 0.035f : 0.028f, renderers) });
                 lod.RecalculateBounds();
             }
-            if (solid)
-            {
-                MakeSearchable(model, holder, go, Hidden(Box(furniture, model, new Vector3(x, y + b.size.y / 2, z), b.size, DarkWood)));
-            }
+            var box = solid ? Hidden(Box(furniture, model, new Vector3(x, y + b.size.y / 2, z), b.size, DarkWood)) : null;
+            Remember(holder, box);
+            if (solid) MakeSearchable(model, holder, go, box);
             return y + b.size.y;
         }
 
         /// <summary>Hiasan tanpa collider dengan ukuran asli.</summary>
         public float Small(string model, float x, float y, float z, float yaw = 0f, float scale = 1f) => Real(model, x, y, z, yaw, scale, false);
 
+        /// <summary>Wajan yang digantung pada paku di dinding, gagangnya di atas.</summary>
+        public void Pan(float x, float y)
+        {
+            float top = y;
+            Hang(() => top = Real("brass_pan_01", x, y, Wall, Quaternion.Euler(90, 0, 0), 1f, false));
+            var nail = Box(root, "Paku", new Vector3(x, top - 0.012f, 0.02f), new Vector3(0.007f, 0.007f, 0.04f), Mat("Gelap", 0x0E0C0B));
+            UnityEngine.Object.DestroyImmediate(nail.GetComponent<Collider>());
+        }
+
+        /// <summary>Benda panjang yang tergeletak, dimiringkan sedikit supaya kedua ujungnya menyentuh alas.</summary>
+        public void Lie(string model, float x, float y, float z, float yaw = 0f, float scale = 1f)
+        {
+            var prefab = Floor7Art.Model(model);
+            if (prefab == null) return;
+            var points = prefab.GetComponentsInChildren<MeshFilter>().SelectMany(f => f.sharedMesh.vertices.Select(f.transform.TransformPoint)).ToArray();
+            float best = 90f, least = float.MaxValue;
+            for (float a = 80f; a <= 100f; a += 0.25f)
+            {
+                var turned = points.Select(p => Quaternion.Euler(a, 0, 0) * p).ToArray();
+                float min = turned.Min(p => p.z), max = turned.Max(p => p.z), third = (max - min) / 3f;
+                float gap = Mathf.Abs(turned.Where(p => p.z < min + third).Min(p => p.y) - turned.Where(p => p.z > max - third).Min(p => p.y));
+                if (gap < least) (best, least) = (a, gap);
+            }
+            Real(model, x, y, z, Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(best, 0, 0), scale, false);
+        }
+
         /// <summary>Benda panjang yang bersandar ke dinding.</summary>
         public void Lean(string model, float x, float z, float tilt = -12f, float yaw = 0f, float scale = 1f) =>
-            Real(model, x, 0, z, Quaternion.Euler(tilt, yaw, 0), scale, false);
+            Real(model, x, 0, z, Quaternion.Euler(tilt, yaw, 0), scale, false, " (sandar)");
 
         /// <summary>Lembaran di dinding (berdiri) atau di lantai (rebah).</summary>
         public void Sheet(Material m, float x, float y, float z, float w, float h, float roll = 0f, bool floor = false)
@@ -169,6 +201,15 @@ public static partial class Floor7Setup
             if (most > limit) holder.localScale = Vector3.one * (limit / most);
         }
 
+        /// <summary>Tinggi semua papan pada rak yang terakhir diletakkan, dari bawah.</summary>
+        public List<float> Levels()
+        {
+            var shelf = placed[placed.Count - 1].thing;
+            var levels = Boards(shelf).Select(y => shelf.localPosition.y + y * shelf.localScale.y).ToList();
+            Debug.Log($"Floor7: tinggi papan {root.name}/{shelf.name}: {string.Join(" ", levels.Select(y => y.ToString("F2")))}");
+            return levels;
+        }
+
         /// <summary>Ketinggian papan datar yang luas pada model rak.</summary>
         static List<float> Boards(Transform holder)
         {
@@ -205,7 +246,9 @@ public static partial class Floor7Setup
 
     static WallSet Set(string name, Action<RoomSketch> build) => SavePart("Set " + name, root =>
     {
-        build(new RoomSketch(root, true));
+        var sketch = new RoomSketch(root, true);
+        build(sketch);
+        sketch.Settle();
         var b = RenderBounds(root.gameObject);
         var set = root.gameObject.AddComponent<WallSet>();
         set.width = 2f * Mathf.Max(Mathf.Abs(b.min.x), Mathf.Abs(b.max.x));
@@ -218,7 +261,7 @@ public static partial class Floor7Setup
     static readonly string[] StorageGoods = { "cardboard_box_01", "cardboard_box_01", "can_rusted", "oil_tin", "metal_toolbox", "russian_food_cans_01", "cleaner_tin_01", "medical_box" };
     static readonly string[] ToolGoods = { "metal_toolbox", "Drill_01", "oil_tin", "lubricant_spray", "can_rusted", "cardboard_box_01" };
     static readonly string[] HomeGoods = { "ceramic_vase_01", "carved_wooden_elephant", "jug_01", "standing_picture_frame_01", "concrete_cat_statue", "alarm_clock_01", "cassette_player", "wooden_candlestick" };
-    static readonly string[] ToyGoods = { "carved_wooden_elephant", "rubber_duck_toy", "football#inflated", "cassette_player", "alarm_clock_01", "baseball_bat" };
+    static readonly string[] ToyGoods = { "carved_wooden_elephant", "rubber_duck_toy", "football#inflated", "cassette_player", "alarm_clock_01", "football#deflated" };
 
     static WallSet[] SetsFor(RoomType type)
     {
@@ -243,7 +286,7 @@ public static partial class Floor7Setup
                 }),
                 Set("Lobi Telepon", r =>
                 {
-                    r.Small("vintage_telephone_wall_clock", 0, 1.3f, Wall);
+                    r.Hang(() => r.Small("vintage_telephone_wall_clock", 0, 1.3f, Wall));
                     r.Real("wooden_stool_01", 0.55f, 0, 0.35f); r.Real("metal_trash_can#rust", -0.6f, 0, 0.36f, 0, 0.8f);
                 }),
                 Set("Lobi Rak Pajangan", r =>
@@ -299,7 +342,7 @@ public static partial class Floor7Setup
                 Set("Anak Rak Dinding", r =>
                 {
                     r.Real("painted_wooden_shelves", -0.3f, 0, Wall, 0, 1.05f); r.Small("rubber_duck_toy", -0.3f, 0.84f, 0.2f, 0, 0.5f);
-                    r.Real("cardboard_box_01", 0.42f, 0, 0.32f, 80, 1.05f); r.Small("baseball_bat", 0.42f, 0.36f, 0.3f, 0, 0.3f); r.Drawing(1, 0.4f, 1.1f, 0.02f, 2, false, 1.3f);
+                    r.Real("cardboard_box_01", 0.42f, 0, 0.32f, 80, 1.05f); r.Lean("baseball_bat", 0.84f, 0.13f, -9); r.Drawing(1, 0.4f, 1.1f, 0.02f, 2, false, 1.3f);
                 }),
             };
             case RoomType.KamarOrangTua: return new[]
@@ -322,7 +365,7 @@ public static partial class Floor7Setup
                 }),
                 Set("Ortu Meja Rias", r =>
                 {
-                    float t = r.Real("ClassicConsole_01", 0, 0, Wall); r.Small("ornate_mirror_01", 0, t + 0.02f, Wall, 0, 1.05f);
+                    float t = r.Real("ClassicConsole_01", 0, 0, Wall); r.Hang(() => r.Small("ornate_mirror_01", 0, t + 0.02f, Wall, 0, 1.05f));
                     r.Small("jug_01", -0.55f, t, 0.3f, 40); r.Small("ceramic_vase_03", 0.6f, t, 0.25f); r.Small("brass_candleholders#02", 0.36f, t, 0.32f, 0, 0.7f);
                 }),
                 Set("Ortu Koper", r =>
@@ -340,13 +383,13 @@ public static partial class Floor7Setup
                 {
                     float t = r.Real("painted_wooden_cabinet", -0.3f, 0, Wall, 0, 0.88f);
                     r.Small("vintage_electric_kettle", -0.6f, t, 0.3f, 30); r.Small("wooden_cutting_board", 0, t, 0.32f, 8, 0.85f);
-                    r.Small("fish_knife", 0.02f, t + 0.035f, 0.32f, 70); r.Small("wooden_bowl_02", -0.28f, t, 0.36f, 0, 1.4f);
+                    r.Lie("fish_knife", 0.02f, t + 0.035f, 0.32f, 70); r.Small("wooden_bowl_02", -0.28f, t, 0.36f, 0, 1.4f);
                     r.Real("plastic_bottle_gallon", 0.5f, 0, 0.3f, 15, 1.25f); r.Real("trashbag", 0.72f, 0, 0.36f, 50, 0.62f);
                 }),
                 Set("Dapur Tabung Gas", r =>
                 {
                     r.Real("small_lpg_tank", -0.5f, 0, 0.32f, 10); r.Real("small_lpg_tank", 0, 0, 0.3f, 130); r.Real("plastic_bottle_gallon", 0.42f, 0, 0.26f, 70, 1.4f);
-                    r.Real("plastic_bottle_gallon", 0.68f, 0, 0.3f, 10, 1.4f); r.Small("brass_pan_01", -0.35f, 1.35f, Wall, 0, 1f);
+                    r.Real("plastic_bottle_gallon", 0.68f, 0, 0.3f, 10, 1.4f); r.Pan(-0.35f, 1.2f);
                 }),
                 Set("Dapur Lemari Tinggi", r => { r.Real("painted_wooden_cabinet_02", -0.3f, 0, Wall, 0, 0.8f); r.Real("plastic_monobloc_chair_01", 0.52f, 0, 0.36f, -14); }),
                 Set("Dapur Sampah", r =>
@@ -370,7 +413,8 @@ public static partial class Floor7Setup
                 Set("Keluarga Rak Buku", r =>
                 {
                     r.Real("wooden_bookshelf_worn", -0.2f, 0, Wall);
-                    foreach (var (bx, by) in new[] { (0.1f, 0.42f), (-0.5f, 0.79f), (0.05f, 1.16f), (-0.45f, 1.53f), (0.08f, 1.53f) }) r.Books(bx, by, 0.3f);
+                    var papan = r.Levels();
+                    foreach (var (bx, i) in new[] { (0.1f, 1), (-0.5f, 2), (0.05f, 3), (-0.5f, 4), (0.11f, 4) }) r.Books(bx, papan[i], 0.3f);
                     r.Real("potted_plant_04", 0.75f, 0, 0.3f, 0, 2.2f);
                 }),
                 Set("Keluarga Radio", r =>
@@ -402,7 +446,7 @@ public static partial class Floor7Setup
                 }),
                 Set("Keluarga Bangku Bantal", r =>
                 {
-                    r.Real("painted_wooden_bench", 0.1f, 0, Wall, 0, 1.1f); r.Small("throw_pillows_01#pillow01", -0.2f, 0.5f, 0.28f, 0, 0.55f); r.Real("wicker_basket_02", -0.78f, 0, 0.3f, 90, 1.2f);
+                    r.Real("painted_wooden_bench", 0.1f, 0, Wall, 0, 1.1f); r.Small("throw_pillows_01#pillow01", -0.2f, 0.72f, 0.28f, 0, 0.55f); r.Real("wicker_basket_02", -0.78f, 0, 0.3f, 90, 1.2f);
                 }),
                 Set("Keluarga TV Tua", r =>
                 {
@@ -475,15 +519,15 @@ public static partial class Floor7Setup
             {
                 Set("Listrik Panel Dinding", r =>
                 {
-                    r.Small("power_box_01", -0.55f, 1.15f, Wall, 0, 1.15f); r.Small("power_box_01", 0, 1.1f, Wall, 0, 1.4f); r.Small("power_box_01", 0.58f, 1.15f, Wall, 0, 1.15f);
-                    foreach (var px in new[] { -0.55f, 0f, 0.58f }) r.Add("Pipa Kabel", px, 0, 0.04f, 0.05f, 1.12f, 0.05f, Metal);
-                    r.Add("Pipa Datar", 0, 1.8f, 0.04f, 1.75f, 0.05f, 0.05f, Metal);
+                    r.Hang(() => { r.Small("power_box_01", -0.55f, 1.15f, Wall, 0, 1.15f); r.Small("power_box_01", 0, 1.1f, Wall, 0, 1.4f); r.Small("power_box_01", 0.58f, 1.15f, Wall, 0, 1.15f); });
+                    foreach (var px in new[] { -0.55f, 0f, 0.58f }) r.Add("Pipa Kabel (gantung)", px, 0, 0.04f, 0.05f, 1.12f, 0.05f, Metal);
+                    r.Add("Pipa Datar (gantung)", 0, 1.8f, 0.04f, 1.75f, 0.05f, 0.05f, Metal);
                     r.Real("metal_stool_02", 0.3f, 0, 0.4f, 15);
                 }),
                 Set("Listrik Meja Kerja", r =>
                 {
                     float t = r.Real("industrial_coffee_table", -0.35f, 0, Wall, 0, 0.88f); r.Real("industrial_coffee_table", 0.35f, 0, Wall, 0, 0.88f);
-                    r.Small("Drill_01", -0.5f, t, 0.35f, 40, 1.2f); r.Small("pipe_wrench", -0.1f, t, 0.35f, 0, 0.6f); r.Real("metal_toolbox", 0.38f, t, 0.3f, -8, 0.85f); r.Small("clipboard", 0.05f, t, 0.4f, 25);
+                    r.Small("Drill_01", -0.5f, t, 0.35f, 40, 1.2f); r.Lie("pipe_wrench", -0.16f, t, 0.26f, 75, 0.6f); r.Real("metal_toolbox", 0.38f, t, 0.3f, -8, 0.85f); r.Small("clipboard", 0.05f, t, 0.4f, 25);
                 }),
                 Set("Listrik Peti Alat", r =>
                 {
@@ -515,7 +559,7 @@ public static partial class Floor7Setup
         {
             float t = r.Real("cardboard_box_01", -0.3f, 0, 0.26f, 4); r.Real("cardboard_box_01", -0.28f, t, 0.26f, -9, 0.8f); r.Real("vintage_suitcase#_02", 0.42f, 0, 0.26f, 0, 0.8f);
         }),
-        Set("Lorong Pemadam", r => { r.Real("korean_fire_extinguisher_01", 0, 0, Wall); r.Small("fire_alarm", 0, 1.35f, Wall, 0, 1.2f); }),
+        Set("Lorong Pemadam", r => { r.Real("korean_fire_extinguisher_01", 0, 0, Wall); r.Hang(() => r.Small("fire_alarm", 0, 1.35f, Wall, 0, 1.2f)); }),
         Set("Lorong Sampah", r => { r.Real("trashbag", -0.25f, 0, 0.28f, 15); r.Real("trashbag", 0.28f, 0, 0.26f, 200, 0.8f); r.Small("can_rusted", 0.62f, 0, 0.3f); }),
         Set("Lorong Patung", r => { float t = r.Real("painted_wooden_nightstand", 0, 0, Wall, 0, 0.95f); r.Real("marble_bust_01", 0, t, 0.27f, -8, 1.1f); }),
         Set("Lorong Tanaman", r => r.Real("potted_plant_04", 0, 0, 0.28f, 0, 2.8f)),

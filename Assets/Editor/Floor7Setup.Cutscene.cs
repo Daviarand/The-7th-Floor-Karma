@@ -133,7 +133,8 @@ public static partial class Floor7Setup
         Thing("Rockingchair_01", 0.65f, 0, 1.95f, 0.65f, 0.45f, 0.85f, 205, 1.05f);
         r.Real("wicker_basket_02", 2.2f, 0, -0.55f, 20, 1.1f);
         r.Real("vintage_suitcase#_02", 2.15f, 0, -1.95f, 300, 0.9f);
-        r.Decor("hanging_picture_frame_01", 2.55f, 1.55f, -0.7f, 0.05f, 0.5f, 0.4f, 270);
+        r.Hang(() => r.Decor("hanging_picture_frame_01", 2.55f, 1.55f, -0.7f, 0.05f, 0.5f, 0.4f, 270));
+        r.Settle();
         r.Flat("Karpet", 0.35f, -0.35f, 2.2f, 1.6f, Floor7Art.Surface("Karpet", "floral_jacquard", new Color(0.5f, 0.24f, 0.22f), 1f, true));
 
         // Makan malam yang sudah menunggu.
@@ -321,11 +322,15 @@ public static partial class Floor7Setup
         }
         var r = new RoomSketch(root);
         r.Real("potted_plant_04", 0.98f, 0, -0.45f, 0, 1.8f, false);
-        r.Real("painted_wooden_stool", -0.98f, 0, -3.3f, 90, 1f, false);
-        r.Small("antique_ceramic_vase_01", -0.98f, 0.47f, -3.3f, 0, 0.7f);
+        float bangku = r.Real("painted_wooden_stool", -0.98f, 0, -3.3f, 90, 1f, false);
+        r.Small("antique_ceramic_vase_01", -0.98f, bangku, -3.3f, 0, 0.7f);
         r.Real("korean_fire_extinguisher_01", 1.08f, 0, -3.25f, 270, 1f, false);
-        r.Decor("hanging_picture_frame_02", -1.22f, 1.35f, -3.3f, 0.05f, 0.55f, 0.42f, 90);
-        r.Decor("hanging_picture_frame_01", 1.22f, 1.35f, -6.1f, 0.05f, 0.5f, 0.4f, 270);
+        r.Hang(() =>
+        {
+            r.Decor("hanging_picture_frame_02", -1.22f, 1.35f, -3.3f, 0.05f, 0.55f, 0.42f, 90);
+            r.Decor("hanging_picture_frame_01", 1.22f, 1.35f, -6.1f, 0.05f, 0.5f, 0.4f, 270);
+        });
+        r.Settle();
         foreach (float z in new[] { -4.7f, -1.9f }) r.Flat("Keset", -0.88f, z, 0.42f, 0.7f, Floor7Art.Surface("KarpetAnak", "gingham_check", new Color(0.55f, 0.62f, 0.72f), 1.2f, true));
         var cabin = BuildCabin(root, new Vector3(0, 0, 0.93f), 180);
         var above = Sign(root, "Angka Luar", "4", new Vector3(0, 2.24f, -0.004f), 1.5f, new Color(1f, 0.56f, 0.16f), new Vector2(0.3f, 0.16f));

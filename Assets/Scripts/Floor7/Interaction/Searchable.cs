@@ -44,6 +44,7 @@ namespace SeventhFloor
         public AudioClip openClip, closeClip;
         [Tooltip("Sumbu Z-nya menunjuk ke arah bukaan")] public Transform front;
         [Tooltip("Pintu dan laci hanya bisa dibuka dari depan, tutup peti dari mana saja")] public bool frontOnly;
+        [Tooltip("Kotak padat seluruh perabotnya")] public Collider solid;
         [Tooltip("Boleh kosong; menyala selama terbuka, misalnya di kulkas")] public Light inner;
 
         readonly List<(GameObject thing, IInteractable item)> loot = new List<(GameObject, IInteractable)>();
@@ -67,8 +68,17 @@ namespace SeventhFloor
         /// <summary>Titik yang ditatap untuk membukanya: muka laci atau pintunya, atau tengah petinya.</summary>
         public Vector3 Aim => gaze.transform.TransformPoint(gaze.center + (frontOnly ? Vector3.forward * (gaze.size.z * 0.5f - 0.01f) : Vector3.zero));
 
-        /// <summary>Dari belakang, pintu dan lacinya tidak terlihat.</summary>
-        public bool CanOpenFrom(Vector3 eye) => !frontOnly || Vector3.Dot(eye - front.position, front.forward) > 0f;
+        public bool InFront(Vector3 eye) => !frontOnly || Vector3.Dot(eye - front.position, front.forward) > 0f;
+
+        /// <summary>Dari belakang, pintu dan lacinya tidak terlihat. Laci yang sudah ditarik terlihat dari mana saja.</summary>
+        public bool CanOpenFrom(Vector3 eye) => IsOpen || InFront(eye);
+
+        /// <summary>Apakah kotak padat ini milik perabot yang terbuka dan masih ada isinya.</summary>
+        public static bool ShowsLoot(Collider solid)
+        {
+            foreach (var s in All) if (s.solid == solid && s.IsOpen && s.HasLoot) return true;
+            return false;
+        }
 
         public string Prompt
         {

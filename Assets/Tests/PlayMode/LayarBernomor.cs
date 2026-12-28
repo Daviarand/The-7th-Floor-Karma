@@ -30,12 +30,12 @@ public sealed class LayarBernomor : IDisposable
     readonly Material[][] asli, samaran;
     readonly bool[] beda = new bool[W * H];
 
-    public LayarBernomor(int lapisan, float near, float far, float fov)
+    public LayarBernomor(int lapisan, float near, float far, float fov, bool termasukTersembunyi = false)
     {
         Cam = new GameObject("Kamera Bernomor").AddComponent<Camera>();
         Cam.nearClipPlane = near; Cam.farClipPlane = far; Cam.fieldOfView = fov; Cam.cullingMask = lapisan;
         Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = Color.black; Cam.enabled = false; Cam.allowHDR = false;
-        Benda = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => (r is MeshRenderer || r is SkinnedMeshRenderer) && r.enabled && (lapisan & 1 << r.gameObject.layer) != 0).ToArray();
+        Benda = Object.FindObjectsByType<Renderer>(termasukTersembunyi ? FindObjectsInactive.Include : FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(r => (r is MeshRenderer || r is SkinnedMeshRenderer) && r.enabled && (lapisan & 1 << r.gameObject.layer) != 0).ToArray();
         asli = Benda.Select(r => r.sharedMaterials).ToArray();
         Shader polos = null;
 #if UNITY_EDITOR

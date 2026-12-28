@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SeventhFloor;
 using Unity.AI.Navigation;
 using UnityEditor;
@@ -29,6 +30,67 @@ public static partial class Floor7Setup
             mod.overrideArea = true;
             mod.area = 1;
         }
+
+        /// <summary>Semua benda dari model beserta kotak padatnya, bila ada.</summary>
+        readonly List<(Transform thing, GameObject box)> placed = new List<(Transform, GameObject)>();
+        bool hanging;
+
+        void Remember(Transform thing, GameObject box)
+        {
+            if (hanging) thing.name += " (gantung)";
+            placed.Add((thing, box));
+        }
+
+        /// <summary>Benda yang memang menempel di dinding, jadi tidak diturunkan oleh Settle.</summary>
+        public void Hang(Action place)
+        {
+            hanging = true;
+            place();
+            hanging = false;
+        }
+
+        /// <summary>
+        /// Menurunkan setiap benda sampai menyentuh perabot, papan rak, atau lantai di bawahnya, mulai dari yang
+        /// terbawah. Tinggi yang diketik di denah ruangan jadi cukup kira-kira.
+        /// </summary>
+        public void Settle()
+        {
+            var probes = placed.SelectMany(p => p.thing.GetComponentsInChildren<MeshFilter>().Where(f => f.GetComponent<MeshRenderer>() != null).Select(f => (p.thing, mesh: Probe(f)))).ToList();
+            foreach (var (thing, box) in placed.Where(p => p.thing.localPosition.y > 0.003f && !p.thing.name.EndsWith("(gantung)")).OrderBy(p => p.thing.localPosition.y).ToList())
+            {
+                var points = thing.GetComponentsInChildren<MeshFilter>().SelectMany(f => f.sharedMesh.vertices.Select(f.transform.TransformPoint)).ToArray();
+                float bottom = points.Min(p => p.y);
+                var feet = points.Where(p => p.y < bottom + 0.012f).ToArray();
+                Physics.SyncTransforms();
+                const float Lift = 0.05f;
+                var under = new List<float>();
+                for (int i = 0, step = Mathf.Max(1, feet.Length / 150); i < feet.Length; i += step)
+                {
+                    var ray = new Ray(new Vector3(feet[i].x, bottom + Lift, feet[i].z), Vector3.down);
+                    float best = 0f;
+                    foreach (var (area, top) in rugs) if (area.Contains(new Vector2(feet[i].x, feet[i].z))) best = top;
+                    foreach (var (of, mesh) in probes)
+                        if (of != thing && mesh.bounds.min.y < bottom + Lift && mesh.Raycast(ray, out var hit, bottom + Lift)) best = Mathf.Max(best, hit.point.y);
+                    under.Add(best);
+                }
+                under.Sort();
+                // Beberapa titik boleh meleset, misalnya mengenai tepi benda di sebelahnya. Diangkat hanya bila sebagian besar alasnya terbenam.
+                float highest = under[Mathf.FloorToInt((under.Count - 1) * 0.92f)], middle = under[under.Count / 2];
+                float move = highest <= bottom ? highest - bottom : Mathf.Max(0f, middle - bottom);
+                // Lembaran kertas sengaja ditumpuk berselisih tipis supaya tidak berkedip, jadi selisihnya dipertahankan.
+                bool sheet = points.Max(p => p.y) - bottom < 0.005f;
+                if (sheet) move = move < -0.012f ? move + 0.002f : move > 0f && bottom < 0.02f ? middle : 0f;
+                if (Mathf.Abs(move) < 0.0015f) continue;
+                if (move < -0.35f) Debug.LogError($"Floor7: {root.name}/{thing.name} tidak punya tumpuan, {-move * 100:F0} cm di atas permukaan terdekat");
+                else if (Mathf.Abs(move) > 0.02f) Debug.Log($"Floor7: {root.name}/{thing.name} digeser {move * 100:F1} cm ke tumpuannya");
+                thing.position += Vector3.up * move;
+                if (box != null) box.transform.position += Vector3.up * move;
+            }
+            foreach (var (_, mesh) in probes) UnityEngine.Object.DestroyImmediate(mesh);
+        }
+
+        /// <summary>Ukuran sebenarnya dari benda yang terakhir diletakkan.</summary>
+        public Bounds Extent() => LocalBounds(placed[placed.Count - 1].thing.gameObject, root);
 
         /// <summary>y adalah tinggi alas benda, bukan tengahnya.</summary>
         public void Add(string name, float x, float y, float z, float w, float h, float d, Material m) =>
@@ -69,6 +131,7 @@ public static partial class Floor7Setup
             else holder.localScale = new Vector3(
                 Mathf.Min(w / b.size.x, fit * 1.2f), Mathf.Min(max / b.size.y, fit * 1.2f), Mathf.Min(d / b.size.z, fit * 1.2f));
             body.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
+            Remember(holder, solid ? box : null);
             if (solid) MakeSearchable(model, holder, go, box);
         }
 
@@ -151,6 +214,7 @@ public static partial class Floor7Setup
         {
             var sketch = new RoomSketch(root);
             furnish(sketch);
+            sketch.Settle();
             var c = root.gameObject.AddComponent<RoomContent>();
             c.type = type;
             c.floorMaterial = floor;
@@ -205,7 +269,7 @@ public static partial class Floor7Setup
         r.Put("GothicBed_01", 2, 0, 2.8f, 1.6f, 0.6f, 2.15f, 180, 1.6f);
         r.Put("GothicCabinet_01", -2, 0, 3.45f, 1.5f, 2.2f, 0.8f, 180);
         r.Put("chinese_console_table", -2, 0, -3.65f, 1.4f, 0.75f, 0.4f);
-        r.Decor("ornate_mirror_01", -2, 1.0f, -3.86f, 0.7f, 1f, 0.05f);
+        r.Hang(() => r.Decor("ornate_mirror_01", -2, 1.0f, -3.86f, 0.7f, 1f, 0.05f));
         r.Put("painted_wooden_nightstand", 5.5f, 0, 3.5f, 0.6f, 0.66f, 0.5f, 180);
         r.Put("vintage_grandfather_clock_01", -5.5f, 0, 3.6f, 0.62f, 2.15f, 0.42f, 180);
         r.Decor("brass_candleholders", -2.45f, 0.75f, -3.65f, 0.35f, 0.4f, 0.3f);
@@ -214,7 +278,7 @@ public static partial class Floor7Setup
         r.Small("jug_01", -0.6f, 0.45f, 0.2f, 60); r.Small("wooden_bowl_02", -0.35f, 0.45f, 0, 0, 1.2f);
         r.Real("Rockingchair_01", 5.3f, 0, 0, 250); r.Real("wicker_basket_02", 5.5f, 0, 0.75f, 20, 1.2f);
         r.Real("GothicCommode_01", -5.55f, 0, 0, 90); r.Small("standing_picture_frame_01", -5.55f, 1.21f, 0.3f, 70); r.OilLamp(-5.55f, 1.21f, -0.25f);
-        r.Real("painted_wooden_bench", 2, 0, -3.6f); r.Small("throw_pillows_01", 2, 0.5f, -3.62f, 0, 0.75f);
+        r.Real("painted_wooden_bench", 2, 0, -3.6f); r.Small("throw_pillows_01", 2, 0.66f, -3.62f, 0, 0.75f);
         r.Real("vintage_suitcase#_02", -5.4f, 0, -3.5f, 40, 0.9f);
         r.Locker(5.5f, -3.5f, 0);
         r.Coin(0, -1.3f); r.Coin(-4f, 0);
@@ -233,7 +297,7 @@ public static partial class Floor7Setup
         r.Put("painted_wooden_cabinet", -3.55f, 0, -3.6f, 0.7f, 0.95f, 0.5f);
         r.Decor("wooden_bucket_02", 0.75f, 0, 3.7f, 0.35f, 0.28f, 0.35f);
         r.Real("plastic_monobloc_chair_01", 0.3f, 0, 0.72f, 170); r.Real("plastic_monobloc_chair_01", -0.2f, 0, -1.4f, 20);
-        r.Small("wooden_bowl_02", -0.55f, 0.79f, -0.2f, 0, 1.5f); r.Small("jug_01", -0.25f, 0.79f, -0.45f, 50); r.Small("wooden_candlestick", 0.05f, 0.79f, -0.25f); r.Small("wooden_cutting_board", -0.6f, 0.79f, -0.6f, 20, 0.8f); r.Small("fish_knife", -0.6f, 0.825f, -0.6f, 60);
+        r.Small("wooden_bowl_02", -0.55f, 0.79f, -0.2f, 0, 1.5f); r.Small("jug_01", -0.25f, 0.79f, -0.45f, 50); r.Small("wooden_candlestick", 0.05f, 0.79f, -0.25f); r.Small("wooden_cutting_board", -0.6f, 0.79f, -0.6f, 20, 0.8f); r.Lie("fish_knife", -0.6f, 0.825f, -0.6f, 60);
         r.Real("painted_wooden_cabinet", 0, 0, -3.6f, 0, 0.88f); r.Small("vintage_electric_kettle", -0.3f, 1.04f, -3.6f, 30); r.Small("pot_enamel_01", 0.25f, 1.04f, -3.6f, -20);
         r.Real("small_lpg_tank", -3.6f, 0, 0.3f, 0); r.Real("plastic_bottle_gallon", -3.65f, 0, -0.1f, 80, 1.4f); r.Real("plastic_bottle_gallon", -3.6f, 0, -0.42f, 100, 1.4f);
         float dapurMeja = r.Real("painted_wooden_nightstand", 3.6f, 0, 0, 270, 1.2f); r.Small("brass_pot_02", 3.6f, dapurMeja, 0, 40); r.Real("trashbag", 3.5f, 0, 0.62f, 0, 0.7f);
@@ -251,9 +315,10 @@ public static partial class Floor7Setup
         r.Put("modern_wooden_cabinet", 0, 0, 2.1f, 1.8f, 0.5f, 0.5f, 180);
         r.Put("Television_01", 0, 0.5f, 2.1f, 0.75f, 0.58f, 0.5f, 180);
         r.Put("wooden_bookshelf_worn", -2, 0, 5.6f, 1.4f, 2.05f, 0.55f, 180);
+        var papan = r.Levels();
         r.Papers(3f, 1.5f, 9, 4);
-        foreach (var (bx, by) in new[] { (-1.7f, 0.42f), (-2.3f, 0.79f), (-1.75f, 1.16f), (-2.25f, 1.53f) })
-            r.Decor("buku", bx, by, 5.6f, 0.58f, 0.25f, 0.17f, 180);
+        foreach (var (bx, i) in new[] { (-1.7f, 1), (-2.3f, 2), (-1.75f, 3), (-2.25f, 4) })
+            r.Decor("buku", bx, papan[i], 5.6f, 0.58f, 0.25f, 0.17f, 180);
         r.Put("chinese_cabinet", 2, 0, -5.6f, 0.95f, 2f, 0.45f);
         r.Put("vintage_wooden_drawer_01", 5.5f, 0, -2, 0.75f, 0.85f, 1.3f, 270);
         r.Put("small_wooden_table_01", -5.45f, 0, -5.55f, 0.75f, 0.5f, 0.45f);
@@ -277,7 +342,7 @@ public static partial class Floor7Setup
         r.Put("bak_mandi", -1.45f, 0, 0, 0.8f, 0.55f, 1.5f, 0, 0.8f);
         r.Put("kloset", 1.55f, 0, 3.5f, 0.45f, 0.45f, 0.75f, 180, 0.92f);
         r.Put("wastafel", 1.55f, 0, -3.6f, 0.6f, 0.85f, 0.52f, 0, 1.08f);
-        r.Real("lemari_cermin", 1.55f, 1.22f, -3.81f);
+        r.Hang(() => r.Real("lemari_cermin", 1.55f, 1.22f, -3.81f));
         r.Real("lemari_kecil", -1.55f, 0, -3.69f); r.Small("cleaner_tin_01", -1.72f, 0.77f, -3.7f, 20); r.Small("jug_01", -1.42f, 0.77f, -3.7f, 200, 0.8f);
         r.Flat("Keset", -0.55f, 0, 0.6f, 1f, Floor7Art.Surface("KarpetAnak", "gingham_check", new Color(0.55f, 0.62f, 0.72f), 1.2f, true));
         float bangku = r.Real("painted_wooden_stool", 1.62f, 0, 0, 90, 1.1f); r.Real("medical_box", 1.66f, bangku, 0, 270, 0.85f); r.Small("bleach_bottle", 1.7f, 0, 0.42f, 280);
@@ -301,7 +366,7 @@ public static partial class Floor7Setup
         r.Real("Barrel_01", 1.55f, 0, -1.35f, 20); r.Real("barrel_03", 2.15f, 0, -1.05f, 80); r.Small("oil_tin", 1.75f, 0, -0.85f, 40, 1.2f);
         float kotak = r.Real("cardboard_box_01", -1.65f, 0, 1.6f, 10, 1.3f); r.Real("cardboard_box_01", -1.62f, kotak, 1.62f, 35, 1.1f); r.Real("cardboard_box_01", -1.15f, 0, 1.75f, 70, 1.05f);
         r.Shelf("worn_metal_rack", 3.55f, 0, 270, 1f, StorageGoods, 6); r.Small("metal_toolbox", -0.45f, 1.7f, 3.6f, 180, 0.8f); r.Small("can_rusted", 0.35f, 0.6f, 3.55f); r.Small("can_rusted", 0.5f, 0.6f, 3.6f, 70); r.Small("russian_food_cans_01", 0.1f, 1.1f, -3.6f, 0, 1.4f);
-        r.Real("old_tyre", 0.55f, 0, 0.95f, Quaternion.Euler(90, 0, 0)); r.Papers(-0.9f, -1.1f, 5, 4); r.Real("sledgehammer_01", 0.3f, 0, -0.75f, Quaternion.Euler(90, 60, 0), 1f, false);
+        r.Real("old_tyre", 0.55f, 0, 0.95f, Quaternion.Euler(90, 0, 0)); r.Papers(-0.9f, -1.1f, 5, 4); r.Lie("sledgehammer_01", 0.3f, 0, -0.75f, 60);
         r.Locker(3.5f, 3.5f, 180);
         r.Locker(-3.5f, -3.5f, 0);
         r.Coin(2, 1.5f); r.Coin(-2, -1.8f);
@@ -312,13 +377,14 @@ public static partial class Floor7Setup
     {
         foreach (var px in new[] { -0.52f, 0f, 0.52f })
             r.Put("utility_box_01", px, 0, 3.65f, 0.5f, 1.3f, 0.42f, 180);
+        var panel = r.Extent();
+        r.Add("Lampu Panel (gantung)", 0.52f, panel.max.y - 0.17f, panel.min.z + 0.02f, 0.05f, 0.05f, 0.05f, Mat("LampuPanel", 0xFF4020, 0, 0.3f, 3f));
         r.Put("portable_generator", 0, 0, -0.4f, 1.2f, 0.9f, 0.85f);
         r.Put("wooden_crate_02", -3.5f, 0, -3.5f, 0.75f, 0.42f, 0.5f);
         r.Put("metal_office_desk", 3.5f, 0, 0, 0.75f, 0.8f, 1.45f, 270);
-        r.Add("Lampu Panel", 0.4f, 1.36f, 3.5f, 0.06f, 0.06f, 0.06f, Mat("LampuPanel", 0xFF4020, 0, 0.3f, 3f));
         r.Shelf("worn_metal_rack", 0, -3.6f, 0, 1f, ToolGoods, 7); r.Real("metal_tool_chest", -3.65f, 0, 0, 90); r.Real("korean_fire_extinguisher_01", -3.6f, 0, 0.6f, 90); r.Lean("bolt_cutters_01", 0.85f, -3.7f, -12);
         r.Small("clipboard", 3.45f, 0.8f, -0.45f, 260); r.Real("metal_toolbox", 3.55f, 0.8f, 0.4f, 262, 1f); r.Real("metal_stool_02", 2.75f, 0, 0.1f, 0);
-        r.Real("metal_jerrycan_green", 0.95f, 0, -0.25f, 60); r.Small("lubricant_spray", 0.85f, 0, 0.1f); r.Small("pipe_wrench", -0.9f, 0, -0.7f, 40); r.Real("propane_tank", -3.5f, 0, 3.5f); r.Real("barrel_03", -3.0f, 0, 3.55f, 40);
+        r.Real("metal_jerrycan_green", 0.95f, 0, -0.25f, 60); r.Small("lubricant_spray", 0.85f, 0, 0.1f); r.Lie("pipe_wrench", -0.9f, 0, -0.7f, 40); r.Real("propane_tank", -3.5f, 0, 3.5f); r.Real("barrel_03", -3.0f, 0, 3.55f, 40);
         r.Add("Kabel A", -0.3f, 0.005f, 1.6f, 0.03f, 0.02f, 3.2f, Mat("Gelap", 0x0E0C0B)); r.Add("Kabel B", -0.22f, 0.005f, 1.6f, 0.03f, 0.02f, 3.2f, Mat("Gelap", 0x0E0C0B));
         r.Papers(1.6f, -1.4f, 8, 3);
         r.Glow(0.4f, 1.4f, 3.2f, 0xFF3018, 3f, 0.9f, 0.5f, 2f);

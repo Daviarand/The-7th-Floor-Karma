@@ -36,6 +36,8 @@ public static partial class Floor7Setup
         public float AuthoredOpen;
         /// <summary>Bagian model yang dibuang karena hanya cocok untuk satu pose.</summary>
         public string Drop;
+        /// <summary>Bagian yang menempel di tutupnya, misalnya gerendel. Tanpa ini ia tertinggal melayang saat tutupnya dibuka.</summary>
+        public string OnLid;
         /// <summary>Bagian yang menyalakan lampu dalam saat terbuka.</summary>
         public string Lit;
         /// <summary>Barang remeh di balik pintu atau tutupnya.</summary>
@@ -89,7 +91,7 @@ public static partial class Floor7Setup
         ["metal_tool_chest"] = new Opening { Things = Tools, Label = "peti perkakas", Sound = "BukaLogam", AuthoredOpen = 90, Drop = "hinge", Parts = new[] { ("lid", Move.Lid, 100f) } },
         ["metal_toolbox"] = With(Tools, Of("kotak perkakas", "BukaLogam", ("lid", Move.Lid, 100))),
         ["medical_box"] = With(Loose, Of("kotak obat", "BukaLogam", ("lid", Move.Lid, 105))),
-        ["wooden_crate_01"] = With(Tools, Of("peti", "BukaKayu", ("lid", Move.Lid, 75))),
+        ["wooden_crate_01"] = new Opening { Things = Tools, Label = "peti", OnLid = "latch", Parts = new[] { ("lid", Move.Lid, 75f) } },
         ["wooden_crate_02"] = With(Tools, Of("peti", "BukaKayu", ("lid", Move.Lid, 75))),
         ["old_military_crate"] = Of("peti tentara", "BukaKayu", ("lid_a", Move.Lid, 105)),
         ["kulkas"] = new Opening
@@ -166,6 +168,11 @@ public static partial class Floor7Setup
                 if (move == Move.Lid) pivot = new Vector3(b.center.x, b.min.y, b.min.z);
                 var hinge = Group(space, "Engsel " + name, pivot);
                 node.SetParent(hinge, true);
+                if (move == Move.Lid && o.OnLid != null)
+                {
+                    foreach (var n in still.Where(n => n.name.Contains(o.OnLid))) n.transform.SetParent(hinge, true);
+                    still.RemoveAll(n => n.transform.parent == hinge);
+                }
                 var part = new Searchable.Part { hinge = hinge };
                 switch (move)
                 {
@@ -211,6 +218,7 @@ public static partial class Floor7Setup
                 part.body = holder;
                 part.front = space;
                 part.frontOnly = !lid;
+                part.solid = solid.GetComponent<Collider>();
                 part.parts = g.Select(p => p.Part).ToArray();
                 part.seconds = drawer ? 0.5f : 0.75f;
                 part.noise = drawer ? Noise.Drawer : Noise.Search;

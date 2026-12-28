@@ -37,22 +37,36 @@ namespace SeventhFloor
             return true;
         }
 
-        IInteractable FindTarget()
+        /// <summary>Benda yang akan dipakai bila tombolnya ditekan sekarang.</summary>
+        public IInteractable FindTarget()
         {
             // Di dalam loker, satu-satunya pilihan adalah keluar.
             if (PlayerHiding.Instance != null && PlayerHiding.Instance.IsHidden) return PlayerHiding.Instance.Current;
             int count = Physics.RaycastNonAlloc(view.position, view.forward, hits, range, ~0, QueryTriggerInteraction.Collide);
             Array.Sort(hits, 0, count, HitDistance.Instance);
+            IInteractable first = null;
+            Collider passed = null;
+            float entered = 0f;
             for (int i = 0; i < count; i++)
             {
                 var c = hits[i].collider;
                 if (c.transform.IsChildOf(transform)) continue;
                 var item = c.GetComponentInParent<IInteractable>();
-                if (item != null && item.CanInteract && !(item is Searchable place && !place.CanOpenFrom(view.position))) return item;
-                // Benda padat menutupi yang di belakangnya; area pemicu seperti koin tidak.
-                if (!c.isTrigger) return null;
+                if (item is Searchable place)
+                {
+                    // Isi yang sudah terlihat didahulukan daripada pintu atau laci lain yang daerah tatapnya kebetulan terlewati.
+                    if (place.IsOpen && place.HasLoot && (passed == null || passed == place.solid && (place.InFront(view.position) || hits[i].distance - entered < 0.35f))) return place;
+                    if (!place.CanOpenFrom(view.position)) item = null;
+                }
+                if (first == null && passed == null && item != null && item.CanInteract) first = item;
+                if (c.isTrigger) continue;
+                // Benda padat menutupi yang di belakangnya. Kecuali kotak perabotnya sendiri: kotak itu lebih besar
+                // daripada bentuk perabotnya, jadi isi laci yang terlihat di tepinya tetap bisa diambil.
+                if (passed != null || !Searchable.ShowsLoot(c)) break;
+                passed = c;
+                entered = hits[i].distance;
             }
-            return null;
+            return first;
         }
 
         class HitDistance : System.Collections.Generic.IComparer<RaycastHit>
