@@ -1,4 +1,4 @@
-"""Model khusus Lantai 7. Jalankan: blender -b -P buat_model.py -- <folder keluaran>
+"""Model khusus Lantai 7. Jalankan: blender -b -P buat_model.py -- <folder keluaran> [nama model ...]
 Satuan meter, depan benda menghadap -Y (menjadi +Z di Unity), alas di z=0.
 Nama material dicocokkan dengan permukaan di Floor7Setup."""
 import bpy, bmesh, math, random, sys, os
@@ -156,15 +156,73 @@ def pintu():
     for f in (-1, 1): p.append(box('lis atas', 'kayu', (0, f*.11, 2.25), (1.44, .022, .11), .006))
     join('Kusen', p); export('pintu')
 
+def rongga(w, d, h, t, mat, shelves=(), z=0.0):
+    """Badan lemari berongga: punggung di +Y, muka terbuka di -Y."""
+    p = [box('punggung', mat, (0, d/2 - t/2, z + h/2), (w, t, h), .003)]
+    for s in (-1, 1): p.append(box('sisi', mat, (s*(w/2 - t/2), 0, z + h/2), (t, d, h), .004))
+    for y in (z + t/2, z + h - t/2): p.append(box('datar', mat, (0, 0, y), (w - t, d, t), .004))
+    for y in shelves: p.append(box('papan', mat, (0, .02, z + y), (w - 2*t, d - .05, .014), .002))
+    return p
+
 def kulkas():
-    w, d, h = .72, .72, 1.88
-    p = [box('badan', 'cat', (0, .03, h/2 + .02), (w, d - .08, h - .04), .02, segments=4), box('kaki', 'gelap', (0, .03, .03), (w - .06, d - .14, .06))]
-    for z0, z1 in ((.07, 1.22), (1.235, h)):
-        p.append(box('pintu', 'cat', (0, -d/2 + .035, (z0 + z1)/2), (w, .06, z1 - z0), .022, segments=5))
-    for z0, z1 in ((.75, 1.15), (1.3, 1.55)):
-        p.append(tube('gagang', 'logam', [(.29, -d/2, z0), (.29, -d/2 - .035, z0 + .03), (.29, -d/2 - .035, z1 - .03), (.29, -d/2, z1)], .011))
-    p.append(box('merek', 'logam', (-.2, -d/2 + .003, 1.78), (.14, .006, .03), .002))
-    join('Kulkas', p); export('kulkas')
+    w, d, h = .72, .72, 1.88; split = 1.23; f = -d/2 + .06          # f = muka badan, tempat pintu menempel
+    p = [box('kaki', 'gelap', (0, .03, .03), (w - .06, d - .14, .06))]
+    for o in rongga(w, d - .06, split - .05, .035, 'cat', (.32, .62, .9), .05): o.location.y += .03; p.append(o)
+    for o in rongga(w, d - .06, h - split, .035, 'cat', (.3,), split): o.location.y += .03; p.append(o)
+    bpy.context.view_layer.update(); join('Badan', p)
+    for name, z0, z1, g0, g1 in (('Pintu', .07, split - .008, .75, 1.15), ('Pintu Atas', split + .008, h, 1.3, 1.55)):
+        q = [box('pintu', 'cat', (0, f - .03, (z0 + z1)/2), (w, .055, z1 - z0), .022, segments=5),
+             box('karet', 'gelap', (0, f, (z0 + z1)/2), (w - .06, .012, z1 - z0 - .06), .003),
+             tube('gagang', 'logam', [(.29, f - .057, g0), (.29, f - .095, g0 + .03), (.29, f - .095, g1 - .03), (.29, f - .057, g1)], .011)]
+        if name == 'Pintu': q.append(box('rak', 'cat', (0, f + .05, .35), (w - .14, .07, .09), .01))
+        else: q.append(box('merek', 'logam', (-.2, f - .059, 1.78), (.14, .006, .03), .002))
+        join(name, q, origin=(-w/2, f, 0)).location = (-w/2, f, 0)
+    export('kulkas')
+
+def daun(name, w, z0, z1, y, side, mat, panel, knob=True):
+    """Daun pintu lemari kecil; side -1 berengsel di x negatif."""
+    cx = side * w/2; q = []
+    for s in (-1, 1): q.append(box('tiang', mat, (cx + s*(w/2 - .032), y, (z0 + z1)/2), (.06, .02, z1 - z0), .004))
+    for z in (z0 + .03, z1 - .03): q.append(box('palang', mat, (cx, y, z), (w - .1, .019, .06), .004))
+    q.append(box('isi', panel, (cx, y + .002, (z0 + z1)/2), (w - .1, .01, z1 - z0 - .1), .002))
+    if knob:
+        k = lathe('kenop', 'kuningan', [(0, 0), (.007, 0), (.007, .012), (.014, .02), (.012, .03), (0, .033)], seg=16)
+        k.matrix_world = Matrix.Translation((cx - side*(w/2 - .032), y - .01, (z0 + z1)/2)) @ Matrix.Rotation(math.radians(90), 4, 'X'); q.append(k)
+    bpy.context.view_layer.update(); return q
+
+def lemari_cermin():
+    w, d, h = .52, .15, .68
+    join('Badan', rongga(w, d, h, .018, 'cat', (.23, .45)))
+    join('Pintu', daun('Pintu', w, 0, h, -d/2 - .011, 1, 'cat', 'cermin'), origin=(0, -d/2, 0))
+    bpy.data.objects['Pintu'].location = (-w/2, -d/2, 0)          # engsel di tepi kiri
+    export('lemari_cermin')
+
+def lemari_kecil():
+    w, d, h, leg = .62, .36, .74, .08
+    p = rongga(w, d, h - leg, .02, 'cat', (.32,), leg)
+    p.append(box('atas', 'kayu', (0, -.005, h + .012), (w + .03, d + .03, .026), .006))
+    for sx in (-1, 1):
+        for sy in (-1, 1): p.append(box('kaki', 'cat', (sx*(w/2 - .03), sy*(d/2 - .03), leg/2), (.045, .045, leg), .005))
+    join('Badan', p)
+    for name, s in (('Pintu Kiri', 1), ('Pintu Kanan', -1)):
+        join(name, daun(name, w/2 - .003, leg + .01, h - .01, -d/2 - .011, s, 'cat', 'cat'), origin=(0, -d/2, 0))
+        bpy.data.objects[name].location = (-s*w/2, -d/2, 0)
+    export('lemari_kecil')
+
+def kardus():
+    w, d, h, t = .6, .46, .42, .006
+    p = [box('alas', 'kardus', (0, 0, t/2), (w, d, t), .001)]
+    for s in (-1, 1):
+        p.append(box('sisi', 'kardus', (s*(w/2 - t/2), 0, h/2), (t, d, h), .0015)); p.append(box('muka', 'kardus', (0, s*(d/2 - t/2), h/2), (w, t, h), .0015))
+    p.append(box('lakban', 'lakban', (0, -d/2 - .0006, h - .06), (.055, .0012, .12), .0002))
+    join('Badan', p)
+    for name, s in (('Lipat Depan', -1), ('Lipat Belakang', 1)):
+        q = [box('daun', 'kardus', (0, -s*d/4, 0), (w, d/2 - .002, t*.7), .001)]
+        if s < 0: q.append(box('lakban', 'lakban', (0, d/4, .0028), (.055, d/2 - .01, .0012), .0002))
+        join(name, q); bpy.data.objects[name].location = (0, s*d/2, h + .006)
+    for name, s in (('Lipat Kiri', -1), ('Lipat Kanan', 1)):
+        join(name, [box('daun', 'kardus', (-s*.1, 0, 0), (.2, d - .012, t*.7), .001)]); bpy.data.objects[name].location = (s*w/2, 0, h)
+    export('kardus')
 
 def keran(x, y, z, s=1.0):
     return [lathe('pangkal', 'logam', [(0, 0), (.028*s, 0), (.026*s, .012), (.014*s, .02), (.014*s, .06)], (x, y, z), seg=20),
@@ -327,5 +385,104 @@ def bingkai():
     for l, c in zip(uv.data, ((0, 0), (1, 0), (1, 1), (0, 1))): l.uv = c
     me.materials.append(material('foto')); o = bpy.data.objects.new('Foto', me); bpy.context.collection.objects.link(o); export('bingkai')
 
+def kabin():
+    """Bagian dalam lift untuk cutscene: 1,7 x 1,6 x 2,25 m, pintu di depan (-Y), asal di tengah lantai."""
+    w, d, h, dw, dh = 1.7, 1.6, 2.25, 1.1, 2.05; p = []
+    for i in range(3):
+        x = (i - 1) * w / 3; p.append(box('b', 'lift', (x, d/2 + .03, h/2), (w/3 - .012, .06, h - .2), .008))
+        for s in (-1, 1): p.append(box('s', 'lift', (s*(w/2 + .03), (i - 1)*d/3, h/2), (.06, d/3 - .012, h - .2), .008))
+    p.append(box('celah', 'gelap', (0, d/2 + .06, h/2), (w, .04, h)))
+    for s in (-1, 1):
+        p.append(box('celah', 'gelap', (s*(w/2 + .06), 0, h/2), (.04, d + .1, h)))
+        p.append(box('lis', 'logam', (s*(w/2 - .004), 0, .05), (.012, d, .1), .003))
+        p.append(box('tiang', 'lift', (s*(w/2 - (w - dw)/4), -d/2 - .02, h/2), ((w - dw)/2, .06, h), .006))
+        p.append(box('kusen', 'logam', (s*(dw/2 + .012), -d/2 - .02, dh/2), (.024, .1, dh), .004))
+    p += [box('lis', 'logam', (0, d/2 - .004, .05), (w, .012, .1), .003), box('ambang', 'lift', (0, -d/2 - .02, (dh + h)/2), (dw, .06, h - dh), .006), box('kusen', 'logam', (0, -d/2 - .02, dh + .012), (dw + .048, .1, .024), .004)]
+    join('Dinding', p)
+    q = [box('alas', 'lantai_lift', (0, -.03, -.03), (w, d + .16, .06), .002), box('rel', 'logam', (0, -d/2 - .03, .002), (dw, .05, .006), .002)]
+    join('Lantai', q)
+    q = [box('atap', 'lift', (0, 0, h + .03), (w + .1, d + .16, .06), .004)]
+    for s in (-1, 1): q += [box('r', 'logam', (s*.44, 0, h - .012), (.03, .72, .03), .004), box('r', 'logam', (0, s*.36, h - .012), (.91, .03, .03), .004)]
+    join('Plafon', q)
+    join('Lampu', [box('kaca', 'lampu', (0, 0, h - .008), (.85, .69, .012), .003)])
+    q = [tube('pegangan', 'logam', [(-w/2 + .12, d/2 - .075, .92), (w/2 - .12, d/2 - .075, .92)], .019)]
+    for x in (-.6, 0, .6): q.append(tube('siku', 'logam', [(x, d/2 - .075, .92), (x, d/2, .90)], .011))
+    for s in (-1, 1):
+        q.append(tube('pegangan', 'logam', [(s*(w/2 - .075), -d/2 + .35, .92), (s*(w/2 - .075), d/2 - .16, .92)], .019))
+        for y in (-.35, .5): q.append(tube('siku', 'logam', [(s*(w/2 - .075), y, .92), (s*(w/2), y, .90)], .011))
+    join('Pegangan', q)
+    # Panel tombol di tiang kanan (dilihat dari dalam, menghadap pintu), menghadap ke dalam (+Y).
+    x0, y0 = -(w/2 - (w - dw)/4), -d/2 + .012
+    q = [box('pelat', 'logam', (x0, y0, 1.22), (.2, .014, .62), .005), box('layar', 'gelap', (x0, y0 + .007, 1.46), (.13, .006, .06), .002)]
+    for x, z in ((-.07, .95), (.07, .95), (-.07, 1.49), (.07, 1.49)): q.append(sekrup(x0 + x, y0 + .007, z))
+    join('Panel', q)
+    for i in range(6): join(f'Tombol{i + 1}', tombol(x0 + (.038 if i % 2 == 0 else -.038), y0 + .007, 1.18 + (i//2)*.082))
+    join('TombolLD', tombol(x0, y0 + .007, 1.085))
+    # Kotak angka di atas pintu, sedikit menunduk ke penumpang.
+    join('Angka', [box('kotak', 'logam', (0, -d/2 + .03, dh + .11), (.34, .06, .13), .008), box('kaca', 'gelap', (0, -d/2 + .062, dh + .11), (.29, .004, .095), .001)])
+    lw, lh = dw/2 + .006, dh + .012; q = [box('daun', 'logam', (0, 0, lh/2), (lw, .035, lh), .003)]
+    for f in (-1, 1):
+        for x in (-.14, .14): q.append(box('alur', 'logam', (x, f*.019, lh/2), (.24, .006, lh - .2), .003))
+    join('Daun', q); export('kabin')
+
+def sekrup(x, y, z):
+    o = lathe('sekrup', 'gelap', ((0, .003), (.005, .003), (.006, 0)), seg=10); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(-90), 4, 'X'); return o
+
+def tombol(x, y, z):
+    ring = lathe('cincin', 'logam', ((.0205, .0), (.0215, .006), (.0255, .006), (.0265, 0)), seg=32); cap = lathe('tutup', 'tombol', ((0, .0085), (.0165, .0085), (.0195, .006), (.0195, 0)), seg=32)
+    for o in (ring, cap): o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(-90), 4, 'X')
+    return [ring, cap]
+
+def jendela():
+    """Kusen untuk bukaan 1,5 x 1,3 m; asal di tengah bawah bukaan."""
+    w, h, t = 1.5, 1.3, .16; p = []
+    for s in (-1, 1): p.append(box('t', 'kayu_gelap', (s*(w/2 - .03), 0, h/2), (.06, t, h), .006))
+    p += [box('a', 'kayu_gelap', (0, 0, h - .03), (w, t, .06), .006), box('b', 'kayu_gelap', (0, .03, .02), (w + .14, t + .12, .04), .01)]
+    for x in (-w/4, w/4): p.append(box('m', 'kayu_gelap', (x, .02, h/2), (.032, .045, h - .1), .005))
+    p += [box('m', 'kayu_gelap', (0, .02, h/2), (.075, .055, h - .1), .006), box('m', 'kayu_gelap', (0, .02, h*.68), (w - .1, .045, .032), .005)]
+    join('Kusen', p); export('jendela')
+
+def tirai():
+    """Satu lembar tirai 0,62 x 2 m yang menggantung, dengan lipatan melebar ke bawah; asal di tengah atas."""
+    def lembar(name, seed, width):
+        bm = bmesh.new(); nx, nz, H = 150, 40, 2.0; rows = []; rng = random.Random(seed); ph = [rng.uniform(0, 6.28) for _ in range(4)]
+        for j in range(nz + 1):
+            v = j / nz; rows.append([])
+            for i in range(nx + 1):
+                u = i / nx; amp = .028 + .022 * v; k = u * 2 * math.pi
+                y = amp * (math.sin(k * 7 + ph[0] + .5 * math.sin(v * 2.2 + ph[1])) + .35 * math.sin(k * 11.5 + ph[2] + v * 1.3))
+                x = (u - .5) * width * (1 + .10 * v) + .012 * math.sin(k * 7 + ph[3]) + .02 * v * v * math.sin(ph[1])
+                rows[-1].append(bm.verts.new((x, y, -H * v)))
+        for a, b in zip(rows, rows[1:]):
+            for i in range(nx): bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+        o = add(bm, name, 'tirai'); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .003; return o
+    join('Kiri', [lembar('a', 3, .62)]); join('Kanan', [lembar('b', 8, .50)])
+    q = [tube('batang', 'logam', [(-1.02, 0, .03), (1.02, 0, .03)], .012)]
+    for x in (-1.03, 1.03): q.append(lathe('bola', 'logam', ((0, .0), (.016, .008), (.022, .024), (.016, .04), (0, .048)), (x, 0, .006), seg=16))
+    for x in (-.93, .93): q.append(tube('kait', 'logam', [(x, 0, .02), (x, .12, .02)], .008))
+    join('Batang', q); export('tirai')
+
+def hidangan():
+    """Makan malam yang sudah disiapkan: piring bertutup tudung saji, gelas, dan obat."""
+    join('Piring', [lathe('p', 'porselen', ((0, .006), (.07, .006), (.085, .012), (.125, .024), (.128, .021), (.088, .006), (.07, 0), (0, 0)), seg=48),
+                    lathe('nasi', 'nasi', ((0, .046), (.02, .045), (.045, .036), (.062, .018), (.066, .006)), (.02, .01, 0), seg=28)])
+    ring = [(.182, 0), (.19, .004), (.19, .014), (.182, .018)]
+    dome = [(.18*math.cos(a), .016 + .125*math.sin(a)) for a in (math.radians(5 + 85*i/14) for i in range(15))]
+    q = [lathe('tepi', 'rotan_tua', ring + [ring[0]], seg=56), lathe('kubah', 'rotan', dome, seg=56), lathe('pegangan', 'rotan_tua', ((0, .172), (.011, .170), (.016, .160), (.009, .150), (.013, .141), (0, .139)), seg=20)]
+    for i in range(12):
+        a = 2*math.pi*i/12; q.append(tube('rusuk', 'rotan_tua', [((r + .002)*math.cos(a), (r + .002)*math.sin(a), z + .001) for r, z in dome[::2]], .0016, 6))
+    join('Tudung', q)
+    join('Gelas', [lathe('g', 'kaca', ((.026, .003), (.028, 0), (.034, .11), (.0318, .11), (.0262, .006), (0, .006)), seg=36)])
+    join('Air', [lathe('a', 'air', ((0, .078), (.0305, .078), (.0265, .007), (0, .007)), seg=30)])
+    q = [lathe('botol', 'amber', ((0, 0), (.021, 0), (.0235, .003), (.0235, .052), (.017, .061), (.0155, .066), (0, .066)), seg=30), lathe('tutup', 'cat', ((.0175, .064), (.0185, .066), (.0185, .081), (.0165, .083), (0, .083)), seg=24),
+         lathe('label', 'cat', ((.0239, .014), (.0239, .044)), seg=30)]
+    q.append(box('strip', 'logam', (.075, -.012, .002), (.075, .032, .0015), .0006, Matrix.Rotation(.5, 3, 'Z')))
+    for i in range(10):
+        v = Matrix.Rotation(.5, 3, 'Z') @ Vector((-.029 + (i % 5)*.0145, -.0075 + (i//5)*.015, 0)); q.append(lathe('pil', 'cat', ((0, .0035), (.0035, .003), (.0048, .0005), (.0048, 0)), (.075 + v.x, -.012 + v.y, .0027), seg=12))
+    join('Obat', q); export('hidangan')
+
 reset()
-for f in (loker, lemari, pintu, kulkas, wastafel_dapur, wastafel, kloset, bak_mandi, kasur, lampu, puing, rantai, lift, buku, bingkai): f()
+ALL = (loker, lemari, pintu, kulkas, lemari_cermin, lemari_kecil, kardus, wastafel_dapur, wastafel, kloset, bak_mandi, kasur, lampu, puing, rantai, lift, buku, bingkai, kabin, jendela, tirai, hidangan)
+only = sys.argv[sys.argv.index('--') + 2:]                       # nama model tertentu saja, kalau disebut
+for f in ALL:
+    if not only or f.__name__ in only: f()

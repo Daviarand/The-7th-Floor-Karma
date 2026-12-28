@@ -31,10 +31,12 @@ namespace SeventhFloor
         Transform punched;
         float punch;
 
-        public void SetLives(int lives)
+        /// <param name="most">Jumlah nyawa di awal; lilin sisanya disembunyikan.</param>
+        public void SetLives(int lives, int most = 3)
         {
             for (int i = 0; i < candles.Length; i++)
             {
+                candles[i].enabled = i < most;
                 bool lit = i < lives;
                 if (candles[i].sprite == candleLit && !lit) Punch(candles[i].transform);
                 candles[i].sprite = lit ? candleLit : candleOut;

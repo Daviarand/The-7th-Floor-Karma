@@ -136,6 +136,7 @@ public static partial class Floor7Setup
         SetupStory(hud, game);
         SetupControls(hud, game);
         SetupPauseMenu(canvas);
+        SetupReader(canvas);
     }
 
     static void SetupDanger(RectTransform hud)
@@ -163,13 +164,13 @@ public static partial class Floor7Setup
     {
         var ui = hud.gameObject.AddComponent<NotificationUI>();
         var top = new Vector2(0.5f, 1f);
-        var message = Rect("Pesan", hud, top, top, new Vector2(0, -150), new Vector2(1200, 90));
+        var message = Rect("Pesan", hud, top, top, new Vector2(0, -150), new Vector2(1640, 90));
         message.pivot = top;
         ui.messageGroup = message.gameObject.AddComponent<CanvasGroup>();
         ui.messageGroup.blocksRaycasts = false;
         var shade = Stretch("Alas", message, "bayangan", new Color(0, 0, 0, 0.55f));
         shade.rectTransform.sizeDelta = new Vector2(0, 60);
-        ui.messageText = Text("Tulisan", message, Serif, 44, Bone, Vector2.one * 0.5f, new Vector2(0, 6), new Vector2(1180, 90), TextAlignmentOptions.Center);
+        ui.messageText = Text("Tulisan", message, Serif, 44, Bone, Vector2.one * 0.5f, new Vector2(0, 6), new Vector2(1620, 90), TextAlignmentOptions.Center);
         Picture("Garis", message, "garis", new Color(Blood.r, Blood.g, Blood.b, 0.9f), new Vector2(0.5f, 0), new Vector2(0, 2), new Vector2(420, 2));
 
         // Petunjuk benda: kotak tombol dan tulisannya selalu di tengah bersama-sama.
@@ -260,7 +261,7 @@ public static partial class Floor7Setup
         var rows = new[]
         {
             ("WASD", "Jalan"), ("Shift", "Lari"), ("E", "Pakai / ambil"), ("F", "Senter"),
-            ("G", "Tahan: bidik koin, lepas: lempar"), ("M", "Peta tablet"), ("Esc", "Jeda"),
+            ("G", "Tahan: bidik koin, lepas: lempar"), ("M", "Peta di HP"), ("Esc", "Jeda"),
         };
         for (int i = 0; i < rows.Length; i++)
         {
@@ -283,7 +284,7 @@ public static partial class Floor7Setup
         var button = rt.gameObject.AddComponent<Button>();
         button.transition = Selectable.Transition.None;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
-        UnityEventTools.AddPersistentListener(button.onClick, onClick);
+        if (onClick != null) UnityEventTools.AddPersistentListener(button.onClick, onClick);
         var hover = rt.gameObject.AddComponent<MenuButton>();
         var left = new Vector2(0, 0.5f);
         hover.mark = Picture("Tanda", rt, null, Blood, left, new Vector2(-22, 0), new Vector2(3, size * 0.9f));
@@ -346,7 +347,8 @@ public static partial class Floor7Setup
         var pause = Object.FindFirstObjectByType<PauseMenuController>();
         var root = Rect("PauseMenuContainer", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         var options = Rect("PauseOptions", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        foreach (var page in new[] { root, options })
+        var notes = Rect("PauseNotes", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        foreach (var page in new[] { root, options, notes })
         {
             Stretch("Gelap", page, null, new Color(0.01f, 0.01f, 0.012f, 0.72f)).raycastTarget = true;
             var side = Stretch("Sisi", page, "gelap_kiri", new Color(0, 0, 0, 0.85f));
@@ -356,16 +358,50 @@ public static partial class Floor7Setup
         Text("Judul", root, Serif, 88, Bone, left, new Vector2(150, 230), new Vector2(900, 110), TextAlignmentOptions.Left, "Terjeda");
         TextButton("Btn_Resume", root, "LANJUTKAN", left, new Vector2(156, 90), pause.ResumeGame);
         TextButton("Btn_Restart", root, "ULANGI DARI LIFT", left, new Vector2(156, 20), pause.RestartLevel);
-        TextButton("Btn_Options", root, "PENGATURAN", left, new Vector2(156, -50), pause.OpenOptions);
-        TextButton("Btn_MainMenu", root, "MENU UTAMA", left, new Vector2(156, -120), pause.LoadMainMenu);
-        TextButton("Btn_Desktop", root, "KELUAR", left, new Vector2(156, -190), pause.QuitGame);
+        TextButton("Btn_Notes", root, "CATATAN IBU", left, new Vector2(156, -50), pause.OpenNotes);
+        TextButton("Btn_Options", root, "PENGATURAN", left, new Vector2(156, -120), pause.OpenOptions);
+        TextButton("Btn_MainMenu", root, "MENU UTAMA", left, new Vector2(156, -190), pause.LoadMainMenu);
+        TextButton("Btn_Desktop", root, "KELUAR", left, new Vector2(156, -260), pause.QuitGame);
+
+        Text("Judul", notes, Serif, 88, Bone, left, new Vector2(150, 230), new Vector2(900, 110), TextAlignmentOptions.Left, "Catatan Ibu");
+        var list = notes.gameObject.AddComponent<NoteList>();
+        list.countText = Text("Jumlah", notes, Sans, 28, Dim, left, new Vector2(156, 150), new Vector2(600, 40), TextAlignmentOptions.Left, "", 1f);
+        list.rows = NoteLibrary.Rooms.Select((room, i) => TextButton("Catatan " + room, notes, "", left, new Vector2(156, 80 - i * 56), null, 34f)).ToArray();
+        TextButton("Kembali", notes, "KEMBALI", left, new Vector2(156, -350), pause.CloseNotes, 34f);
         Text("Judul", options, Serif, 88, Bone, left, new Vector2(150, 230), new Vector2(900, 110), TextAlignmentOptions.Left, "Pengaturan");
         SettingsPage(options, new Vector2(156, 0), pause.CloseOptions).SetActive(true);
         pause.pauseMenuUI = root.gameObject;
         pause.optionsPanel = options.gameObject;
+        pause.notesPanel = notes.gameObject;
+        notes.gameObject.SetActive(false);
         root.gameObject.SetActive(false);
         options.gameObject.SetActive(false);
         EditorUtility.SetDirty(pause);
+    }
+
+    /// <summary>Kertas catatan ibu di tengah layar, di atas menu jeda sekalipun.</summary>
+    static void SetupReader(Transform canvas)
+    {
+        var middle = Vector2.one * 0.5f;
+        var root = Rect("Pembaca Catatan", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var page = Rect("Isi", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch("Gelap", page, null, new Color(0.01f, 0.01f, 0.012f, 0.86f)).raycastTarget = true;
+        var reader = root.gameObject.AddComponent<NoteReader>();
+        reader.page = page.gameObject.AddComponent<CanvasGroup>();
+        var paper = Picture("Kertas", page, "kertas", new Color(0.93f, 0.9f, 0.86f), middle, new Vector2(0, 14), new Vector2(690, 874));
+        paper.rectTransform.localRotation = Quaternion.Euler(0, 0, -1.6f);
+        reader.paper = paper.rectTransform;
+        reader.bodyText = Text("Tulisan", paper.transform, Font("NothingYouCouldDo"), 47, new Color(0.12f, 0.13f, 0.24f), middle, new Vector2(4, 10), new Vector2(540, 660), TextAlignmentOptions.Left);
+        reader.bodyText.lineSpacing = 14f;
+        // Bayangan huruf bawaan membuat tinta tampak kotor di kertas terang.
+        reader.bodyText.fontSharedMaterial.DisableKeyword("UNDERLAY_ON");
+        reader.placeText = Text("Tempat", page, SerifItalic, 34, Dim, new Vector2(0.5f, 0), new Vector2(0, 58), new Vector2(700, 44), TextAlignmentOptions.Center);
+        reader.countText = Text("Jumlah", page, Sans, 26, Dim, new Vector2(0.5f, 0), new Vector2(0, 26), new Vector2(700, 34), TextAlignmentOptions.Center, "", 1f);
+        KeyCap("Kotak", page, "E", new Vector2(1, 0), new Vector2(-150, 44));
+        Text("Simpan", page, Sans, 27, Bone, new Vector2(1, 0), new Vector2(-46, 44), new Vector2(96, 38), TextAlignmentOptions.Right, "Simpan", 1f);
+        reader.source = Object.FindFirstObjectByType<GameManager>().sfxSource;
+        reader.paperClip = Clip("Kertas.wav");
+        page.gameObject.SetActive(false);
     }
 
     /// <summary>Menu utama dan teks cutscene memakai huruf yang sama dengan permainan.</summary>
@@ -401,7 +437,27 @@ public static partial class Floor7Setup
         TextButton("SettingsButton", menu, "PENGATURAN", left, new Vector2(156, -136), manager.BukaSettings, 44f);
         TextButton("ExitButton", menu, "KELUAR", left, new Vector2(156, -212), manager.KeluarGame, 44f);
         manager.panelMenu = menu.gameObject;
-        manager.panelSettings = SettingsPage(canvas, new Vector2(156, -130), manager.TutupSettings);
+        manager.panelSettings = SettingsPage(canvas, new Vector2(156, -130), manager.KembaliKeMenu);
+
+        var pick = Rect("Kesulitan", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Text("Pilih", pick, Sans, 30, Dim, left, new Vector2(156, 22), new Vector2(700, 40), TextAlignmentOptions.Left, "PILIH KESULITAN", 8f);
+        void Option(string name, Difficulty difficulty, float y, UnityAction act)
+        {
+            var rules = DifficultyRules.For(difficulty);
+            TextButton(name, pick, rules.Name, left, new Vector2(156, y), act, 44f);
+            Text("Keterangan " + name, pick, Sans, 26, Dim, left, new Vector2(156, y - 42), new Vector2(900, 34), TextAlignmentOptions.Left, rules.Blurb, 1f);
+        }
+        Option("EasyButton", Difficulty.Easy, -50, manager.Mudah);
+        Option("MediumButton", Difficulty.Medium, -152, manager.Sedang);
+        Option("HardButton", Difficulty.Hard, -254, manager.Sulit);
+        TextButton("Kembali", pick, "KEMBALI", left, new Vector2(156, -362), manager.KembaliKeMenu, 34f);
+        manager.panelKesulitan = pick.gameObject;
+        manager.tandaDeveloper = Text("Tanda Developer", pick, Sans, 26, new Color(1f, 0.78f, 0.3f), left, new Vector2(520, 22), new Vector2(600, 34), TextAlignmentOptions.Left, "MODE DEVELOPER: tanpa cutscene, F1 membuka panel", 1f).gameObject;
+        pick.gameObject.SetActive(false);
+
+        var developer = TextButton("DeveloperButton", menu, "DEVELOPER", new Vector2(1, 0), new Vector2(-210, 58), manager.ModeDeveloper, 24f);
+        ((RectTransform)developer.transform).sizeDelta = new Vector2(190, 40);
+        manager.tombolDeveloper = developer.gameObject;
         Text("Saran", canvas, Sans, 22, new Color(Bone.r, Bone.g, Bone.b, 0.4f), Vector2.zero, new Vector2(156, 48), new Vector2(700, 30), TextAlignmentOptions.BottomLeft, "Lebih seram dengan headphone", 2f);
         EditorUtility.SetDirty(manager);
         EditorSceneManager.MarkSceneDirty(scene);

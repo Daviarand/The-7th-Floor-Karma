@@ -19,6 +19,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Objek Terkait")]
     public PhoneController phoneScript;
+    public PhoneInbox inbox;
     public AngelAI angel;
     public PlayerMovement playerScript;
     public CameraShake cameraShake;
@@ -71,6 +72,8 @@ public class GameManager : MonoBehaviour
         "Aku minta maaf, Bu... Aku minta maaf...",
         "Tolong biarkan aku pergi... Aku tidak mau terjebak selamanya..."
     };
+    [Tooltip("Pesan lama dari Ibu yang masuk ke HP setelah kunci pertama dan kedua")]
+    [TextArea(1, 3)] public string[] oldMessages = { "Sudah makan, Nak?", "Ibu tunggu di depan lift ya. Hati-hati di jalan." };
     [Tooltip("Muncul sesuai urutan kunci yang diambil")]
     [TextArea(2, 5)] public string[] memories =
     {
@@ -126,10 +129,12 @@ public class GameManager : MonoBehaviour
             bgmSource.Play();
         }
         ShowCoins(0);
-        view.SetLives(run.Lives);
+        view.SetLives(run.Lives, run.StartLives);
         view.SetKeys(0);
         NotificationUI.Instance.SetObjective("Cari 3 kunci untuk membuka lift");
 
+        if (DevMode.Active) gameObject.AddComponent<DevPanel>();
+        angel.Use(RunSession.Rules);
         angel.SpeedBonus = 0.25f * LoopCount;
         // Rumah ini tidak pulih sepenuhnya dari putaran sebelumnya.
         CurseDirector.Instance.SetResidue(0.14f * LoopCount);
@@ -156,9 +161,10 @@ public class GameManager : MonoBehaviour
 
         CanPause = true;
         playerScript.Frozen = false;
-        angel.BeginHunt();
+        if (!DevMode.AngelStopped) angel.BeginHunt();
         controlsHUD.Show(RunSession.Attempt == 0 && LoopCount == 0);
         NotificationUI.Instance.Show("Cari 3 kunci untuk membuka lift", 5f);
+        if (RunSession.Attempt == 0) NotificationUI.Instance.Show("Kuncinya disembunyikan di dalam perabot. Periksa laci dan lemari di tiap ruangan.", 6f);
         if (RunSession.Attempt > 0) NotificationUI.Instance.Show("Letak kunci berubah", 4f);
         storyPanel.Play(RunSession.RepeatingLoop ? retryLines : LoopCount == 0 ? introLoop0 : LoopCount == 1 ? introLoop1 : introLoop2);
     }
@@ -214,6 +220,7 @@ public class GameManager : MonoBehaviour
             ui.Show(keys == 1 ? "Dindingnya... retak" : "Rumah ini berubah menjadi batu");
             ui.Show("Langkahnya semakin cepat...");
             ui.SetObjective($"Cari {RunState.KeysNeeded - keys} kunci lagi");
+            if (keys <= oldMessages.Length) StartCoroutine(OldMessage(oldMessages[keys - 1]));
             return;
         }
         phoneScript.ForceClosePhoneAndDisable();
@@ -222,8 +229,15 @@ public class GameManager : MonoBehaviour
         ui.ShowNow("Lift terbuka. LARI!", 3f);
         ui.Show("Ia mengamuk dan tahu di mana kau berada");
         ui.Show("Tidak ada lagi tempat bersembunyi");
-        ui.Show("Tabletmu mati");
+        ui.Show("HP-mu mati");
         ui.SetObjective("Lari ke lift!");
+    }
+
+    // Setelah kabar tentang kunci dan perubahan rumahnya selesai dibaca.
+    IEnumerator OldMessage(string text)
+    {
+        yield return new WaitForSeconds(11f);
+        inbox.Receive("Ibu", text, "00.07");
     }
 
     void ShowCoins(int coins) => view.SetCoins(coins);
@@ -247,7 +261,7 @@ public class GameManager : MonoBehaviour
 
     void OnLifeLost(int lives)
     {
-        view.SetLives(lives);
+        view.SetLives(lives, run.StartLives);
         hurtFlash.Flash();
         if (lives <= 0) return;
         PlaySfx(sfxTerluka);

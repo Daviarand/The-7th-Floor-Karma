@@ -12,12 +12,39 @@ public class MainMenuManager : MonoBehaviour
     [Header("Panel")]
     public GameObject panelMenu;
     public GameObject panelSettings;
+    public GameObject panelKesulitan;
+    [Tooltip("Tidak ada di build expo")] public GameObject tombolDeveloper;
+    public GameObject tandaDeveloper;
 
-    // Fungsi tombol PLAY (Sekarang memanggil Coroutine)
-    public void MainkanGame()
+    bool developer, dimulai;
+
+    void Start() => tombolDeveloper.SetActive(DevMode.Available);
+
+    // Tombol MULAI: pilih kesulitan dulu.
+    public void MainkanGame() => BukaKesulitan(false);
+
+    /// <summary>Langsung bermain tanpa cutscene, dengan panel F1.</summary>
+    public void ModeDeveloper() => BukaKesulitan(true);
+
+    void BukaKesulitan(bool untukDeveloper)
     {
+        developer = untukDeveloper;
+        tandaDeveloper.SetActive(developer);
+        Tampilkan(panelKesulitan);
+    }
+
+    public void Mudah() => Mulai(Difficulty.Easy);
+    public void Sedang() => Mulai(Difficulty.Medium);
+    public void Sulit() => Mulai(Difficulty.Hard);
+
+    void Mulai(Difficulty tingkat)
+    {
+        if (dimulai) return;
+        dimulai = true;
+        DevMode.End();
+        if (developer) DevMode.Begin();
         // Permainan baru: denah baru dan cerita kembali ke putaran pertama.
-        RunSession.NewGame(Random.Range(1, int.MaxValue));
+        RunSession.NewGame(Random.Range(1, int.MaxValue), tingkat);
         PlayerPrefs.SetInt("LoopCount", 0);
         PlayerPrefs.Save();
         StartCoroutine(JedaPindahScene());
@@ -43,7 +70,7 @@ public class MainMenuManager : MonoBehaviour
         }
 
         // 2. Setelah suara selesai 100%, baru pindah scene
-        SceneManager.LoadScene("IntroCutscene");
+        SceneManager.LoadScene(DevMode.Active ? "MainScene" : "IntroCutscene");
     }
 
     public void KeluarGame()
@@ -60,13 +87,13 @@ public class MainMenuManager : MonoBehaviour
         #endif
     }
 
-    public void BukaSettings() => TampilkanSettings(true);
-    public void TutupSettings() => TampilkanSettings(false);
+    public void BukaSettings() => Tampilkan(panelSettings);
+    public void KembaliKeMenu() => Tampilkan(panelMenu);
 
-    void TampilkanSettings(bool buka)
+    void Tampilkan(GameObject halaman)
     {
+        if (dimulai) return;
         if (sumberSuara != null && suaraKlik != null) sumberSuara.PlayOneShot(suaraKlik);
-        panelSettings.SetActive(buka);
-        panelMenu.SetActive(!buka);
+        foreach (var p in new[] { panelMenu, panelSettings, panelKesulitan }) p.SetActive(p == halaman);
     }
 }

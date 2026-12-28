@@ -11,7 +11,8 @@ namespace SeventhFloor
     /// </summary>
     public class AngelBrain
     {
-        public const float MinSearch = 6f, MaxSearch = 10f;
+        /// <summary>Lama mencari paling sebentar dan paling lama (detik).</summary>
+        public Vector2 Search { get; set; } = new Vector2(6f, 10f);
 
         readonly Func<Vector3> nextPatrolPoint;
         readonly Func<Vector3, Vector3> searchPointNear;
@@ -88,7 +89,7 @@ namespace SeventhFloor
         void StartSearch(float now)
         {
             searchCenter = Destination;
-            searchUntil = now + UnityEngine.Random.Range(MinSearch, MaxSearch);
+            searchUntil = now + UnityEngine.Random.Range(Search.x, Search.y);
             GoTo(searchPointNear(searchCenter));
             Change(AngelState.Search);
         }

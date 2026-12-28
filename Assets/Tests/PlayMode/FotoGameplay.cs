@@ -52,6 +52,9 @@ public class FotoGameplay
         yield return null;
         Foto("menu-1-utama");
         var menu = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).First(m => m.GetType().Name == "MainMenuManager");
+        menu.SendMessage("ModeDeveloper");
+        yield return null;
+        Foto("menu-7-kesulitan");
         menu.SendMessage("BukaSettings");
         yield return null;
         Foto("menu-2-pengaturan");
@@ -69,6 +72,16 @@ public class FotoGameplay
         GameObject.Find("PauseManager").SendMessage("OpenOptions");
         yield return null;
         Foto("menu-4-jeda-pengaturan");
+        GameObject.Find("PauseManager").SendMessage("CloseOptions");
+        RunSession.NotesFound.Add(RoomType.Dapur);
+        RunSession.NotesFound.Add(RoomType.KamarMandi);
+        GameObject.Find("PauseManager").SendMessage("OpenNotes");
+        yield return null;
+        Foto("menu-8-daftar-catatan");
+        NoteReader.Instance.Show(RoomType.KamarOrangTua);
+        yield return new WaitForSecondsRealtime(0.4f);
+        Foto("menu-9-catatan");
+        NoteReader.Instance.Close();
         GameObject.Find("PauseManager").SendMessage("ResumeGame");
         yield return SceneManager.LoadSceneAsync("OutroCutscene");
         yield return new WaitForSeconds(6f);
@@ -97,41 +110,54 @@ public class FotoGameplay
         Foto("game-20-tertangkap");
     }
 
+    /// <summary>Berdiri di depan perabot dan menatap isinya.</summary>
+    static void Hadapi(Transform pemain, Searchable perabot)
+    {
+        var tengah = perabot.transform.Find("Area Tatap").GetComponent<BoxCollider>().bounds.center;
+        var depan = perabot.front.forward;
+        var pilihan = Enumerable.Range(0, 24).SelectMany(i => new[] { 1.1f, 1.4f, 1.7f }.Select(r => Quaternion.Euler(0, i * 15f, 0) * depan * r))
+            .Where(d => UnityEngine.AI.NavMesh.SamplePosition(new Vector3(tengah.x, 0, tengah.z) + d, out _, 0.12f, UnityEngine.AI.NavMesh.AllAreas))
+            .Select(d => new Vector3(tengah.x, 1.58f, tengah.z) + d)
+            .Where(m => !Physics.Linecast(m, Vector3.MoveTowards(tengah, m, 0.5f), ~0, QueryTriggerInteraction.Ignore));
+        var mata = pilihan.OrderByDescending(m => Vector3.Dot((m - tengah).normalized, depan)).DefaultIfEmpty(tengah + depan * 1.3f).First();
+        Lihat(pemain, mata, tengah);
+    }
+
     [UnityTest]
-    public IEnumerator Tablet()
+    public IEnumerator Hp()
     {
         RunSession.NewGame(3);
+        Time.timeScale = 6f;
         yield return SceneManager.LoadSceneAsync("MainScene");
         yield return new WaitForSeconds(9f);
+        Time.timeScale = 1f;
         var angel = AngelAI.Instance;
         angel.StopHunt();
-        var tablet = Object.FindFirstObjectByType<PhoneController>();
+        var hp = Object.FindFirstObjectByType<PhoneController>();
         var pemain = GameObject.FindGameObjectWithTag("Player").transform;
         var lantai = FloorBuilder.Instance;
-        var kunci = lantai.KeysLeft.First();
         var kosong = lantai.Layout.Rooms.First(r => r.Type != RoomType.Lobi && !lantai.KeyRooms.Contains(r.Type));
         void Pergi(Vector3 ke) => pemain.GetComponent<PlayerMovement>().Teleport(lantai.NearestWalkable(ke), pemain.rotation);
+        hp.SendMessage("TogglePhone");
+        yield return new WaitForSeconds(1f);
+        Foto("game-22-hp-awal");
         Pergi(lantai.Layout.AreaCenter(kosong.Area));
         yield return new WaitForSeconds(1f);
-        Foto("game-21-ruangan-kosong");
-        tablet.SendMessage("TogglePhone");
-        yield return new WaitForSeconds(0.13f);
-        Foto("game-22-tablet-naik");
-        yield return new WaitForSeconds(1f);
-        Foto("game-23-tablet-kosong");
-        Pergi(lantai.Layout.AreaCenter(lantai.Layout.Room(kunci.Room).Area));
-        yield return new WaitForSeconds(0.6f);
-        Foto("game-24-tablet-kunci");
-        var ruang = lantai.Layout.Room(kunci.Room).Area;
-        Pergi(lantai.Layout.CellCenter(ruang.min) + new Vector3(0, 0, -4f));
-        pemain.GetComponent<Flashlight>().Toggle();
-        yield return new WaitForSeconds(0.6f);
-        Foto("game-25-tablet-senter");
+        Foto("game-23-hp-ruangan");
+        Object.FindFirstObjectByType<PhoneInbox>().Receive("Ibu", "Sudah makan, Nak?", "00.07");
         Pergi(lantai.PlayerSpawn);
+        yield return new WaitForSeconds(1f);
+        Foto("game-24-hp-pesan");
+        pemain.GetComponent<Flashlight>().Toggle();
+        MapFog.RevealAll = true;
+        yield return new WaitForSeconds(1f);
+        Foto("game-25-hp-semua-peta");
+        MapFog.RevealAll = false;
+        pemain.GetComponent<Flashlight>().Toggle();
         angel.Relocate(lantai.NearestWalkable(pemain.position + pemain.forward * 5f));
         yield return new WaitForSeconds(0.6f);
-        Foto("game-26-tablet-gangguan");
-        tablet.SendMessage("TogglePhone");
+        Foto("game-26-hp-gangguan");
+        hp.SendMessage("TogglePhone");
         yield return new WaitForSeconds(0.6f);
         RunSession.Current.TakeCoin();
         var pelempar = pemain.GetComponent<CoinThrower>();
@@ -148,6 +174,44 @@ public class FotoGameplay
         Foto("game-28-melambat");
     }
 
+    /// <summary>Tiap jenis perabot saat tertutup dan terbuka di ruangannya, dari mata pemain.</summary>
+    [UnityTest]
+    public IEnumerator Perabot()
+    {
+        RunSession.NewGame(3);
+        Time.timeScale = 6f;
+        yield return SceneManager.LoadSceneAsync("MainScene");
+        yield return new WaitForSeconds(9f);
+        Time.timeScale = 1f;
+        AngelAI.Instance.StopHunt();
+        var lantai = FloorBuilder.Instance;
+        var pemain = GameObject.FindGameObjectWithTag("Player").transform;
+        pemain.GetComponent<PlayerMovement>().enabled = false;
+        pemain.GetComponent<Flashlight>().Toggle();
+        foreach (var kunci in lantai.KeysLeft.ToArray())
+        {
+            var tempat = kunci.GetComponentInParent<Searchable>();
+            Hadapi(pemain, tempat);
+            yield return new WaitForSeconds(0.3f);
+            Foto($"cari-kunci-{tempat.label}-a");
+            tempat.Interact();
+            yield return new WaitForSeconds(tempat.seconds + 0.2f);
+            Foto($"cari-kunci-{tempat.label}-b");
+        }
+        var surat = lantai.GetComponentInChildren<NoteItem>(true).GetComponentInParent<Searchable>();
+        Hadapi(pemain, surat);
+        surat.Interact();
+        yield return new WaitForSeconds(surat.seconds + 0.2f);
+        Foto("cari-catatan");
+        foreach (var jenis in lantai.Furniture.Where(f => !f.IsOpen).GroupBy(f => f.label).Select(g => g.OrderByDescending(f => f.Stored).First()).ToArray())
+        {
+            Hadapi(pemain, jenis);
+            jenis.Interact();
+            yield return new WaitForSeconds(jenis.seconds + 0.2f);
+            Foto($"cari-{jenis.label}");
+        }
+    }
+
     [UnityTest]
     public IEnumerator Ambil()
     {
@@ -161,10 +225,11 @@ public class FotoGameplay
         var angel = GameObject.Find("WeepingAngel");
         foreach (var s in angel.GetComponents<MonoBehaviour>()) s.enabled = false;
 
-        var kunci = Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None).First();
-        var k = kunci.transform.position;
-        Lihat(pemain, k + new Vector3(k.x > 0 ? -0.9f : 0.9f, 0, 1.2f), k);
-        yield return new WaitForSeconds(0.5f);
+        var kunci = FloorBuilder.Instance.KeysLeft.First();
+        var tempat = kunci.GetComponentInParent<Searchable>();
+        Hadapi(pemain, tempat);
+        tempat.Interact();
+        yield return new WaitForSeconds(tempat.seconds + 0.2f);
         Foto("game-2-kunci");
         kunci.Interact();
         yield return new WaitForSeconds(0.3f);
@@ -211,9 +276,10 @@ public class FotoGameplay
         yield return null; yield return null;
         Foto("game-11-gelap-dengan-senter");
         FloorBuilder.Instance.GetComponent<LampEffects>().Dark = false;
-        var baterai = Object.FindFirstObjectByType<BatteryItem>().transform.position;
-        Lihat(pemain, baterai + new Vector3(baterai.x > 0 ? -0.9f : 0.9f, 0, 1f), baterai);
-        yield return new WaitForSeconds(0.3f);
+        var simpanan = FloorBuilder.Instance.Furniture.First(f => f.GetComponentInChildren<BatteryItem>(true) != null && !f.IsOpen);
+        Hadapi(pemain, simpanan);
+        simpanan.Interact();
+        yield return new WaitForSeconds(simpanan.seconds + 0.2f);
         Foto("game-12-baterai");
         // Bidikan koin, koin melayang, dan riak bunyinya.
         for (int i = 0; i < 4; i++) RunSession.Current.TakeCoin();

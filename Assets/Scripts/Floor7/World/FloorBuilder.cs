@@ -9,7 +9,7 @@ namespace SeventhFloor
 {
     /// <summary>Membangun Lantai 7 dari denah: dinding, ruangan, lampu, jalur Angel, kunci, dan koin.</summary>
     [DefaultExecutionOrder(-100)]
-    [RequireComponent(typeof(NavMeshSurface), typeof(LightDistanceCuller))]
+    [RequireComponent(typeof(NavMeshSurface), typeof(LightDistanceCuller), typeof(MapFog))]
     public class FloorBuilder : MonoBehaviour
     {
         public static FloorBuilder Instance { get; private set; }
@@ -35,6 +35,7 @@ namespace SeventhFloor
         public GameObject keyPrefab;
         public GameObject coinPrefab;
         public GameObject batteryPrefab;
+        public GameObject notePrefab;
 
         [Header("Hiasan tanpa collider")]
         public GameObject[] wallDecor;
@@ -53,17 +54,23 @@ namespace SeventhFloor
         public int coinCount = 20;
         public int lockerCount = 10;
         public int batteryCount = 5;
-        [Tooltip("Jumlah koin yang diletakkan di dalam ruangan")] public int coinsInRooms = 8;
+        [Tooltip("Catatan ibu pada tiap percobaan")] public int noteCount = 4;
+        [Tooltip("Bagian dari coinCount yang disimpan di dalam perabot")] public int coinsInFurniture = 5;
+        [Tooltip("Jumlah koin yang tergeletak di lantai ruangan")] public int coinsInRooms = 6;
         [Tooltip("Satu lampu untuk tiap sekian sel lorong")] public int corridorLampEvery = 3;
         public float minAngelDistance = 15f;
 
         Transform content;
         NavMeshSurface surface;
+        MapFog fog;
+        /// <summary>Pintu menurut sisi sel; tiap pintu tercatat dari kedua sisinya.</summary>
+        readonly Dictionary<(Vector2Int cell, Vector2Int dir), Door> doors = new Dictionary<(Vector2Int, Vector2Int), Door>();
         readonly List<Light> lamps = new List<Light>();
         /// <summary>Tinggi benda di tiap dinding; dinding yang tidak tercatat masih kosong.</summary>
         readonly Dictionary<(Vector2Int cell, Vector2Int dir), WallUse> walls = new Dictionary<(Vector2Int, Vector2Int), WallUse>();
         readonly List<Transform> lockers = new List<Transform>();
         readonly List<KeyItem> keys = new List<KeyItem>();
+        readonly List<Searchable> furniture = new List<Searchable>();
 
         struct WallUse
         {
@@ -72,6 +79,8 @@ namespace SeventhFloor
         }
 
         public IReadOnlyList<Light> Lamps => lamps;
+        /// <summary>Semua perabot yang bisa dibuka, termasuk yang di lorong.</summary>
+        public IReadOnlyList<Searchable> Furniture => furniture;
         /// <summary>Kunci yang belum diambil.</summary>
         public IEnumerable<KeyItem> KeysLeft => keys.Where(k => k != null && k.CanInteract);
         /// <summary>Ruangan yang mendapat kunci pada putaran ini, termasuk yang sudah diambil.</summary>
@@ -101,6 +110,10 @@ namespace SeventhFloor
             walls.Clear();
             lockers.Clear();
             keys.Clear();
+            furniture.Clear();
+            doors.Clear();
+            if (fog == null) fog = GetComponent<MapFog>();
+            fog.Clear();
             Layout = FloorLayoutGenerator.Generate(seed);
             content = new GameObject("Isi Lantai").transform;
             content.SetParent(transform, false);
@@ -114,8 +127,7 @@ namespace SeventhFloor
             BuildLamps();
             BakeNavMesh();
             ChooseSpawns(liftEdge);
-            var keySpots = PlaceKeys(rooms, keySeed, usedKeySpots);
-            PlaceBatteries(rooms, keySpots, new Random(unchecked(keySeed + 29)));
+            FillFurniture(keySeed, usedKeySpots);
             PlaceCoins(rooms, new Random(unchecked(keySeed + 17)));
             GetComponent<LightDistanceCuller>().SetLights(lamps);
             if (TryGetComponent<LampEffects>(out var effects)) effects.SetLamps(lamps);
@@ -153,9 +165,10 @@ namespace SeventhFloor
                 Spawn(ceilingPrefab, pos, Quaternion.identity);
                 var room = Layout.RoomAt(cell);
                 var mapCell = Spawn(mapCellPrefab, pos, Quaternion.identity);
+                var tile = mapCell.GetComponentInChildren<Renderer>();
+                if (room != null) tile.sharedMaterial = room.Value.Type == RoomType.Lobi ? mapLobbyMaterial : mapRoomMaterial;
+                fog.Add(tile, cell, cell);
                 if (room == null) continue;
-                mapCell.GetComponentInChildren<Renderer>().sharedMaterial =
-                    room.Value.Type == RoomType.Lobi ? mapLobbyMaterial : mapRoomMaterial;
                 var material = PrefabFor(room.Value.Type).floorMaterial;
                 if (material != null) floor.GetComponentInChildren<Renderer>().sharedMaterial = material;
             }
@@ -191,9 +204,11 @@ namespace SeventhFloor
                         : cell == lift.cell && dir == lift.dir ? liftPrefab : wallPrefab;
                     var outward = new Vector3(dir.x, 0, dir.y);
                     var position = Layout.CellCenter(cell) + outward * (FloorLayout.CellSize * 0.5f);
-                    Spawn(prefab, position, Quaternion.LookRotation(outward));
-                    var mapWall = Spawn(mapWallPrefab, position, Quaternion.LookRotation(outward));
-                    if (prefab != wallPrefab) mapWall.GetComponentInChildren<Renderer>().sharedMaterial = mapDoorMaterial;
+                    var built = Spawn(prefab, position, Quaternion.LookRotation(outward));
+                    if (type == EdgeType.Door) doors[(cell, dir)] = doors[(cell + dir, -dir)] = built.GetComponentInChildren<Door>();
+                    var line = Spawn(mapWallPrefab, position, Quaternion.LookRotation(outward)).GetComponentInChildren<Renderer>();
+                    if (prefab != wallPrefab) line.sharedMaterial = mapDoorMaterial;
+                    fog.Add(line, cell, cell + dir);
                     AddPosts(posts, cell, dir);
                 }
 
@@ -391,40 +406,44 @@ namespace SeventhFloor
             }
         }
 
-        List<string> PlaceKeys(Dictionary<RoomType, RoomContent> rooms, int keySeed, ISet<string> used)
+        /// <summary>Kunci, baterai, dan sebagian koin disimpan di dalam perabot.</summary>
+        void FillFurniture(int keySeed, ISet<string> used)
         {
             var rng = new Random(keySeed);
-            var chosen = new List<string>();
             KeyRooms = KeyPlanner.Pick(Layout, keySeed);
-            foreach (var type in KeyRooms)
+            furniture.AddRange(content.GetComponentsInChildren<Searchable>());
+            // Nama tetap untuk denah yang sama, supaya tempat kunci sebelumnya bisa dihindari.
+            var names = new List<string>();
+            foreach (var f in furniture)
             {
-                var spots = rooms[type].keySpots;
-                int i = rng.Next(spots.Length);
-                if (used != null && used.Contains($"{type}:{i}")) i = (i + 1) % spots.Length;
-                chosen.Add($"{type}:{i}");
-                var key = Instantiate(keyPrefab, spots[i].position, Quaternion.identity, content).GetComponent<KeyItem>();
-                key.Room = type;
-                keys.Add(key);
+                f.Room = Layout.RoomAt(FloorLayout.CellAt(transform.InverseTransformPoint(f.transform.position)))?.Type;
+                names.Add($"{f.Room}:{furniture.Take(names.Count).Count(o => o.Room == f.Room)}");
             }
-            if (used != null)
+            var avoid = used == null ? null : new HashSet<int>(Enumerable.Range(0, names.Count).Where(i => used.Contains(names[i])));
+            var plan = LootPlanner.Plan(furniture.Select(f => f.Room).ToList(), KeyRooms, NoteLibrary.Pick(noteCount, RunSession.NotesFound, rng), batteryCount, coinsInFurniture, avoid, rng);
+            used?.Clear();
+            for (int i = 0; i < plan.Length; i++)
             {
-                used.Clear();
-                used.UnionWith(chosen);
+                var slots = furniture[i].slots.ToList();
+                FloorLayoutGenerator.Shuffle(slots, rng);
+                for (int n = 0; n < plan[i].Count; n++) Store(furniture[i], slots[n % slots.Count], plan[i][n], rng);
+                if (plan[i].Contains(Loot.Key)) used?.Add(names[i]);
             }
-            return chosen;
         }
 
-        // Memakai titik kunci yang kosong, paling banyak satu per ruangan supaya tersebar.
-        void PlaceBatteries(Dictionary<RoomType, RoomContent> rooms, List<string> keySpots, Random rng)
+        void Store(Searchable place, Transform slot, Loot kind, Random rng)
         {
-            var types = rooms.Keys.Where(t => rooms[t].keySpots.Length > 0).OrderBy(t => t).ToList();
-            FloorLayoutGenerator.Shuffle(types, rng);
-            foreach (var type in types.Take(batteryCount))
+            var prefab = kind == Loot.Key ? keyPrefab : kind == Loot.Battery ? batteryPrefab : kind == Loot.Note ? notePrefab : coinPrefab;
+            var body = Instantiate(prefab, content);
+            if (body.TryGetComponent<KeyItem>(out var key))
             {
-                var free = Enumerable.Range(0, rooms[type].keySpots.Length).Where(i => !keySpots.Contains($"{type}:{i}")).ToList();
-                if (free.Count == 0) continue;
-                Instantiate(batteryPrefab, rooms[type].keySpots[free[rng.Next(free.Count)]].position, Quaternion.identity, content);
+                key.Settle();
+                key.Room = place.Room.Value;
+                keys.Add(key);
             }
+            if (body.TryGetComponent<CoinItem>(out var coin)) coin.stored = true;
+            if (body.TryGetComponent<NoteItem>(out var note)) note.Room = place.Room.Value;
+            place.Put(body, slot);
         }
 
         void PlaceCoins(Dictionary<RoomType, RoomContent> rooms, Random rng)
@@ -434,10 +453,13 @@ namespace SeventhFloor
                 .Select(c => transform.TransformPoint(Layout.CellCenter(c))).ToList();
             FloorLayoutGenerator.Shuffle(roomSpots, rng);
             FloorLayoutGenerator.Shuffle(corridorSpots, rng);
-            int inRooms = Mathf.Min(coinsInRooms, roomSpots.Count, coinCount);
-            foreach (var p in roomSpots.Take(inRooms).Concat(corridorSpots.Take(coinCount - inRooms)))
+            int loose = coinCount - coinsInFurniture, inRooms = Mathf.Min(coinsInRooms, roomSpots.Count, loose);
+            foreach (var p in roomSpots.Take(inRooms).Concat(corridorSpots.Take(loose - inRooms)))
                 Instantiate(coinPrefab, p, Quaternion.identity, content);
         }
+
+        /// <summary>Apakah pintu di sisi sel ini terbuka.</summary>
+        public bool IsDoorOpen(Vector2Int cell, Vector2Int dir) => doors.TryGetValue((cell, dir), out var door) && door != null && door.IsOpen;
 
         public Vector3 NearestWalkable(Vector3 position) =>
             NavMesh.SamplePosition(position, out var hit, 3f, NavMesh.AllAreas) ? hit.position : position;

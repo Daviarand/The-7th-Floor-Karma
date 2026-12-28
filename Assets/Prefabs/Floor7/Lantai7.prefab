@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8117591523151132782}
   - component: {fileID: 6034028218221463615}
   - component: {fileID: 1475427087676828087}
+  - component: {fileID: 6954784640451560961}
   - component: {fileID: 5086000199889679649}
   - component: {fileID: 6363161057765056662}
   - component: {fileID: 188094615483649305}
@@ -87,6 +88,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: SeventhFloor::SeventhFloor.LightDistanceCuller
   maxDistance: 18
   interval: 0.25
+--- !u!114 &6954784640451560961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735694463865116960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6bd57c5de6e62f499c714242304fe18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SeventhFloor::SeventhFloor.MapFog
+  steps: 2
+  near:
+  - 1
+  - 0.82
+  - 0.5
+  remembered: 0.2
+  darkness: {r: 0.035, g: 0.04, b: 0.05, a: 1}
+  fadeSpeed: 2.5
 --- !u!114 &5086000199889679649
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -123,6 +144,7 @@ MonoBehaviour:
   keyPrefab: {fileID: 1790478541330686867, guid: 59451e10bd0d70e429c7c4327f4cca84, type: 3}
   coinPrefab: {fileID: 7076354547111301139, guid: e100bc94054b12546870f2dcd18bf457, type: 3}
   batteryPrefab: {fileID: 9050580970969430017, guid: 0fe006193b2948d488cc42c18996652e, type: 3}
+  notePrefab: {fileID: 1609521250548170884, guid: adc8f3975edbae94fb11f6073e806f2d, type: 3}
   wallDecor:
   - {fileID: 6171007837586377211, guid: ccba27c3d5bb93f4d93bc9be782f7a06, type: 3}
   - {fileID: 3830279608464406980, guid: 7b833c3ee69088b4089b3d9b9aa425c6, type: 3}
@@ -156,7 +178,9 @@ MonoBehaviour:
   coinCount: 20
   lockerCount: 10
   batteryCount: 5
-  coinsInRooms: 8
+  noteCount: 4
+  coinsInFurniture: 5
+  coinsInRooms: 6
   corridorLampEvery: 3
   minAngelDistance: 15
 --- !u!114 &6363161057765056662

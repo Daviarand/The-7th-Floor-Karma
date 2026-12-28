@@ -6,16 +6,24 @@ namespace SeventhFloor
     public class RunState
     {
         public const int KeysNeeded = 3;
-        public const int MaxLives = 3;
         public const float ImmunitySeconds = 3f;
 
+        int coins;
         float immuneUntil = float.NegativeInfinity;
 
         public int Keys { get; private set; }
-        public int Coins { get; private set; }
-        public int Lives { get; private set; } = MaxLives;
+        public int Coins => EndlessCoins ? 99 : coins;
+        public int Lives { get; private set; }
+        public int StartLives { get; }
         public bool IsOver { get; private set; }
         public bool LiftOpen => Keys >= KeysNeeded;
+
+        /// <summary>Hanya untuk mode developer.</summary>
+        public bool Invincible { get; set; }
+        /// <summary>Hanya untuk mode developer.</summary>
+        public bool EndlessCoins { get; set; }
+
+        public RunState(int lives = 3) => Lives = StartLives = lives;
 
         public event Action<int> KeyTaken;
         public event Action<int> CoinTaken;
@@ -36,7 +44,7 @@ namespace SeventhFloor
         public void TakeCoin()
         {
             if (IsOver) return;
-            Coins++;
+            coins++;
             CoinTaken?.Invoke(Coins);
         }
 
@@ -44,7 +52,7 @@ namespace SeventhFloor
         public bool UseCoin()
         {
             if (IsOver || Coins <= 0) return false;
-            Coins--;
+            if (!EndlessCoins) coins--;
             CoinUsed?.Invoke(Coins);
             return true;
         }
@@ -52,7 +60,7 @@ namespace SeventhFloor
         /// <returns>false jika pemain masih kebal atau putaran sudah berakhir.</returns>
         public bool LoseLife(float now)
         {
-            if (IsOver || now < immuneUntil) return false;
+            if (IsOver || Invincible || now < immuneUntil) return false;
             immuneUntil = now + ImmunitySeconds;
             Lives--;
             if (Lives <= 0) IsOver = true;

@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace SeventhFloor
 {
-    /// <summary>Nama ruangan di pojok kanan bawah saat pemain masuk, beserta ada tidaknya kunci.</summary>
+    /// <summary>Nama ruangan di pojok kanan bawah saat pemain masuk, beserta ada tidaknya kunci bila kesulitannya mengizinkan.</summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class ZoneLabel : MonoBehaviour
     {
         public TMP_Text nameText, detailText;
-        public PhoneController tablet;
+        public PhoneController phone;
         public float seconds = 4.5f;
         public Color plain = new Color(0.9f, 0.87f, 0.81f, 0.7f);
         public Color found = new Color(0.95f, 0.76f, 0.38f);
@@ -47,11 +47,11 @@ namespace SeventhFloor
             if (Time.time < until)
             {
                 var status = scout.Status(shown);
-                detailText.text = RoomScout.Describe(shown, status);
+                detailText.text = RoomScout.Hint(shown, status);
                 detailText.color = status == RoomStatus.HasKey ? found : plain;
             }
-            // Tablet menampilkan keterangan yang sama di tempat yang sama.
-            bool visible = Time.time < until && (tablet == null || !tablet.Visible);
+            // HP menampilkan keterangan yang sama di tempat yang sama.
+            bool visible = Time.time < until && (phone == null || !phone.Visible);
             group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, Time.deltaTime * (visible ? 4f : 2.5f));
         }
     }

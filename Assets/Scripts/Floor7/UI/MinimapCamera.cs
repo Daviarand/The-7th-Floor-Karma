@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Kamera peta di tablet. Peta ikut berputar, jadi arah depan pemain selalu di atas layar.
+/// Kamera peta di HP. Peta ikut berputar, jadi arah depan pemain selalu di atas layar.
 /// Gambarnya rusak saat Angel dekat.
 /// </summary>
 public class MinimapCamera : MonoBehaviour
@@ -41,7 +41,7 @@ public class MinimapCamera : MonoBehaviour
         mapCam.nearClipPlane = 1f;
         mapCam.farClipPlane = height + 5f;
         mapCam.targetTexture = targetTexture;
-        const int w = 225, h = 300;
+        const int w = 192, h = 400;
         noise = new Texture2D(w, h, TextureFormat.RGB24, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Repeat };
         var dots = new Color[w * h];
         // Baris terang dan gelap acak, seperti gambar digital yang sobek.
@@ -64,7 +64,7 @@ public class MinimapCamera : MonoBehaviour
     void LateUpdate()
     {
         UpdateInterference();
-        // Peta hanya digambar selama tabletnya terlihat.
+        // Peta hanya digambar selama HP-nya terlihat.
         mapCam.enabled = phone == null || phone.Visible;
         if (staticImage != null)
         {

@@ -12,12 +12,15 @@ Peta AO, kekasaran, dan logam digabung menjadi satu file `*_mask.jpg`.
 
 ## Human Base Meshes, Blender Studio (CC0)
 
-Tangan yang memegang tablet dipotong dari `GEO-body_male_realistic`, paket `human-base-meshes-bundle-v1.4.1`, https://www.blender.org/download/demo-files/#assets. Pose, tekstur, lengan baju, dan tabletnya dibuat oleh `Tools/Blender/buat_tangan.py`.
+Dari paket `human-base-meshes-bundle-v1.4.1`, https://www.blender.org/download/demo-files/#assets:
+
+- Tangan yang memegang HP dipotong dari `GEO-body_male_realistic`. Pose, tekstur, dan lengan bajunya dibuat oleh `Tools/Blender/buat_tangan.py`, HP-nya oleh `buat_hp.py` dan `gambar_retak.py`.
 
 ## Font (SIL Open Font License 1.1)
 
 - **Cormorant Garamond** (judul, pesan, cerita), lisensi di `Assets/Art/Fonts/OFL-Cormorant.txt`.
 - **Barlow Condensed** (tombol, angka, petunjuk), lisensi di `Assets/Art/Fonts/OFL-Barlow.txt`.
+- **Nothing You Could Do** (tulisan tangan Ibu), lisensi di `Assets/Art/Fonts/NothingYouCouldDo-OFL.txt`.
 
 ## Buatan sendiri
 
@@ -25,7 +28,7 @@ Tangan yang memegang tablet dipotong dari `GEO-body_male_realistic`, paket `huma
 - `Assets/Art/Surfaces/kutukan_noise.png` dan shader `Floor7/Kutukan`.
 - Tekstur batu Angel di `Assets/Art/Angel`, diolah dari tekstur asli model Weeping Angel dengan `Tools/Tekstur/angel.py`. Lisensinya mengikuti model aslinya.
 - Ikon antarmuka di `Assets/Art/UI` dan gambar krayon anak di `Assets/Art/Surfaces/gambar`, dibuat dengan `Tools/Tekstur/ui.py`.
-- Suara sintetis: `Koin`, `KoinLempar`, `KoinJatuh`, `KoinPutar`, `Kunci`, `Gempa`, `Terluka`, `Gesek`, `Jantung`, `Listrik`, `Gagang`, `Ketahuan`, `Loker`, `LokerRusak`, `Statis`, `Senter`, `Baterai`, `Latar0`-`Latar3`, `Isak`, `Bisik`, `Retak`, `Tetes`.
+- Suara sintetis: `Koin`, `KoinLempar`, `KoinJatuh`, `KoinPutar`, `Kunci`, `Gempa`, `Terluka`, `Gesek`, `Jantung`, `Listrik`, `Gagang`, `Ketahuan`, `Loker`, `LokerRusak`, `Statis`, `Senter`, `Baterai`, `Latar0`-`Latar3`, `Isak`, `Bisik`, `Retak`, `Tetes`, `BukaKayu`, `TutupKayu`, `BukaLogam`, `BukaKardus`, `BukaKulkas`, `HP`, `Getar`, `Kertas`.
 - Foto ibu di `Assets/Art/Surfaces/foto`, diolah dari satu adegan video intro project ini.
 
 ## Bawaan project lama

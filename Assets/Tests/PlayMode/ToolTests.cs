@@ -60,9 +60,10 @@ public class ToolTests : AngelTestBase
     public IEnumerator BateraiTersebarDanMengisiSenter()
     {
         yield return SiapkanAlat();
-        var semua = Object.FindObjectsByType<BatteryItem>(FindObjectsSortMode.None);
+        var semua = Object.FindObjectsByType<BatteryItem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         Assert.AreEqual(5, semua.Length);
-        var kunci = Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None);
+        Assert.AreEqual(5, semua.Select(b => b.GetComponentInParent<Searchable>().Room).Distinct().Count(), "baterai menumpuk di satu ruangan");
+        var kunci = Builder.KeysLeft;
         Assert.IsFalse(semua.Any(b => kunci.Any(k => Vector3.Distance(b.transform.position, k.transform.position) < 0.3f)), "baterai menumpuk dengan kunci");
         semua[0].Interact();
         yield return null;

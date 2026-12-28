@@ -8,10 +8,6 @@ using UnityEngine.TestTools;
 
 public class FloorBuilderTests : FloorTestBase
 {
-    static Vector2Int Sel(Vector3 p) => new Vector2Int(
-        Mathf.RoundToInt(p.x / FloorLayout.CellSize + (FloorLayout.Size - 1) * 0.5f),
-        Mathf.RoundToInt(p.z / FloorLayout.CellSize + (FloorLayout.Size - 1) * 0.5f));
-
     void PastikanTercapai(Vector3 dari, Vector3 ke, string nama, bool ruanganSama = true)
     {
         Assert.IsTrue(NavMesh.SamplePosition(dari, out var a, 1f, NavMesh.AllAreas), $"{nama}: titik mulai di luar NavMesh");
@@ -31,20 +27,18 @@ public class FloorBuilderTests : FloorTestBase
         {
             Builder.Build(s, s);
             yield return null;
-            foreach (var kunci in Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None))
-                PastikanTercapai(Builder.PlayerSpawn, kunci.transform.position, $"seed {s} kunci {kunci.transform.position}");
-            foreach (var isi in Object.FindObjectsByType<RoomContent>(FindObjectsSortMode.None))
-                foreach (var titik in isi.keySpots)
-                    PastikanTercapai(Builder.PlayerSpawn, titik.position, $"seed {s} {isi.type}/{titik.name}");
+            Assert.AreEqual(3, Builder.KeysLeft.Count(), $"seed {s}");
+            foreach (var room in Builder.Layout.Rooms.Where(r => r.Type != RoomType.Lobi))
+                Assert.GreaterOrEqual(Builder.Furniture.Count(f => f.Room == room.Type), 3, $"seed {s} {room.Type}: perabot yang bisa dibuka terlalu sedikit");
             var lift = Object.FindObjectsByType<LiftExit>(FindObjectsSortMode.None).Single();
             PastikanTercapai(Builder.PlayerSpawn, lift.transform.position, $"seed {s} lift", false);
             PastikanTercapai(Builder.PlayerSpawn, Builder.AngelSpawn, $"seed {s} angel");
         }
     }
 
-    /// <summary>Perabot dinding tidak boleh menutup pintu atau menghalangi tatapan ke tempat kunci.</summary>
+    /// <summary>Perabot dinding tidak boleh menutup pintu, dan semua yang bisa dibuka di ruangan harus terjangkau.</summary>
     [UnityTest]
-    public IEnumerator PerabotTidakMenghalangiPintuDanKunci()
+    public IEnumerator PintuTidakTertutupDanPerabotBisaDibuka()
     {
         var gagal = new System.Collections.Generic.List<string>();
         for (int s = 0; s < 20; s++)
@@ -62,30 +56,10 @@ public class FloorBuilderTests : FloorTestBase
                     && Enumerable.Range(1, jalur.corners.Length - 1).Sum(i => Vector3.Distance(jalur.corners[i - 1], jalur.corners[i])) < 3f;
                 if (!lewat) gagal.Add($"seed {s} pintu {t.position}");
             }
-            foreach (var isi in Object.FindObjectsByType<RoomContent>(FindObjectsSortMode.None))
-                foreach (var titik in isi.keySpots)
-                    if (!BisaDitatap(titik.position)) gagal.Add($"seed {s} {isi.type}/{titik.name}");
+            foreach (var f in Builder.Furniture)
+                if (TempatMembuka(f) == null) gagal.Add($"seed {s} {f.Room}/{f.transform.parent.name}/{f.name} {f.transform.position}");
         }
         Assert.IsEmpty(gagal, string.Join("\n", gagal));
-    }
-
-    // Ada tempat berdiri yang terjangkau, dalam jarak ambil, tanpa benda padat di antaranya.
-    bool BisaDitatap(Vector3 benda)
-    {
-        var ruang = Builder.Layout.RoomAt(Sel(benda))?.Type;
-        var jalur = new NavMeshPath();
-        for (float r = 0.5f; r <= 1.9f; r += 0.2f)
-            for (int i = 0; i < 24; i++)
-            {
-                var kaki = new Vector3(benda.x, 0, benda.z) + Quaternion.Euler(0, i * 15f, 0) * Vector3.forward * r;
-                if (!NavMesh.SamplePosition(kaki, out var pijak, 0.15f, NavMesh.AllAreas) || Builder.Layout.RoomAt(Sel(pijak.position))?.Type != ruang) continue;
-                var mata = new Vector3(pijak.position.x, 1.58f, pijak.position.z);
-                if (Vector3.Distance(mata, benda) > 2.4f) continue;
-                if (Physics.Linecast(mata, Vector3.MoveTowards(benda, mata, 0.12f), ~0, QueryTriggerInteraction.Ignore)) continue;
-                NavMesh.CalculatePath(Builder.PlayerSpawn, pijak.position, NavMesh.AllAreas, jalur);
-                if (jalur.status == NavMeshPathStatus.PathComplete) return true;
-            }
-        return false;
     }
 
     [UnityTest]
@@ -93,8 +67,11 @@ public class FloorBuilderTests : FloorTestBase
     {
         Builder.Build(5, 5);
         yield return null;
-        Assert.AreEqual(3, Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None).Length);
-        Assert.AreEqual(20, Object.FindObjectsByType<CoinItem>(FindObjectsSortMode.None).Length);
+        Assert.AreEqual(3, Object.FindObjectsByType<KeyItem>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length);
+        Assert.AreEqual(0, Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None).Length, "kunci terlihat sebelum perabotnya dibuka");
+        var koin = Object.FindObjectsByType<CoinItem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Assert.AreEqual(20, koin.Length);
+        Assert.AreEqual(5, koin.Count(k => k.stored));
         Assert.AreEqual(8, Object.FindObjectsByType<RoomContent>(FindObjectsSortMode.None).Length);
         Assert.IsTrue(Builder.IsReady);
     }
@@ -119,7 +96,7 @@ public class FloorBuilderTests : FloorTestBase
         {
             Builder.Build(6, i, bekas);
             yield return null;
-            var baru = Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None).Select(k => k.transform.position).ToArray();
+            var baru = Builder.KeysLeft.Select(k => k.GetComponentInParent<Searchable>().transform.position).ToArray();
             CollectionAssert.IsEmpty(baru.Intersect(lama), $"percobaan {i}");
             lama = baru;
         }

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using SeventhFloor;
 using Unity.AI.Navigation;
 using UnityEditor;
@@ -35,6 +36,9 @@ public static partial class Floor7Setup
             case "kuningan": return M("metal_plate_02", 0xC79A4E, 0.6f, 0.7f);
             case "loker": return M("green_metal_rust", 0xA9BDB6, 1.2f);
             case "cat": return M("plastered_wall_04", 0xE4E0D4, 1f, 0.45f);
+            case "kardus": return M("plastered_wall_04", 0xA9814F, 0.9f, 1f);
+            case "lakban": return M("plastered_wall_04", 0xC9B48A, 1f, 0.5f);
+            case "cermin": return Mat("Cermin", 0x9FB0B4, 0.55f, 0.94f);
             case "porselen": return M("plastered_wall_04", 0xF4F2EC, 1.5f, 0.2f);
             case "seprai": return M("rough_linen", 0xCFC8BA, 0.5f);
             case "selimut": return M("gingham_check", 0x7F93B8, 0.6f);
@@ -104,6 +108,7 @@ public static partial class Floor7Setup
         var key = SavePart("Kunci", BuildKey);
         var coin = SavePart("Koin", BuildCoin);
         var battery = SavePart("Baterai", BuildBattery);
+        var note = SavePart("Catatan", BuildNote);
         BuildRipple();
         SavePart("Koin Lempar", BuildThrownCoin);
         var locker = SavePart("Loker", root => BuildLocker(root, "loker"));
@@ -153,7 +158,7 @@ public static partial class Floor7Setup
             b.mapDoorMaterial = Unlit("PetaPintu", 0xD8A040);
             b.wallPrefab = wall; b.postPrefab = post; b.floorPrefab = floor; b.ceilingPrefab = ceiling;
             b.lampPrefab = lamp; b.doorwayPrefab = doorway; b.liftPrefab = lift;
-            b.keyPrefab = key; b.coinPrefab = coin; b.batteryPrefab = battery; b.lockerPrefab = locker; b.roomPrefabs = rooms;
+            b.keyPrefab = key; b.coinPrefab = coin; b.batteryPrefab = battery; b.notePrefab = note; b.lockerPrefab = locker; b.roomPrefabs = rooms;
         });
         AssetDatabase.SaveAssets();
         Debug.Log("Floor7: prefab selesai dibuat.");
@@ -570,6 +575,36 @@ public static partial class Floor7Setup
         box.size = Vector3.one * 0.35f;
         box.isTrigger = true;
         root.gameObject.AddComponent<BatteryItem>().pickupClip = Clip("Baterai.wav");
+    }
+
+    /// <summary>Selembar kertas bertulisan yang pernah dilipat tiga.</summary>
+    static void BuildNote(Transform root)
+    {
+        const string path = PrefabDir + "/Kertas Catatan.asset";
+        const float w = 0.075f, h = 0.095f;
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (mesh == null)
+        {
+            mesh = new Mesh();
+            float[] z = { -h, -h / 3, h / 3, h }, y = { 0.012f, 0.002f, 0.009f, 0.001f }, v = { 0, 0.335f, 0.665f, 1 };
+            mesh.vertices = Enumerable.Range(0, 8).Select(i => new Vector3(i % 2 == 0 ? -w : w, y[i / 2] + (i % 2) * 0.003f, z[i / 2])).ToArray();
+            mesh.uv = Enumerable.Range(0, 8).Select(i => new Vector2(i % 2, v[i / 2])).ToArray();
+            mesh.triangles = Enumerable.Range(0, 3).SelectMany(i => new[] { 0, 2, 1, 1, 2, 3 }.Select(k => k + i * 2)).ToArray();
+            mesh.RecalculateNormals();
+            AssetDatabase.CreateAsset(mesh, path);
+        }
+        var sheet = Group(root, "Kertas").gameObject;
+        sheet.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var mat = Mat("Kertas Catatan", 0xFFFFFF, 0f, 0.05f, 0.22f);
+        var texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Custom/catatan.png");
+        mat.SetTexture("_BaseMap", texture);
+        mat.SetTexture("_EmissionMap", texture);
+        mat.SetFloat("_AlphaClip", 1);
+        mat.EnableKeyword("_ALPHATEST_ON");
+        mat.SetFloat("_Cull", 0);
+        mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+        sheet.AddComponent<MeshRenderer>().sharedMaterial = mat;
+        root.gameObject.AddComponent<NoteItem>();
     }
 
     static void BuildThrownCoin(Transform root)

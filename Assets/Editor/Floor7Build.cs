@@ -8,16 +8,27 @@ using UnityEngine;
 public static class Floor7Build
 {
     [MenuItem("Floor7/4. Build Windows")]
-    public static void Windows()
+    public static void Windows() => Build("Build The 7th Floor");
+
+    /// <summary>Sama, tetapi tanpa tombol DEVELOPER.</summary>
+    [MenuItem("Floor7/4b. Build untuk Expo")]
+    public static void Expo() => Build("Build The 7th Floor (Expo)", "FLOOR7_EXPO");
+
+    static void Build(string folder, params string[] defines)
     {
         // Menu utama harus menjadi scene pertama agar permainan dimulai dari sana.
         string[] order = { "MainMenuScene", "IntroCutscene", "MainScene", "OutroCutscene" };
         EditorBuildSettings.scenes = order.Select(n => new EditorBuildSettingsScene($"Assets/Scenes/{n}.unity", true)).ToArray();
 
         string dir = System.Environment.GetEnvironmentVariable("FLOOR7_BUILD_DIR");
-        if (string.IsNullOrEmpty(dir)) dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../Build The 7th Floor"));
-        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, Path.Combine(dir, "The7thFloorKarma.exe"),
-            BuildTarget.StandaloneWindows64, BuildOptions.None);
+        if (string.IsNullOrEmpty(dir)) dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", folder));
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = EditorBuildSettings.scenes.Select(s => s.path).ToArray(),
+            locationPathName = Path.Combine(dir, "The7thFloorKarma.exe"),
+            target = BuildTarget.StandaloneWindows64,
+            extraScriptingDefines = defines
+        });
         var s = report.summary;
         Debug.Log($"Floor7: Build {s.result}, {s.totalSize / 1048576} MB, {s.totalErrors} error, {dir}");
         if (Application.isBatchMode && s.result != BuildResult.Succeeded) EditorApplication.Exit(1);

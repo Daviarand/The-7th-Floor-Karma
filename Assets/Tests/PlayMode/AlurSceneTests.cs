@@ -27,6 +27,7 @@ public class AlurSceneTests
     {
         Time.timeScale = 1f;
         AudioListener.volume = 1f;
+        DevMode.End();
         PlayerPrefs.DeleteKey("LoopCount");
         var kosong = SceneManager.CreateScene("Kosong " + System.Guid.NewGuid());
         var lama = SceneManager.GetActiveScene();
@@ -35,14 +36,20 @@ public class AlurSceneTests
     }
 
     [UnityTest]
-    public IEnumerator TombolPlayMembukaIntroLaluPermainanBaru()
+    public IEnumerator MulaiMemilihKesulitanLaluIntroLaluPermainanBaru()
     {
         AudioListener.volume = 0f;
         PlayerPrefs.SetInt("LoopCount", 2);
         yield return SceneManager.LoadSceneAsync("MainMenuScene");
         yield return null;
-        Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b => b.name == "PlayButton").onClick.Invoke();
+        Tombol("PlayButton").onClick.Invoke();
+        Assert.IsNull(Tombol("PlayButton"), "menu utama masih terlihat");
+        Tombol("HardButton").onClick.Invoke();
+        // Klik kedua sebelum pindah tidak mengubah pilihan.
+        Tombol("EasyButton").onClick.Invoke();
         int denah = RunSession.Seed;
+        Assert.AreEqual(Difficulty.Hard, RunSession.Difficulty);
+        Assert.IsFalse(DevMode.Active);
         yield return TungguScene("IntroCutscene", 15f);
         Assert.AreEqual(0, PlayerPrefs.GetInt("LoopCount"));
         Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Single(m => m.GetType().Name == "CutsceneManager").SendMessage("MulaiGameplay");
@@ -50,6 +57,53 @@ public class AlurSceneTests
         yield return TungguScene("MainScene", 15f);
         Assert.AreEqual(denah, RunSession.Seed);
         Assert.AreEqual(0, RunSession.Attempt);
+        Assert.AreEqual(2, RunSession.Current.Lives);
+        Assert.IsNull(Object.FindFirstObjectByType<DevPanel>(), "panel developer bocor ke permainan biasa");
+    }
+
+    static Button Tombol(string nama) => Object.FindObjectsByType<Button>(FindObjectsSortMode.None).SingleOrDefault(b => b.name == nama);
+
+    [UnityTest]
+    public IEnumerator DeveloperLangsungBermainTanpaCutscene()
+    {
+        AudioListener.volume = 0f;
+        yield return SceneManager.LoadSceneAsync("MainMenuScene");
+        yield return null;
+        Tombol("DeveloperButton").onClick.Invoke();
+        Tombol("MediumButton").onClick.Invoke();
+        while (SceneManager.GetActiveScene().name == "MainMenuScene") yield return null;
+        Assert.AreEqual("MainScene", SceneManager.GetActiveScene().name, "cutscene tidak dilewati");
+        yield return null;
+        yield return null;
+        var panel = Object.FindFirstObjectByType<DevPanel>();
+        Assert.IsNotNull(panel);
+        var lantai = FloorBuilder.Instance;
+        var pemain = Object.FindFirstObjectByType<PlayerMovement>();
+        DevMode.Invincible = DevMode.Endless = true;
+        yield return null;
+        Assert.IsFalse(RunSession.Current.LoseLife(1000f));
+        Assert.IsTrue(RunSession.Current.UseCoin());
+        Assert.IsTrue(RunSession.Current.UseCoin());
+        panel.GoToKey();
+        Assert.Less(lantai.KeysLeft.Min(k => Vector3.Distance(k.GetComponentInParent<Searchable>().transform.position, pemain.transform.position)), 3f);
+        panel.GoTo(RoomType.Dapur);
+        yield return null;
+        yield return null;
+        Assert.AreEqual(RoomType.Dapur, RoomScout.Instance.Current);
+        panel.TakeKey();
+        Assert.AreEqual(1, RunSession.Current.Keys);
+        panel.Toggle();
+        yield return null;
+        Assert.IsFalse(pemain.enabled);
+        panel.Toggle();
+        Assert.IsTrue(pemain.enabled);
+
+        // Permainan biasa berikutnya bersih lagi.
+        yield return SceneManager.LoadSceneAsync("MainMenuScene");
+        yield return null;
+        Tombol("PlayButton").onClick.Invoke();
+        Tombol("MediumButton").onClick.Invoke();
+        Assert.IsFalse(DevMode.Active || DevMode.Invincible || DevMode.Endless);
     }
 
     [UnityTest]

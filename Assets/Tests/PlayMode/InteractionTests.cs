@@ -8,7 +8,12 @@ using UnityEngine.TestTools;
 
 public class InteractionTests : FloorTestBase
 {
-    KeyItem Kunci() => Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None).First();
+    /// <summary>Kunci lepas di lantai; yang di dalam perabot diuji di SearchTests.</summary>
+    KeyItem Kunci()
+    {
+        var t = Object.Instantiate(Builder.keyPrefab, Builder.PlayerSpawn + Vector3.up * 0.9f, Quaternion.identity);
+        return t.GetComponent<KeyItem>();
+    }
     LiftExit Lift() => Object.FindObjectsByType<LiftExit>(FindObjectsSortMode.None).Single();
 
     IEnumerator TatapLift()

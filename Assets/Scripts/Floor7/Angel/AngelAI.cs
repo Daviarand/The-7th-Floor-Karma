@@ -122,6 +122,17 @@ namespace SeventhFloor
             agent.acceleration = 40f;
         }
 
+        /// <summary>Memakai nilai tingkat kesulitan yang dipilih pemain.</summary>
+        public void Use(DifficultyRules rules)
+        {
+            chaseSpeeds = rules.Chase;
+            rageSpeed = rules.Rage;
+            sightDistance = rules.Sight;
+            stareSeconds = rules.Stare;
+            stareLimit = Random.Range(stareSeconds.x, stareSeconds.y);
+            brain.Search = rules.Search;
+        }
+
         public void BeginHunt() => hunting = true;
 
         public void StopHunt()

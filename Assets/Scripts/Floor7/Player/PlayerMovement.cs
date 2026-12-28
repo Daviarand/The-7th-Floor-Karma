@@ -32,6 +32,9 @@ public class PlayerMovement : MonoBehaviour
     /// <summary>Pemain tidak bisa bergerak atau menoleh, misalnya saat transisi.</summary>
     public bool Frozen { get; set; }
 
+    /// <summary>Pengali kecepatan untuk mode developer; di atas 1 juga tidak pernah lelah.</summary>
+    public float Boost { get; set; } = 1f;
+
     /// <summary>Pemain berada di dalam loker; gerakannya diatur PlayerHiding.</summary>
     public bool Hidden { get; set; }
 
@@ -107,7 +110,7 @@ public class PlayerMovement : MonoBehaviour
         bool isRunningInput = Input.GetKey(KeyCode.LeftShift);
         bool canRun = currentStamina > 0 && !isExhausted; 
         bool isSprinting = isMoving && isRunningInput && canRun;
-        float currentSpeed = isSprinting ? runSpeed : walkSpeed;
+        float currentSpeed = (isSprinting ? runSpeed : walkSpeed) * Boost;
 
         // Dibatasi supaya berjalan miring tidak lebih cepat.
         Vector3 move = Vector3.ClampMagnitude(transform.right * x + transform.forward * z, 1f);
@@ -120,7 +123,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (isSprinting)
         {
-            currentStamina -= maxStamina / sprintSeconds * Time.deltaTime;
+            if (Boost <= 1f) currentStamina -= maxStamina / sprintSeconds * Time.deltaTime;
             if (currentStamina <= 0) { currentStamina = 0; isExhausted = true; }
         }
         else RestoreStamina();

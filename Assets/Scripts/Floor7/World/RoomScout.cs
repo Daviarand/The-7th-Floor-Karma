@@ -7,8 +7,7 @@ namespace SeventhFloor
     public enum RoomStatus { Unseen, Empty, HasKey, KeyTaken }
 
     /// <summary>
-    /// Mencatat ruangan yang sudah dimasuki pemain dan apa hasilnya, supaya ia tidak
-    /// perlu menebak apakah sebuah ruangan memang kosong atau kuncinya terlewat.
+    /// Mencatat ruangan yang sudah dimasuki pemain dan apa hasilnya.
     /// </summary>
     [RequireComponent(typeof(FloorBuilder))]
     public class RoomScout : MonoBehaviour
@@ -24,9 +23,6 @@ namespace SeventhFloor
 
         /// <summary>Ruangan tempat pemain berada; null berarti lorong.</summary>
         public RoomType? Current { get; private set; }
-        /// <summary>Banyaknya ruangan yang sudah diperiksa, tanpa lobi.</summary>
-        public int Checked => visited.Count - (visited.Contains(RoomType.Lobi) ? 1 : 0);
-        public int Total => floor.Layout.Rooms.Count - 1;
 
         public event Action<RoomType> Entered;
 
@@ -61,6 +57,7 @@ namespace SeventhFloor
             Current = room;
             if (room == null) return;
             visited.Add(room.Value);
+            RunSession.KnownRooms.Add(room.Value);
             Entered?.Invoke(room.Value);
         }
 
@@ -99,10 +96,11 @@ namespace SeventhFloor
             }
         }
 
-        /// <summary>Kalimat singkat tentang isi ruangan yang sedang dimasuki.</summary>
-        public static string Describe(RoomType type, RoomStatus status)
+        /// <summary>Kalimat singkat tentang isi ruangan ini. Ada tidaknya kunci hanya diberitahukan di Mudah.</summary>
+        public static string Hint(RoomType type, RoomStatus status)
         {
             if (type == RoomType.Lobi) return "Tempat liftnya berhenti";
+            if (!RunSession.Rules.KeyHint) return "";
             switch (status)
             {
                 case RoomStatus.HasKey: return "Ada kunci di ruangan ini";

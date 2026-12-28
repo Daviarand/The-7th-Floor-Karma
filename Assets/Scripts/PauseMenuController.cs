@@ -8,6 +8,7 @@ public class PauseMenuController : MonoBehaviour
     [Header("UI Panels")]
     public GameObject pauseMenuUI;   
     public GameObject optionsPanel;  
+    public GameObject notesPanel;
     [Tooltip("Disembunyikan selama jeda")] public CanvasGroup hud;
 
     [Header("Player Reference")]
@@ -22,6 +23,7 @@ public class PauseMenuController : MonoBehaviour
     {
         if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
         if (optionsPanel != null) optionsPanel.SetActive(false);
+        if (notesPanel != null) notesPanel.SetActive(false);
         
         GameIsPaused = false;
         Time.timeScale = 1f; 
@@ -32,6 +34,8 @@ public class PauseMenuController : MonoBehaviour
 
     void Update()
     {
+        // Selama membaca catatan, Esc hanya menutup catatannya.
+        if (NoteReader.IsOpen) return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (GameIsPaused)
@@ -49,6 +53,7 @@ public class PauseMenuController : MonoBehaviour
     {
         if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
         if (optionsPanel != null) optionsPanel.SetActive(false);
+        if (notesPanel != null) notesPanel.SetActive(false);
 
         if (hud != null) hud.alpha = 1f;
         Time.timeScale = 1f; 
@@ -116,6 +121,18 @@ public class PauseMenuController : MonoBehaviour
     {
         pauseMenuUI.SetActive(false); 
         optionsPanel.SetActive(true);
+    }
+
+    public void OpenNotes()
+    {
+        pauseMenuUI.SetActive(false);
+        notesPanel.SetActive(true);
+    }
+
+    public void CloseNotes()
+    {
+        notesPanel.SetActive(false);
+        pauseMenuUI.SetActive(true);
     }
 
     public void CloseOptions()

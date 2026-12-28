@@ -27,7 +27,7 @@ public static partial class Floor7Setup
             var name = model.Split('#');
             var holder = Group(root, model, new Vector3(x, y, 0));
             GameObject go;
-            if (AssetDatabase.LoadAssetAtPath<GameObject>($"{Floor7Art.Root}/Custom/{name[0]}.fbx") != null) go = Part(name[0], null, holder);
+            if (AssetDatabase.LoadAssetAtPath<GameObject>($"{Floor7Art.Root}/Custom/{name[0]}.fbx") != null) go = Whole(name[0], holder);
             else
             {
                 var prefab = Floor7Art.Model(name[0]);
@@ -61,7 +61,11 @@ public static partial class Floor7Setup
                 lod.SetLODs(new[] { new LOD(size < 0.25f ? 0.035f : 0.028f, renderers) });
                 lod.RecalculateBounds();
             }
-            if (solid) Hidden(Box(furniture, model, new Vector3(x, y + b.size.y / 2, z), b.size, DarkWood));
+            if (solid)
+            {
+                Hidden(Box(furniture, model, new Vector3(x, y + b.size.y / 2, z), b.size, DarkWood));
+                MakeSearchable(model, holder, go, new Vector3(x, y + b.size.y / 2, z), b.size);
+            }
             return y + b.size.y;
         }
 
@@ -269,7 +273,7 @@ public static partial class Floor7Setup
                 }),
                 Set("Anak Peti Mainan", r =>
                 {
-                    float t = r.Real("wooden_crate_01", -0.15f, 0, Wall, 0, 1.15f);
+                    r.Sealed = true; float t = r.Real("wooden_crate_01", -0.15f, 0, Wall, 0, 1.15f);
                     r.Small("throw_pillows_01#pillow01", -0.35f, t, 0.3f, 10, 0.7f); r.Small("cassette_player", 0.2f, t, 0.28f, 30);
                     r.Real("football#deflated", 0.62f, 0, 0.36f); r.Lean("baseball_bat", -0.86f, 0.13f, -9);
                     r.Drawing(1, -0.25f, 1.2f, 0.02f, -3, false, 1.2f); r.Drawing(0, 0.15f, 1.32f, 0.02f, 6);
@@ -455,7 +459,7 @@ public static partial class Floor7Setup
                 }),
                 Set("Gudang Peti Tentara", r =>
                 {
-                    float t = r.Real("old_military_crate#_a", -0.2f, 0, 0.36f, 0, 0.8f); r.Real("propane_tank", 0.7f, 0, 0.32f); r.Small("metal_toolbox", -0.15f, t, 0.3f, 12, 0.9f);
+                    r.Sealed = true; float t = r.Real("old_military_crate#_a", -0.2f, 0, 0.36f, 0, 0.8f); r.Real("propane_tank", 0.7f, 0, 0.32f); r.Real("metal_toolbox", -0.15f, t, 0.3f, 12, 0.9f);
                 }),
                 Set("Gudang Krat", r =>
                 {
@@ -483,7 +487,7 @@ public static partial class Floor7Setup
                 }),
                 Set("Listrik Peti Alat", r =>
                 {
-                    float t = r.Real("wooden_crate_02", -0.25f, 0, Wall, 0, 0.9f); r.Real("metal_tool_chest", -0.25f, t, 0.3f, 0, 0.85f); r.Lean("bolt_cutters_01", 0.55f, 0.14f, -12); r.Real("oil_tin", 0.75f, 0, 0.26f, 30, 1.2f);
+                    r.Sealed = true; float t = r.Real("wooden_crate_02", -0.25f, 0, Wall, 0, 0.9f); r.Real("metal_tool_chest", -0.25f, t, 0.3f, 0, 0.85f); r.Lean("bolt_cutters_01", 0.55f, 0.14f, -12); r.Real("oil_tin", 0.75f, 0, 0.26f, 30, 1.2f);
                 }),
                 Set("Listrik Drum", r =>
                 {

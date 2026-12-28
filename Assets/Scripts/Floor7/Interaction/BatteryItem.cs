@@ -9,7 +9,8 @@ namespace SeventhFloor
 
         bool taken;
 
-        static bool Full => Flashlight.Instance == null || Flashlight.Instance.Battery.Charge > 0.98f;
+        /// <summary>Senter belum membutuhkan baterai.</summary>
+        public static bool Full => Flashlight.Instance == null || Flashlight.Instance.Battery.Charge > 0.98f;
 
         public bool CanInteract => !taken;
         public string Prompt => Full ? "Baterai senter masih penuh" : "E - Ambil baterai";

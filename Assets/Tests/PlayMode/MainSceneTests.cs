@@ -44,7 +44,7 @@ public class MainSceneTests
     {
         RunSession.NewGame(11);
         yield return Muat();
-        foreach (var kunci in Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None))
+        foreach (var kunci in FloorBuilder.Instance.KeysLeft.ToArray())
         {
             kunci.Interact();
             yield return new WaitForSeconds(0.2f);
@@ -136,8 +136,8 @@ public class MainSceneTests
         yield return Tunggu(() => Teks("Letak kunci berubah"), 5f, "pemain tidak diberi tahu");
     }
 
-    static Vector3[] LetakKunci() => Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None)
-        .Select(k => FloorBuilder.Instance.transform.InverseTransformPoint(k.transform.position)).ToArray();
+    static Vector3[] LetakKunci() => FloorBuilder.Instance.KeysLeft
+        .Select(k => FloorBuilder.Instance.transform.InverseTransformPoint(k.GetComponentInParent<Searchable>().transform.position)).ToArray();
 
     static bool Teks(string isi) => Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.None).Any(t => t.text.Contains(isi));
 
@@ -301,18 +301,17 @@ public class MainSceneTests
     }
 
     [UnityTest]
-    public IEnumerator RuanganMemberitahuAdaTidaknyaKunci()
+    public IEnumerator HanyaMudahYangMemberitahuLetakKunci([Values(Difficulty.Easy, Difficulty.Medium)] Difficulty tingkat)
     {
-        RunSession.NewGame(26);
+        RunSession.NewGame(26, tingkat);
         yield return Muat();
         yield return TungguTiba();
         AngelAI.Instance.StopHunt();
+        bool mudah = tingkat == Difficulty.Easy;
         var lantai = FloorBuilder.Instance;
         var catatan = RoomScout.Instance;
         var label = Object.FindFirstObjectByType<ZoneLabel>();
-        Assert.AreEqual(7, catatan.Total);
         Assert.AreEqual(3, lantai.KeyRooms.Distinct().Count());
-        Assert.AreEqual(0, catatan.Checked, "lobi tidak dihitung");
         foreach (var r in lantai.Layout.Rooms.Where(r => r.Type != RoomType.Lobi))
             Assert.AreEqual(RoomStatus.Unseen, catatan.Status(r.Type));
 
@@ -321,16 +320,15 @@ public class MainSceneTests
         yield return null;
         yield return null;
         Assert.AreEqual(kosong, catatan.Current);
-        Assert.AreEqual(RoomStatus.Empty, catatan.Status(kosong));
-        Assert.AreEqual("Tidak ada kunci di sini", label.detailText.text);
-        Assert.AreEqual(1, catatan.Checked);
+        Assert.AreEqual(RoomScout.NameOf(kosong), label.nameText.text);
+        Assert.AreEqual(mudah ? "Tidak ada kunci di sini" : "", label.detailText.text);
 
         var kunci = lantai.KeysLeft.First();
         Masuk(kunci.Room);
         yield return null;
         yield return null;
         Assert.AreEqual(RoomStatus.HasKey, catatan.Status(kunci.Room));
-        Assert.AreEqual("Ada kunci di ruangan ini", label.detailText.text);
+        Assert.AreEqual(mudah ? "Ada kunci di ruangan ini" : "", label.detailText.text);
         yield return new WaitForSeconds(0.4f);
         Assert.Greater(label.GetComponent<CanvasGroup>().alpha, 0.9f);
         var tempat = kunci.Room;
@@ -341,49 +339,15 @@ public class MainSceneTests
     }
 
     [UnityTest]
-    public IEnumerator TabletTerangkatMenampilkanTempatLaluMatiSetelahKunciKetiga()
+    public IEnumerator TingkatKesulitanTerpasang([Values] Difficulty tingkat)
     {
-        RunSession.NewGame(27);
+        RunSession.NewGame(28, tingkat);
         yield return Muat();
-        yield return TungguTiba();
-        AngelAI.Instance.StopHunt();
-        var tablet = Object.FindFirstObjectByType<PhoneController>();
-        var peta = Object.FindFirstObjectByType<TabletMap>();
-        var kamera = Object.FindFirstObjectByType<MinimapCamera>().GetComponent<Camera>();
         yield return null;
-        Assert.IsFalse(tablet.Visible);
-        Assert.IsFalse(kamera.enabled, "peta digambar padahal tablet tertutup");
-        tablet.SendMessage("TogglePhone");
-        yield return new WaitForSeconds(0.6f);
-        Assert.IsTrue(tablet.device.gameObject.activeInHierarchy);
-        Assert.IsTrue(kamera.enabled);
-        Assert.AreEqual("Lobi Lift", peta.placeText.text);
-        Assert.AreEqual("0/7", peta.checkedText.text);
-        Assert.AreEqual(0.75f, (float)kamera.targetTexture.width / kamera.targetTexture.height, 0.001f, "peta gepeng");
-        var kunci = FloorBuilder.Instance.KeysLeft.First();
-        Masuk(kunci.Room);
-        yield return null;
-        yield return null;
-        yield return null;
-        Assert.AreEqual("Ada kunci di ruangan ini", peta.detailText.text);
-        Assert.AreEqual("1/7", peta.checkedText.text);
-
-        // Saat pemain tidak bisa bergerak, tablet turun dulu lalu kembali.
-        Assert.IsTrue(tablet.IsOpen);
-        Object.FindFirstObjectByType<PlayerMovement>().Frozen = true;
-        yield return new WaitForSeconds(0.6f);
-        Assert.IsFalse(tablet.Visible);
-        Object.FindFirstObjectByType<PlayerMovement>().Frozen = false;
-        yield return new WaitForSeconds(0.6f);
-        Assert.IsTrue(tablet.Visible);
-
-        for (int i = 0; i < 3; i++) RunSession.Current.TakeKey();
-        yield return new WaitForSeconds(0.6f);
-        Assert.IsFalse(tablet.Visible);
-        tablet.SendMessage("TogglePhone");
-        yield return null;
-        Assert.IsFalse(tablet.IsOpen);
-        Assert.IsTrue(Teks("Tabletmu mati"));
+        var aturan = DifficultyRules.For(tingkat);
+        Assert.AreEqual(aturan.Lives, RunSession.Current.Lives);
+        var hud = Object.FindFirstObjectByType<HudView>();
+        Assert.AreEqual(aturan.Lives, hud.candles.Count(c => c.enabled));
     }
 
     [UnityTest]
@@ -397,7 +361,7 @@ public class MainSceneTests
         Assert.AreEqual(1 << peta, kameraPeta.cullingMask);
         Assert.AreEqual(0, Camera.main.cullingMask & (1 << peta));
         Assert.IsTrue(FloorBuilder.Instance.GetComponentsInChildren<Renderer>().Any(r => r.gameObject.layer == peta));
-        Assert.IsFalse(Object.FindObjectsByType<KeyItem>(FindObjectsSortMode.None)
-            .SelectMany(k => k.GetComponentsInChildren<Renderer>()).Any(r => r.gameObject.layer == peta));
+        Assert.IsFalse(Object.FindObjectsByType<KeyItem>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .SelectMany(k => k.GetComponentsInChildren<Renderer>(true)).Any(r => r.gameObject.layer == peta));
     }
 }

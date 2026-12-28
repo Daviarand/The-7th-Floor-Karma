@@ -48,7 +48,7 @@ namespace SeventhFloor
                 var c = hits[i].collider;
                 if (c.transform.IsChildOf(transform)) continue;
                 var item = c.GetComponentInParent<IInteractable>();
-                if (item != null && item.CanInteract) return item;
+                if (item != null && item.CanInteract && !(item is Searchable place && !place.CanOpenFrom(view.position))) return item;
                 // Benda padat menutupi yang di belakangnya; area pemicu seperti koin tidak.
                 if (!c.isTrigger) return null;
             }
